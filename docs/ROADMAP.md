@@ -112,7 +112,7 @@ The API for these already exists, but no page uses it yet.
 
 ### Phase 5: quality and maintainability (ongoing)
 
-1. **CI (half a day):** a GitHub Action that runs lint, the tests and the build on every pull request. Today the only check on a PR is the Vercel preview build.
+1. **CI (half a day):** a GitHub Action that runs lint, the tests and the build on every push to `main`. Changes go straight to `main` without pull requests, so today nothing checks a push before Vercel deploys it.
 2. **Lint warnings (half a day):** clear the 12 remaining warnings. Most are React hooks rules (`set-state-in-effect`, `static-components`), which are set to warn rather than fail.
 3. **Shared error handling (1 day):** add an `asyncHandler` wrapper and shared validation rules, replacing the repeated try/catch blocks in the routes.
 4. **Split large files (1–2 days):**
@@ -130,4 +130,5 @@ The API for these already exists, but no page uses it yet.
 - **Vercel variables:**
   - `MONGODB_URI`, `JWT_SECRET` and the three `CLOUDINARY_*` keys are set.
   - Variables for the browser need the `VITE_` prefix; `REACT_APP_` no longer works.
+- **Git workflow:** commit and push straight to `main`; this repo has no feature branches or pull requests. Every push deploys to production, so run the tests, lint and build first.
 - **Before upgrading a server package:** run `npm test`. The Vercel test fails if the package can't be loaded on Vercel's runtime.

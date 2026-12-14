@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 export const SEO = ({
   title,
   description,
-  image = '/logo512.png',
+  image = '/og-image.png',
   type = 'website',
   url = '/',
   keywords,
@@ -67,7 +67,7 @@ export const SEO = ({
 
     const fullUrl = `${baseUrl}${url}`;
     // A null image (e.g. a story with no cover by an author with no avatar) falls back to the logo.
-    const img = image || '/logo512.png';
+    const img = image || '/og-image.png';
     const fullImage = img.startsWith('http') ? img : `${baseUrl}${img}`;
 
     // Title and description

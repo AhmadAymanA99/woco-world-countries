@@ -101,7 +101,7 @@ const Navbar = () => {
         <div className="flex h-16 items-center justify-between gap-4">
           {/* Logo */}
           <Link to="/" className="flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-80">
-            <img src="/logo512.png" alt={t('nav.logoAlt')} className="h-8 w-8" />
+            <img src="/logo.svg" alt={t('nav.logoAlt')} className="h-8 w-8" />
             <span className="hidden font-display text-xl font-semibold tracking-tight text-gray-900 sm:inline dark:text-white">{t('nav.brand')}</span>
           </Link>
 

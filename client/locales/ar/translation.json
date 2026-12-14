@@ -61,7 +61,8 @@
   "social": {
     "userNotFound": "المستخدم غير موجود",
     "serverError": "خطأ في الخادم",
-    "cannotFollowSelf": "لا يمكن متابعة نفسك"
+    "cannotFollowSelf": "لا يمكن متابعة نفسك",
+    "profilePrivate": "هذا الملف الشخصي خاص"
   },
   "analytics": {
     "serverError": "خطأ في الخادم"
@@ -79,7 +80,8 @@
   },
   "middleware": {
     "noToken": "لا يوجد رمز، تم رفض التفويض",
-    "tokenInvalid": "الرمز غير صالح"
+    "tokenInvalid": "الرمز غير صالح",
+    "adminOnly": "هذا الإجراء متاح للمسؤولين فقط"
   },
   "validation": {
     "countryIdRequired": "معرف الدولة مطلوب",
@@ -94,11 +96,16 @@
     "usernameMinLength": "يجب أن يتكون اسم المستخدم من 3 أحرف على الأقل",
     "firstNameNotEmpty": "لا يمكن أن يكون الاسم الأول فارغاً",
     "lastNameNotEmpty": "لا يمكن أن يكون اسم العائلة فارغاً",
-    "imageFilesOnly": "يُسمح فقط بملفات الصور"
+    "imageFilesOnly": "يُسمح فقط بملفات الصور",
+    "invalidSearch": "يجب أن يتكون نص البحث من 1 إلى 100 حرف",
+    "invalidId": "معرّف غير صالح"
   },
   "server": {
     "apiRunning": "ووكو API قيد التشغيل!",
     "somethingWentWrong": "حدث خطأ ما!",
-    "routeNotFound": "المسار غير موجود"
+    "routeNotFound": "المسار غير موجود",
+    "tooManyRequests": "طلبات كثيرة جداً، يرجى المحاولة لاحقاً",
+    "fileTooLarge": "الملف كبير جداً (الحد الأقصى 5 ميجابايت)",
+    "uploadsUnavailable": "رفع الصور غير مُفعّل على هذا الخادم"
   }
 }

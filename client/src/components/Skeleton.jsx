@@ -1,7 +1,7 @@
 import React from 'react';
 
 const Skeleton = ({ variant = 'text', className = '' }) => {
-  const baseClass = 'animate-pulse bg-gray-200 dark:bg-gray-700 rounded';
+  const baseClass = 'animate-pulse bg-gray-200 dark:bg-gray-700 rounded-sm';
 
   const variants = {
     text: 'h-4 w-full',

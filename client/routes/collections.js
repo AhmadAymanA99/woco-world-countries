@@ -4,42 +4,51 @@ const Collection = require('../models/Collection');
 const Country = require('../models/Country');
 const auth = require('../middleware/auth');
 const { localizeCountry } = require('../utils/localizeCountry');
+const { pick, intParam } = require('../utils/helpers');
+
+const CATEGORIES = ['custom', 'islands', 'landlocked', 'coastal', 'mountains', 'deserts', 'cities', 'heritage', 'adventure', 'other'];
+const EDITABLE_FIELDS = ['name', 'description', 'countries', 'category', 'visibility', 'coverImage'];
+
+const collectionValidators = (optional = false) => [
+  (optional ? body('name').optional() : body('name')).isString().trim().isLength({ min: 1, max: 100 }),
+  body('description').optional().isString().isLength({ max: 500 }),
+  body('category').optional().isIn(CATEGORIES),
+  body('visibility').optional().isIn(['public', 'private', 'friends']),
+  body('countries').optional().isArray({ max: 300 }),
+  body('countries.*').optional().isMongoId()
+];
+
+const localizeCollection = (collection, lang) => {
+  const obj = collection.toObject ? collection.toObject() : collection;
+  if (Array.isArray(obj.countries)) obj.countries = obj.countries.map((c) => (c ? localizeCountry(c, lang) : c));
+  return obj;
+};
 
 const router = express.Router();
 
 // Get public collections
 router.get('/', async (req, res) => {
   try {
-    const { page = 1, limit = 20, category, user } = req.query;
-    const skip = (parseInt(page) - 1) * parseInt(limit);
+    const page = intParam(req.query.page, { def: 1 });
+    const limit = intParam(req.query.limit, { def: 20, max: 50 });
+    const { category, user } = req.query;
 
-    let query = { visibility: 'public' };
-    if (category) query.category = category;
-    if (user) query.user = user;
+    const query = { visibility: 'public' };
+    if (category) query.category = String(category);
+    if (user) query.user = String(user);
 
-     const collections = await Collection.find(query)
-       .populate('user', 'username firstName lastName avatar')
-       .populate('countries', 'name code flag')
-       .sort({ createdAt: -1 })
-       .skip(skip)
-       .limit(parseInt(limit));
-     
-     // Localize country data for each collection
-     const localizedCollections = collections.map(collection => {
-       if (collection.countries && Array.isArray(collection.countries)) {
-         collection.countries = collection.countries.map(country => {
-           if (country) {
-             return localizeCountry(country.toObject ? country.toObject() : country, req.language);
-           }
-           return country;
-         });
-       }
-       return collection;
-     });
+    const [collections, total] = await Promise.all([
+      Collection.find(query)
+        .populate('user', 'username firstName lastName avatar')
+        .populate('countries', 'name code flag')
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      Collection.countDocuments(query)
+    ]);
 
-    const total = await Collection.countDocuments(query);
-
-    res.json({ collections, total, page: parseInt(page), limit: parseInt(limit) });
+    res.json({ collections: collections.map((c) => localizeCollection(c, req.language)), total, page, limit });
   } catch (error) {
     console.error('Get collections error:', error);
     res.status(500).json({ message: req.t('collections.serverError') });
@@ -51,9 +60,10 @@ router.get('/my-collections', auth, async (req, res) => {
   try {
     const collections = await Collection.find({ user: req.user._id })
       .populate('countries', 'name code flag')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
-    res.json(collections);
+    res.json(collections.map((c) => localizeCollection(c, req.language)));
   } catch (error) {
     console.error('Get my collections error:', error);
     res.status(500).json({ message: req.t('collections.serverError') });
@@ -61,17 +71,19 @@ router.get('/my-collections', auth, async (req, res) => {
 });
 
 // Get single collection
-router.get('/:id', async (req, res) => {
+router.get('/:id', auth.optional, async (req, res) => {
   try {
     const collection = await Collection.findById(req.params.id)
       .populate('user', 'username firstName lastName avatar bio')
-      .populate('countries', 'name code flag continent capital');
+      .populate('countries', 'name code flag continent capital')
+      .lean();
 
-    if (!collection) {
+    const isOwner = collection && req.user && String(collection.user?._id) === String(req.user._id);
+    if (!collection || (collection.visibility !== 'public' && !isOwner)) {
       return res.status(404).json({ message: req.t('collections.notFound') });
     }
 
-    res.json(collection);
+    res.json(localizeCollection(collection, req.language));
   } catch (error) {
     console.error('Get collection error:', error);
     res.status(500).json({ message: req.t('collections.serverError') });
@@ -79,24 +91,18 @@ router.get('/:id', async (req, res) => {
 });
 
 // Create collection
-router.post('/', auth, [
-  body('name').trim().isLength({ min: 1, max: 100 })
-], async (req, res) => {
+router.post('/', auth, collectionValidators(), async (req, res) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { name, description, countries, category, visibility } = req.body;
-
     const collection = new Collection({
-      user: req.user._id,
-      name,
-      description,
-      countries: countries || [],
-      category: category || 'custom',
-      visibility: visibility || 'public'
+      category: 'custom',
+      visibility: 'public',
+      ...pick(req.body, EDITABLE_FIELDS),
+      user: req.user._id
     });
 
     await collection.save();
@@ -110,8 +116,13 @@ router.post('/', auth, [
 });
 
 // Update collection
-router.put('/:id', auth, async (req, res) => {
+router.put('/:id', auth, collectionValidators(true), async (req, res) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+
     const collection = await Collection.findById(req.params.id);
     if (!collection) {
       return res.status(404).json({ message: req.t('collections.notFound') });
@@ -121,7 +132,7 @@ router.put('/:id', auth, async (req, res) => {
       return res.status(403).json({ message: req.t('collections.notAuthorized') });
     }
 
-    Object.assign(collection, req.body);
+    Object.assign(collection, pick(req.body, EDITABLE_FIELDS));
     await collection.save();
     await collection.populate('countries', 'name code flag');
 
@@ -169,7 +180,7 @@ router.post('/:id/countries/:countryId', auth, async (req, res) => {
       return res.status(404).json({ message: req.t('collections.countryNotFound') });
     }
 
-    if (!collection.countries.includes(req.params.countryId)) {
+    if (!collection.countries.some((id) => String(id) === req.params.countryId)) {
       collection.countries.push(req.params.countryId);
       await collection.save();
     }

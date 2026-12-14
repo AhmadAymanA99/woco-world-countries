@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useQuery } from "react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { countriesAPI } from "../utils/api";
 import { Search, SortAsc, SortDesc, Grid, List, ArrowRight, Users, DollarSign } from "lucide-react";
@@ -44,9 +44,9 @@ const Countries = () => {
         }
     }, [continentFromUrl]);
 
-    const { data: continentsData } = useQuery("continents", countriesAPI.getContinents);
+    const { data: continentsData } = useQuery({ queryKey: ["continents"], queryFn: countriesAPI.getContinents });
 
-    const { data: countriesData, isLoading, isError: countriesError, refetch: refetchCountries } = useQuery(["countries", selectedContinent, sortBy, sortOrder, searchTerm], () => {
+    const { data: countriesData, isLoading, isError: countriesError, refetch: refetchCountries } = useQuery({ queryKey: ["countries", selectedContinent, sortBy, sortOrder, searchTerm], queryFn: () => {
         if (searchTerm) {
             return countriesAPI.search(searchTerm);
         }
@@ -54,7 +54,7 @@ const Countries = () => {
             return countriesAPI.getByContinent(selectedContinent, { sortBy, sortOrder });
         }
         return countriesAPI.getAll({ continent: selectedContinent, sortBy, sortOrder });
-    });
+    } });
 
     const handleSort = (field) => {
         if (sortBy === field) {
@@ -75,7 +75,7 @@ const Countries = () => {
     const CountryCard = ({ country }) => (
         <Link to={`/countries/${country._id}`} className="card hover:shadow-lg dark:hover:shadow-gray-900/50 transition-all hover:scale-105 group">
             <div className="flex items-start gap-4">
-                <img src={country.flag} alt={t('countries.flagAlt', { name: country.name })} loading="lazy" className="w-16 h-12 object-cover rounded border shadow-sm dark:shadow-gray-900/50" />
+                <img src={country.flag} alt={t('countries.flagAlt', { name: country.name })} loading="lazy" className="w-16 h-12 object-cover rounded-sm border shadow-xs dark:shadow-gray-900/50" />
                 <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-gray-900 dark:text-gray-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors truncate">{localizeName(country.name)}</h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{localizeContinent(country.continent)}</p>
@@ -95,7 +95,7 @@ const Countries = () => {
                         )}
                     </div>
                 </div>
-                <ArrowRight className="h-4 w-4 text-gray-400 dark:text-gray-500 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors flex-shrink-0 rtl:rotate-180" />
+                <ArrowRight className="h-4 w-4 text-gray-400 dark:text-gray-500 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors shrink-0 rtl:rotate-180" />
             </div>
         </Link>
     );
@@ -103,7 +103,7 @@ const Countries = () => {
     const CountryListItem = ({ country }) => (
         <Link to={`/countries/${country._id}`} className="flex flex-col md:flex-row md:items-center justify-between p-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:shadow-md dark:hover:shadow-gray-900/50 transition-all group gap-3">
             <div className="flex items-center gap-4 flex-1 min-w-0">
-                <img src={country.flag} alt={t('countries.flagAlt', { name: country.name })} loading="lazy" className="w-12 h-8 object-cover rounded border flex-shrink-0" />
+                <img src={country.flag} alt={t('countries.flagAlt', { name: country.name })} loading="lazy" className="w-12 h-8 object-cover rounded-sm border shrink-0" />
                 <div className="min-w-0 flex-1">
                     <h3 className="font-semibold text-gray-900 dark:text-gray-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors truncate">{localizeName(country.name)}</h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400 truncate">{localizeContinent(country.continent)}</p>
@@ -113,7 +113,7 @@ const Countries = () => {
                 {country.capital && <span className="whitespace-nowrap">{country.capital}</span>}
                 {country.population?.total && <span className="whitespace-nowrap">{fmtAbbr(country.population.total)}</span>}
                 {country.gdp?.total && <span className="whitespace-nowrap">${fmtAbbr(country.gdp.total)}</span>}
-                <ArrowRight className="h-4 w-4 text-gray-400 dark:text-gray-500 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors flex-shrink-0 rtl:rotate-180" />
+                <ArrowRight className="h-4 w-4 text-gray-400 dark:text-gray-500 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors shrink-0 rtl:rotate-180" />
             </div>
         </Link>
     );

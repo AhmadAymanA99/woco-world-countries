@@ -36,11 +36,6 @@ const CountryBoundaries = ({ visitedCountryCodes, visitedCountries }) => {
             const response = await fetch(url);
             if (response.ok) {
               const data = await response.json();
-              // Log first feature to debug property names
-              if (data.features && data.features.length > 0) {
-                console.log('GeoJSON loaded from:', url);
-                console.log('Sample feature properties:', Object.keys(data.features[0].properties || {}));
-              }
               setCountryGeoJson(data);
               return; // Successfully loaded
             }
@@ -276,7 +271,7 @@ const WorldMap = ({ visitedCountries = [], height = '600px' }) => {
                     <img 
                       src={visit.country.flag} 
                       alt={visit.country.name} 
-                      className="w-8 h-6 mx-auto mb-2 object-cover rounded"
+                      className="w-8 h-6 mx-auto mb-2 object-cover rounded-sm"
                     />
                     <Link 
                       to={`/countries/${visit.country._id}`}
@@ -299,11 +294,11 @@ const WorldMap = ({ visitedCountries = [], height = '600px' }) => {
       {/* Legend */}
       <div className="absolute bottom-2 end-2 sm:bottom-4 sm:end-4 bg-white dark:bg-gray-800 px-3 py-2 rounded-lg shadow-lg dark:shadow-gray-900/50 text-xs sm:text-sm z-10">
         <div className="flex items-center mb-1.5">
-          <div className="w-4 h-3 sm:w-5 sm:h-3 bg-[#10b981] me-2 rounded-sm"></div>
+          <div className="w-4 h-3 sm:w-5 sm:h-3 bg-[#10b981] me-2 rounded-xs"></div>
           <span className="whitespace-nowrap">{t('worldMap.visited')}</span>
         </div>
         <div className="flex items-center">
-          <div className="w-4 h-3 sm:w-5 sm:h-3 bg-[#e5e7eb] me-2 rounded-sm"></div>
+          <div className="w-4 h-3 sm:w-5 sm:h-3 bg-[#e5e7eb] me-2 rounded-xs"></div>
           <span className="whitespace-nowrap">{t('worldMap.notVisited')}</span>
         </div>
       </div>

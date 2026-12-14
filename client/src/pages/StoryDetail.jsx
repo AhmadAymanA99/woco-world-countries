@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import DOMPurify from "dompurify";
 import { storiesAPI } from "../utils/api";
 import Skeleton from "../components/Skeleton";
 import { useAuth } from "../contexts/AuthContext";
@@ -19,32 +20,26 @@ const StoryDetail = () => {
     const [showComments, setShowComments] = useState(true);
     const [commentText, setCommentText] = useState("");
 
-    const { data: storyData, isLoading } = useQuery(["story", id], () => storiesAPI.getById(id));
+    const { data: storyData, isLoading } = useQuery({ queryKey: ["story", id], queryFn: () => storiesAPI.getById(id) });
 
-    const likeMutation = useMutation(() => storiesAPI.like(id), {
-        onSuccess: () => {
-            queryClient.invalidateQueries(["story", id]);
-            queryClient.invalidateQueries("stories");
+    const likeMutation = useMutation({ mutationFn: () => storiesAPI.like(id), onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["story", id] });
+            queryClient.invalidateQueries({ queryKey: ["stories"] });
         },
-        onError: () => toast.error(t("storyDetail.likeError")),
-    });
+        onError: () => toast.error(t("storyDetail.likeError")) });
 
-    const commentMutation = useMutation(() => storiesAPI.addComment(id, commentText), {
-        onSuccess: () => {
-            queryClient.invalidateQueries(["story", id]);
+    const commentMutation = useMutation({ mutationFn: () => storiesAPI.addComment(id, commentText), onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["story", id] });
             setCommentText("");
             toast.success(t("storyDetail.commentAdded"));
         },
-        onError: () => toast.error(t("storyDetail.commentError")),
-    });
+        onError: () => toast.error(t("storyDetail.commentError")) });
 
-    const deleteMutation = useMutation(() => storiesAPI.delete(id), {
-        onSuccess: () => {
+    const deleteMutation = useMutation({ mutationFn: () => storiesAPI.delete(id), onSuccess: () => {
             toast.success(t("storyDetail.deleted"));
             navigate("/stories");
         },
-        onError: () => toast.error(t("storyDetail.deleteError")),
-    });
+        onError: () => toast.error(t("storyDetail.deleteError")) });
 
     const handleAddComment = (e) => {
         e.preventDefault();
@@ -113,7 +108,7 @@ const StoryDetail = () => {
                 {/* Story Header */}
                 <div className="mb-6">
                     <div className="flex items-center gap-2 mb-4">
-                        <img src={story.country?.flag} alt={story.country?.name} className="w-8 h-6 object-cover rounded" />
+                        <img src={story.country?.flag} alt={story.country?.name} className="w-8 h-6 object-cover rounded-sm" />
                         <Link to={`/countries/${story.country?._id}`} className="text-primary-600 dark:text-primary-400 hover:underline font-medium">
                             {story.country?.name}
                         </Link>
@@ -173,7 +168,7 @@ const StoryDetail = () => {
                 {/* Story Content */}
                 {story.coverImage && <img src={story.coverImage} alt={story.title} className="w-full h-64 md:h-96 object-cover rounded-lg mb-6" />}
 
-                <div className="prose prose-lg max-w-none" dangerouslySetInnerHTML={{ __html: story.content }} />
+                <div className="prose prose-lg max-w-none" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(story.content, { ADD_ATTR: ["target"] }) }} />
 
                 {story.excerpt && (
                     <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border-s-4 border-primary-500">
@@ -193,8 +188,8 @@ const StoryDetail = () => {
                             <textarea value={commentText} onChange={(e) => setCommentText(e.target.value)} placeholder={t('storyDetail.commentPlaceholder')} className="input-field mb-3" rows={3} maxLength={1000} />
                             <div className="flex justify-between items-center">
                                 <p className="text-xs text-gray-500 dark:text-gray-400">{t('storyDetail.charCount', { count: commentText.length })}</p>
-                                <button type="submit" disabled={!commentText.trim() || commentMutation.isLoading} className="btn-primary">
-                                    {commentMutation.isLoading ? t('storyDetail.posting') : t('storyDetail.postComment')}
+                                <button type="submit" disabled={!commentText.trim() || commentMutation.isPending} className="btn-primary">
+                                    {commentMutation.isPending ? t('storyDetail.posting') : t('storyDetail.postComment')}
                                 </button>
                             </div>
                         </form>

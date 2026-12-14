@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { storiesAPI, countriesAPI, usersAPI } from "../utils/api";
 import { useAuth } from "../contexts/AuthContext";
-import ReactQuill from "react-quill";
-import "react-quill/dist/quill.snow.css";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
 import { ArrowLeft, Save, Globe, EyeOff, Users, Tag, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
@@ -29,24 +29,20 @@ const CreateStory = () => {
     const [tagInput, setTagInput] = useState("");
 
     // Get visited countries for selection
-    const { data: visitedData } = useQuery("visited-countries", usersAPI.getVisitedCountries, {
-        enabled: !!user,
-    });
+    const { data: visitedData } = useQuery({ queryKey: ["visited-countries"], queryFn: usersAPI.getVisitedCountries, enabled: !!user });
 
     // Search countries
     const [countrySearch, setCountrySearch] = useState("");
-    const { data: countriesData } = useQuery(["countries-search", countrySearch], () => countriesAPI.search(countrySearch, 10), { enabled: countrySearch.length > 0 });
+    const { data: countriesData } = useQuery({ queryKey: ["countries-search", countrySearch], queryFn: () => countriesAPI.search(countrySearch, 10), enabled: countrySearch.length > 0 });
 
-    const createMutation = useMutation(storiesAPI.create, {
-        onSuccess: (data) => {
+    const createMutation = useMutation({ mutationFn: storiesAPI.create, onSuccess: (data) => {
             toast.success(t("createStory.created"));
-            queryClient.invalidateQueries("stories");
+            queryClient.invalidateQueries({ queryKey: ["stories"] });
             navigate(`/stories/${data.data._id}`);
         },
         onError: (error) => {
             toast.error(error.response?.data?.message || t("createStory.error"));
-        },
-    });
+        } });
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -151,7 +147,7 @@ const CreateStory = () => {
                                         onClick={() => setFormData({ ...formData, countryId: visit.country._id })}
                                         className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors ${formData.countryId === visit.country._id ? "bg-primary-100 dark:bg-primary-900/30 border-primary-500 text-primary-700 dark:text-primary-300" : "bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 hover:border-primary-400"}`}
                                     >
-                                        <img src={visit.country.flag} alt={visit.country.name} className="w-5 h-4 object-cover rounded" />
+                                        <img src={visit.country.flag} alt={visit.country.name} className="w-5 h-4 object-cover rounded-sm" />
                                         <span className="text-sm font-medium">{localizeName(visit.country.name)}</span>
                                     </button>
                                 ))}
@@ -174,7 +170,7 @@ const CreateStory = () => {
                                         }}
                                         className="w-full flex items-center gap-3 px-4 py-2 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-start"
                                     >
-                                        <img src={country.flag} alt={country.name} className="w-6 h-4 object-cover rounded" />
+                                        <img src={country.flag} alt={country.name} className="w-6 h-4 object-cover rounded-sm" />
                                         <span>{country.name}</span>
                                     </button>
                                 ))}
@@ -267,9 +263,9 @@ const CreateStory = () => {
                     <Link to="/stories" className="btn-secondary">
                         {t("common.cancel")}
                     </Link>
-                    <button type="submit" disabled={createMutation.isLoading} className="btn-primary flex items-center gap-2">
+                    <button type="submit" disabled={createMutation.isPending} className="btn-primary flex items-center gap-2">
                         <Save className="h-4 w-4" />
-                        <span>{createMutation.isLoading ? t("createStory.submitting") : t("createStory.publish")}</span>
+                        <span>{createMutation.isPending ? t("createStory.submitting") : t("createStory.publish")}</span>
                     </button>
                 </div>
             </form>

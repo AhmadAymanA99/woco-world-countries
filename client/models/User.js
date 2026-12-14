@@ -78,6 +78,11 @@ const userSchema = new mongoose.Schema({
       enum: ['hotel', 'hostel', 'airbnb', 'camping', 'mixed']
     }
   },
+  role: {
+    type: String,
+    enum: ['user', 'admin'],
+    default: 'user'
+  },
   isActive: {
     type: Boolean,
     default: true
@@ -103,22 +108,14 @@ const userSchema = new mongoose.Schema({
     instagram: String,
     twitter: String,
     facebook: String
-  },
-  followers: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User'
-  }],
-  following: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User'
-  }]
+  }
+  // Follow relationships live in the Follow model.
 }, {
   timestamps: true
 });
 
-// Indexes
-userSchema.index({ email: 1 });
-userSchema.index({ username: 1 });
+// email and username are indexed through `unique: true`.
+userSchema.index({ profileVisibility: 1 });
 
 // Virtual for full name
 userSchema.virtual('fullName').get(function() {

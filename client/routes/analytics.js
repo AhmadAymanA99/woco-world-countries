@@ -1,6 +1,5 @@
 const express = require('express');
 const User = require('../models/User');
-const Country = require('../models/Country');
 const auth = require('../middleware/auth');
 const { localizeCountry } = require('../utils/localizeCountry');
 
@@ -10,10 +9,12 @@ const router = express.Router();
 router.get('/stats', auth, async (req, res) => {
   try {
     const user = await User.findById(req.user._id)
-      .populate('visitedCountries.country', 'name code flag continent geographicLocation');
+      .populate('visitedCountries.country', 'name code flag continent geographicLocation')
+      .lean();
 
-    // Localize visited countries data
-    const localizedVisitedCountries = user.visitedCountries.map(visit => {
+    // Plain objects (lean) so spreading a visit copies its fields, not Mongoose internals.
+    // Visits whose country was deleted are skipped.
+    const localizedVisitedCountries = user.visitedCountries.filter(v => v.country).map(visit => {
       if (visit.country) {
         // Create a localized copy of the country data
         const localizedCountry = localizeCountry(visit.country.toObject ? visit.country.toObject() : visit.country, req.language);
@@ -116,7 +117,8 @@ router.get('/export', auth, async (req, res) => {
     const user = await User.findById(req.user._id)
       .populate('visitedCountries.country')
       .populate('wishlist')
-      .select('username email firstName lastName visitedCountries wishlist preferences');
+      .select('username email firstName lastName visitedCountries wishlist preferences')
+      .lean();
 
     // Localize country data in visitedCountries and wishlist for export
     const localizedUser = user.toObject ? user.toObject() : user;

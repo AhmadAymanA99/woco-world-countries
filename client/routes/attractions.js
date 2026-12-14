@@ -1,31 +1,26 @@
 const express = require('express');
-const multer = require('multer');
-const cloudinary = require('cloudinary').v2;
 const { body, validationResult } = require('express-validator');
 const Country = require('../models/Country');
 const auth = require('../middleware/auth');
+const upload = require('../middleware/upload');
 const { localizeCountry } = require('../utils/localizeCountry');
+const { pick, uploadImage, isCloudinaryConfigured } = require('../utils/helpers');
 
 const router = express.Router();
 
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET
-});
+const ATTRACTION_FIELDS = ['name', 'description', 'location', 'category', 'rating', 'openingHours', 'admissionFee', 'website'];
+const CATEGORIES = ['historical', 'natural', 'cultural', 'religious', 'adventure', 'beach', 'mountain', 'city', 'other'];
 
-const storage = multer.memoryStorage();
-const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) {
-      cb(null, true);
-    } else {
-      cb(new Error(req.t('validation.imageFilesOnly')), false);
-    }
-  }
-});
+const attractionValidators = (optional = false) => [
+  (optional ? body('name').optional() : body('name')).isString().trim().isLength({ min: 1, max: 200 }),
+  body('description').optional().isString().isLength({ max: 5000 }),
+  body('location').optional().isString().isLength({ max: 300 }),
+  body('latitude').optional().isFloat({ min: -90, max: 90 }),
+  body('longitude').optional().isFloat({ min: -180, max: 180 }),
+  body('category').optional().isIn(CATEGORIES),
+  body('rating').optional().isInt({ min: 1, max: 5 }),
+  body('website').optional({ values: 'falsy' }).isURL({ protocols: ['http', 'https'] })
+];
 
 // Get attractions for a country
 router.get('/country/:countryId', async (req, res) => {
@@ -52,15 +47,7 @@ router.get('/country/:countryId', async (req, res) => {
 });
 
 // Add attraction to country
-router.post('/country/:countryId', auth, [
-  body('name').trim().isLength({ min: 1, max: 200 }),
-  body('description').optional().isString(),
-  body('location').optional().isString(),
-  body('latitude').optional().isFloat(),
-  body('longitude').optional().isFloat(),
-  body('category').optional().isIn(['historical', 'natural', 'cultural', 'religious', 'adventure', 'beach', 'mountain', 'city', 'other']),
-  body('rating').optional().isInt({ min: 1, max: 5 })
-], async (req, res) => {
+router.post('/country/:countryId', auth, auth.admin, attractionValidators(), async (req, res) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -72,21 +59,10 @@ router.post('/country/:countryId', auth, [
       return res.status(404).json({ message: req.t('attractions.countryNotFound') });
     }
 
-    const { name, description, location, latitude, longitude, category, rating, openingHours, admissionFee, website } = req.body;
+    const { latitude, longitude } = req.body;
+    const attraction = { ...pick(req.body, ATTRACTION_FIELDS), images: [] };
 
-    const attraction = {
-      name,
-      description,
-      location,
-      category,
-      rating,
-      openingHours,
-      admissionFee,
-      website,
-      images: []
-    };
-
-    if (latitude && longitude) {
+    if (latitude != null && longitude != null) {
       attraction.coordinates = { latitude, longitude };
     }
 
@@ -104,19 +80,28 @@ router.post('/country/:countryId', auth, [
 });
 
 // Update attraction
-router.put('/country/:countryId/attraction/:attractionIndex', auth, async (req, res) => {
+router.put('/country/:countryId/attraction/:attractionIndex', auth, auth.admin, attractionValidators(true), async (req, res) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+
     const country = await Country.findById(req.params.countryId);
     if (!country) {
       return res.status(404).json({ message: req.t('attractions.countryNotFound') });
     }
 
     const attractionIndex = parseInt(req.params.attractionIndex);
-    if (attractionIndex < 0 || attractionIndex >= country.touristAttractions.length) {
+    if (!(attractionIndex >= 0 && attractionIndex < country.touristAttractions.length)) {
       return res.status(404).json({ message: req.t('attractions.notFound') });
     }
 
-    Object.assign(country.touristAttractions[attractionIndex], req.body);
+    const update = pick(req.body, ATTRACTION_FIELDS);
+    if (req.body.latitude != null && req.body.longitude != null) {
+      update.coordinates = { latitude: req.body.latitude, longitude: req.body.longitude };
+    }
+    Object.assign(country.touristAttractions[attractionIndex], update);
     await country.save();
 
     res.json({
@@ -130,7 +115,7 @@ router.put('/country/:countryId/attraction/:attractionIndex', auth, async (req, 
 });
 
 // Delete attraction
-router.delete('/country/:countryId/attraction/:attractionIndex', auth, async (req, res) => {
+router.delete('/country/:countryId/attraction/:attractionIndex', auth, auth.admin, async (req, res) => {
   try {
     const country = await Country.findById(req.params.countryId);
     if (!country) {
@@ -138,7 +123,7 @@ router.delete('/country/:countryId/attraction/:attractionIndex', auth, async (re
     }
 
     const attractionIndex = parseInt(req.params.attractionIndex);
-    if (attractionIndex < 0 || attractionIndex >= country.touristAttractions.length) {
+    if (!(attractionIndex >= 0 && attractionIndex < country.touristAttractions.length)) {
       return res.status(404).json({ message: req.t('attractions.notFound') });
     }
 
@@ -152,75 +137,43 @@ router.delete('/country/:countryId/attraction/:attractionIndex', auth, async (re
   }
 });
 
-// Add image to attraction
-router.post('/country/:countryId/attraction/:attractionIndex/image', auth, upload.single('image'), async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ message: req.t('attractions.noImage') });
-    }
-
-    const country = await Country.findById(req.params.countryId);
-    if (!country) {
-      return res.status(404).json({ message: req.t('attractions.countryNotFound') });
-    }
-
-    const attractionIndex = parseInt(req.params.attractionIndex);
-    if (attractionIndex < 0 || attractionIndex >= country.touristAttractions.length) {
-      return res.status(404).json({ message: req.t('attractions.notFound') });
-    }
-
-    const attraction = country.touristAttractions[attractionIndex];
-    const { caption } = req.body;
-
-    // Upload to Cloudinary
-    const result = await cloudinary.uploader.upload_stream(
-      {
-        resource_type: 'image',
-        folder: `woco/attractions/${country._id}/${attractionIndex}`,
-        transformation: [
-          { width: 1200, height: 800, crop: 'fill', quality: 'auto' },
-          { format: 'auto' }
-        ]
-      },
-      async (error, result) => {
-        if (error) {
-          console.error('Cloudinary upload error:', error);
-          return res.status(500).json({ message: req.t('attractions.imageUploadFailed') });
-        }
-
-        try {
-          attraction.images = attraction.images || [];
-          attraction.images.push({
-            url: result.secure_url,
-            caption: caption || ''
-          });
-
-          // Set imageUrl to first image for backward compatibility
-          if (!attraction.imageUrl) {
-            attraction.imageUrl = result.secure_url;
-          }
-
-          await country.save();
-
-          res.status(201).json({
-            message: req.t('attractions.imageAdded'),
-            image: {
-              url: result.secure_url,
-              caption: caption || ''
-            }
-          });
-        } catch (error) {
-          console.error('Save image error:', error);
-          res.status(500).json({ message: req.t('attractions.serverError') });
-        }
-      }
-    );
-
-    require('stream').Readable.from(req.file.buffer).pipe(result);
-  } catch (error) {
-    console.error('Add image error:', error);
-    res.status(500).json({ message: req.t('attractions.serverError') });
+// Add image to attraction (admin only)
+router.post('/country/:countryId/attraction/:attractionIndex/image', auth, auth.admin, upload.single('image'), async (req, res) => {
+  if (!isCloudinaryConfigured()) {
+    return res.status(503).json({ message: req.t('server.uploadsUnavailable') });
   }
+  if (!req.file) {
+    return res.status(400).json({ message: req.t('attractions.noImage') });
+  }
+
+  const country = await Country.findById(req.params.countryId);
+  if (!country) {
+    return res.status(404).json({ message: req.t('attractions.countryNotFound') });
+  }
+
+  const attractionIndex = parseInt(req.params.attractionIndex, 10);
+  const attraction = country.touristAttractions[attractionIndex];
+  if (!attraction) {
+    return res.status(404).json({ message: req.t('attractions.notFound') });
+  }
+
+  let result;
+  try {
+    result = await uploadImage(req.file.buffer, `woco/attractions/${country._id}/${attractionIndex}`);
+  } catch (error) {
+    console.error('Cloudinary upload error:', error);
+    return res.status(502).json({ message: req.t('attractions.imageUploadFailed') });
+  }
+
+  const caption = String(req.body.caption || '').slice(0, 300);
+  attraction.images.push({ url: result.secure_url, caption });
+  if (!attraction.imageUrl) attraction.imageUrl = result.secure_url;
+  await country.save();
+
+  res.status(201).json({
+    message: req.t('attractions.imageAdded'),
+    image: { url: result.secure_url, caption }
+  });
 });
 
 module.exports = router;

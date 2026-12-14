@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "react-query";
+import { useQuery } from "@tanstack/react-query";
 import { countriesAPI } from "../utils/api";
 import { Globe, MapPin, Users, Star, ArrowRight, Heart } from "lucide-react";
 import { SEO } from "../components/SEO";
@@ -10,8 +10,8 @@ import ErrorDisplay from '../components/ErrorDisplay';
 
 const Home = () => {
     const { t } = useTranslation();
-    const { data: continentsData, isError: continentsError, refetch: refetchContinents } = useQuery("continents", countriesAPI.getContinents);
-    const { data: countriesData, isError: countriesError, refetch: refetchCountries } = useQuery("featured-countries", () => countriesAPI.getAll({ limit: 6, sortBy: "population", sortOrder: "desc" }));
+    const { data: continentsData, isError: continentsError, refetch: refetchContinents } = useQuery({ queryKey: ["continents"], queryFn: countriesAPI.getContinents });
+    const { data: countriesData, isError: countriesError, refetch: refetchCountries } = useQuery({ queryKey: ["featured-countries"], queryFn: () => countriesAPI.getAll({ limit: 6, sortBy: "population", sortOrder: "desc" }) });
 
     const features = [
         {
@@ -83,7 +83,7 @@ const Home = () => {
             </section>
 
             {/* Stats Section */}
-            <section className="py-12 bg-white dark:bg-gray-800 rounded-2xl shadow-sm dark:shadow-gray-900/50">
+            <section className="py-12 bg-white dark:bg-gray-800 rounded-2xl shadow-xs dark:shadow-gray-900/50">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                     {stats.map(({ label, value, icon: Icon }) => (
                         <article key={label} className="text-center">
@@ -164,7 +164,7 @@ const Home = () => {
                         {countriesData.data.countries.slice(0, 6).map((country) => (
                             <Link key={country._id} to={`/countries/${country._id}`} className="card hover:shadow-lg dark:hover:shadow-gray-900/50 transition-all hover:scale-105 group">
                                 <div className="flex items-center gap-4">
-                                    <img src={country.flag} alt={t('home.flagAlt', { name: localizeName(country.name) })} loading="lazy" className="w-12 h-8 object-cover rounded border" />
+                                    <img src={country.flag} alt={t('home.flagAlt', { name: localizeName(country.name) })} loading="lazy" className="w-12 h-8 object-cover rounded-sm border" />
                                     <div className="flex-1">
                                         <h3 className="font-semibold text-gray-900 dark:text-gray-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">{localizeName(country.name)}</h3>
                                         <p className="text-sm text-gray-600 dark:text-gray-400">{localizeContinent(country.continent)}</p>

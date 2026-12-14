@@ -20,11 +20,9 @@ followSchema.index({ follower: 1, following: 1 }, { unique: true });
 followSchema.index({ following: 1 });
 
 // Prevent self-follow
-followSchema.pre('save', function(next) {
+followSchema.pre('save', function () {
   if (this.follower.toString() === this.following.toString()) {
-    next(new Error('Cannot follow yourself'));
-  } else {
-    next();
+    throw new Error('Cannot follow yourself');
   }
 });
 

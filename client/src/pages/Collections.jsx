@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { collectionsAPI } from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -20,20 +20,14 @@ const Collections = () => {
     visibility: 'public'
   });
 
-  const { data: collectionsData } = useQuery(
-    'collections',
-    user ? collectionsAPI.getMyCollections : () => collectionsAPI.getAll(),
-    { enabled: !!user }
-  );
+  const { data: collectionsData } = useQuery({ queryKey: ['collections'], queryFn: user ? collectionsAPI.getMyCollections : () => collectionsAPI.getAll(), enabled: !!user });
 
-  const createMutation = useMutation(collectionsAPI.create, {
-    onSuccess: () => {
+  const createMutation = useMutation({ mutationFn: collectionsAPI.create, onSuccess: () => {
       toast.success(t('collections.created'));
-      queryClient.invalidateQueries('collections');
+      queryClient.invalidateQueries({ queryKey: ['collections'] });
       setShowCreateForm(false);
       setFormData({ name: '', description: '', category: 'custom', visibility: 'public' });
-    },
-  });
+    } });
 
   const collections = collectionsData?.data || [];
 
@@ -122,7 +116,7 @@ const Collections = () => {
               <button type="button" onClick={() => setShowCreateForm(false)} className="btn-secondary">
                 {t('collections.cancel')}
               </button>
-              <button type="submit" className="btn-primary" disabled={createMutation.isLoading}>
+              <button type="submit" className="btn-primary" disabled={createMutation.isPending}>
                 {t('collections.create')}
               </button>
             </div>
@@ -162,7 +156,7 @@ const Collections = () => {
                         key={country._id}
                         src={country.flag}
                         alt={localizeName(country.name)}
-                                                        className="w-8 h-6 object-cover rounded border"
+                                                        className="w-8 h-6 object-cover rounded-sm border"
                                                         title={localizeName(country.name)}
                       />
                     ))}

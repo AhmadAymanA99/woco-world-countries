@@ -1,19 +1,25 @@
 {
   "name": "woco-world-countries",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "World Countries (WoCo) - A MERN SaaS application for exploring countries and tracking visits",
   "scripts": {
+    "install:client": "npm --prefix client install",
+    "dev": "npm --prefix client run dev",
     "start": "node client/server.js",
-    "dev": "concurrently \"npm run server\" \"npm run client\"",
-    "server": "nodemon client/server.js",
-    "client": "cd client && npm start",
-    "build": "cd client && npm run build"
+    "server": "npm --prefix client run server",
+    "client": "npm --prefix client start",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix client test",
+    "lint": "npm --prefix client run lint"
   },
-  "keywords": ["countries", "travel", "saas", "mern", "react", "node"],
+  "keywords": [
+    "countries",
+    "travel",
+    "saas",
+    "mern",
+    "react",
+    "node"
+  ],
   "author": "WoCo Team",
-  "license": "MIT",
-  "devDependencies": {
-    "concurrently": "^8.2.0",
-    "nodemon": "^3.0.1"
-  }
+  "license": "MIT"
 }

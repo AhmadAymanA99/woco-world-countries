@@ -4,19 +4,68 @@ const Follow = require('../models/Follow');
 const Story = require('../models/Story');
 const Collection = require('../models/Collection');
 const auth = require('../middleware/auth');
+const mongoose = require('mongoose');
+const Country = require('../models/Country');
 const { localizeCountry } = require('../utils/localizeCountry');
+const { intParam } = require('../utils/helpers');
 
 const router = express.Router();
 
+// Only public, active users appear in leaderboards and recommendations.
+const LISTED_USERS = { profileVisibility: 'public', isActive: { $ne: false } };
+
+/** Whether `viewer` (may be undefined) may see `user`'s profile details. */
+async function canViewProfile(user, viewer) {
+  if (!user) return false;
+  if (viewer && String(viewer._id) === String(user._id)) return true;
+  if (user.profileVisibility === 'public' || !user.profileVisibility) return true;
+  if (user.profileVisibility === 'friends' && viewer) {
+    return Boolean(await Follow.exists({ follower: viewer._id, following: user._id }));
+  }
+  return false;
+}
+
+async function guardProfile(req, res, userId) {
+  if (!mongoose.isValidObjectId(userId)) {
+    res.status(400).json({ message: req.t('validation.invalidId') });
+    return false;
+  }
+  const user = await User.findById(userId).select('profileVisibility').lean();
+  if (!user) {
+    res.status(404).json({ message: req.t('social.userNotFound') });
+    return false;
+  }
+  if (!(await canViewProfile(user, req.user))) {
+    res.status(403).json({ message: req.t('social.profilePrivate') });
+    return false;
+  }
+  return true;
+}
+
 // Get public profile
-router.get('/profile/:username', async (req, res) => {
+router.get('/profile/:username', auth.optional, async (req, res) => {
   try {
-    const user = await User.findOne({ username: req.params.username })
+    const user = await User.findOne({ username: String(req.params.username), isActive: { $ne: false } })
       .select('username firstName lastName avatar bio location website socialLinks profileVisibility createdAt')
       .lean();
 
     if (!user) {
       return res.status(404).json({ message: req.t('social.userNotFound') });
+    }
+
+    if (!(await canViewProfile(user, req.user))) {
+      // Enough to render a "this profile is private" card and a follow button.
+      return res.status(403).json({
+        message: req.t('social.profilePrivate'),
+        profile: {
+          _id: user._id,
+          username: user.username,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          avatar: user.avatar,
+          profileVisibility: user.profileVisibility
+        }
+      });
     }
 
     // Get stats
@@ -111,14 +160,15 @@ router.get('/follow/:userId', auth, async (req, res) => {
 });
 
 // Get followers
-router.get('/followers/:userId', async (req, res) => {
+router.get('/followers/:userId', auth.optional, async (req, res) => {
   try {
+    if (!(await guardProfile(req, res, req.params.userId))) return;
     const followers = await Follow.find({ following: req.params.userId })
       .populate('follower', 'username firstName lastName avatar')
       .sort({ createdAt: -1 })
       .limit(100);
 
-    res.json(followers.map(f => f.follower));
+    res.json(followers.map(f => f.follower).filter(Boolean));
   } catch (error) {
     console.error('Get followers error:', error);
     res.status(500).json({ message: req.t('social.serverError') });
@@ -126,14 +176,15 @@ router.get('/followers/:userId', async (req, res) => {
 });
 
 // Get following
-router.get('/following/:userId', async (req, res) => {
+router.get('/following/:userId', auth.optional, async (req, res) => {
   try {
+    if (!(await guardProfile(req, res, req.params.userId))) return;
     const following = await Follow.find({ follower: req.params.userId })
       .populate('following', 'username firstName lastName avatar')
       .sort({ createdAt: -1 })
       .limit(100);
 
-    res.json(following.map(f => f.following));
+    res.json(following.map(f => f.following).filter(Boolean));
   } catch (error) {
     console.error('Get following error:', error);
     res.status(500).json({ message: req.t('social.serverError') });
@@ -143,9 +194,10 @@ router.get('/following/:userId', async (req, res) => {
 // Leaderboard - Most countries visited
 router.get('/leaderboard/countries', async (req, res) => {
   try {
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = intParam(req.query.limit, { def: 10, max: 50 });
     
     const users = await User.aggregate([
+      { $match: LISTED_USERS },
       {
         $project: {
           username: 1,
@@ -170,9 +222,10 @@ router.get('/leaderboard/countries', async (req, res) => {
 // Leaderboard - Most continents visited
 router.get('/leaderboard/continents', async (req, res) => {
   try {
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = intParam(req.query.limit, { def: 10, max: 50 });
     
     const users = await User.aggregate([
+      { $match: LISTED_USERS },
       {
         $unwind: { path: '$visitedCountries', preserveNullAndEmptyArrays: true }
       },
@@ -222,7 +275,7 @@ router.get('/leaderboard/continents', async (req, res) => {
 router.get('/recommendations/users', auth, async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
-    const visitedIds = user.visitedCountries.map(v => v.country.toString());
+    const visitedIds = user.visitedCountries.map(v => v.country);
 
     if (visitedIds.length === 0) {
       // If user hasn't visited any countries, recommend popular travelers
@@ -236,7 +289,7 @@ router.get('/recommendations/users', auth, async (req, res) => {
             visitedCount: { $size: { $ifNull: ['$visitedCountries', []] } }
           }
         },
-        { $match: { visitedCount: { $gt: 0 }, _id: { $ne: req.user._id } } },
+        { $match: { visitedCount: { $gt: 0 }, _id: { $ne: req.user._id }, ...LISTED_USERS } },
         { $sort: { visitedCount: -1 } },
         { $limit: 5 }
       ]);
@@ -247,8 +300,9 @@ router.get('/recommendations/users', auth, async (req, res) => {
     const similarUsers = await User.aggregate([
       {
         $match: {
+          ...LISTED_USERS,
           _id: { $ne: req.user._id },
-          'visitedCountries.country': { $in: visitedIds.map(id => new require('mongoose').Types.ObjectId(id)) }
+          'visitedCountries.country': { $in: visitedIds }
         }
       },
       {
@@ -262,7 +316,7 @@ router.get('/recommendations/users', auth, async (req, res) => {
               $filter: {
                 input: '$visitedCountries',
                 as: 'visit',
-                cond: { $in: ['$$visit.country', visitedIds.map(id => new require('mongoose').Types.ObjectId(id))] }
+                cond: { $in: ['$$visit.country', visitedIds] }
               }
             }
           },
@@ -286,15 +340,14 @@ router.get('/recommendations/countries', auth, async (req, res) => {
     const user = await User.findById(req.user._id)
       .populate('visitedCountries.country', 'continent');
     
-    const visitedCountries = user.visitedCountries.map(v => v.country._id.toString());
-    const visitedContinents = [...new Set(user.visitedCountries.map(v => v.country.continent))];
+    const visits = user.visitedCountries.filter(v => v.country);
+    const visitedCountries = visits.map(v => v.country._id);
+    const visitedContinents = [...new Set(visits.map(v => v.country.continent))];
 
-    // Get countries in same continents but not visited
-    const Country = require('../models/Country');
-    const recommendations = await Country.find({
-      _id: { $nin: visitedCountries },
-      continent: { $in: visitedContinents }
-    })
+    // Countries on continents the user already likes; for new users, the most populous countries.
+    const filter = { _id: { $nin: visitedCountries } };
+    if (visitedContinents.length) filter.continent = { $in: visitedContinents };
+    const recommendations = await Country.find(filter)
       .select('name code flag continent capital population.total')
       .limit(10)
       .sort({ 'population.total': -1 });

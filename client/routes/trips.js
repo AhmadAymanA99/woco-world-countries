@@ -1,31 +1,50 @@
 const express = require('express');
-const multer = require('multer');
-const cloudinary = require('cloudinary').v2;
 const { body, validationResult } = require('express-validator');
 const Trip = require('../models/Trip');
 const Country = require('../models/Country');
 const auth = require('../middleware/auth');
+const { pick } = require('../utils/helpers');
 
 const router = express.Router();
 
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET
-});
+const STATUSES = ['planned', 'in-progress', 'completed', 'cancelled'];
+const VISIBILITIES = ['public', 'private', 'friends'];
 
-const storage = multer.memoryStorage();
-const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) {
-      cb(null, true);
-    } else {
-      cb(new Error(req.t('validation.imageFilesOnly')), false);
+/** Only the fields a user may set on their trip. */
+function cleanTripInput(input) {
+  const data = pick(input, ['title', 'description', 'startDate', 'endDate', 'status', 'visibility']);
+  if (input.budget && typeof input.budget === 'object') {
+    data.budget = pick(input.budget, ['total', 'currency', 'breakdown']);
+    if (Array.isArray(data.budget.breakdown)) {
+      data.budget.breakdown = data.budget.breakdown.map((b) => pick(b, ['category', 'amount', 'notes']));
     }
   }
-});
+  if (Array.isArray(input.countries)) {
+    data.countries = input.countries.map((c) => pick(c, ['country', 'startDate', 'endDate', 'notes', 'budget', 'currency']));
+  }
+  return data;
+}
+
+const tripValidators = (optional = false) => {
+  const v = (field) => (optional ? body(field).optional() : body(field));
+  return [
+    v('title').isString().trim().isLength({ min: 1, max: 200 }),
+    v('startDate').isISO8601(),
+    v('endDate').isISO8601(),
+    body('description').optional().isString().isLength({ max: 5000 }),
+    body('status').optional().isIn(STATUSES),
+    body('visibility').optional().isIn(VISIBILITIES),
+    body('countries').optional().isArray({ max: 50 }),
+    body('countries.*.country').optional().isMongoId(),
+    body('budget.total').optional().isFloat({ min: 0 }),
+    body('endDate').optional().custom((end, { req }) => {
+      if (req.body.startDate && new Date(end) < new Date(req.body.startDate)) {
+        throw new Error('End date must be after start date');
+      }
+      return true;
+    }),
+  ];
+};
 
 // Get user's trips
 router.get('/', auth, async (req, res) => {
@@ -65,30 +84,18 @@ router.get('/:id', auth, async (req, res) => {
 });
 
 // Create trip
-router.post('/', auth, [
-  body('title').trim().isLength({ min: 1, max: 200 }),
-  body('startDate').isISO8601(),
-  body('endDate').isISO8601(),
-  body('countries').optional().isArray()
-], async (req, res) => {
+router.post('/', auth, tripValidators(), async (req, res) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { title, description, startDate, endDate, countries, budget, status, visibility } = req.body;
-
     const trip = new Trip({
-      user: req.user._id,
-      title,
-      description,
-      startDate,
-      endDate,
-      countries: countries || [],
-      budget: budget || {},
-      status: status || 'planned',
-      visibility: visibility || 'private'
+      status: 'planned',
+      visibility: 'private',
+      ...cleanTripInput(req.body),
+      user: req.user._id
     });
 
     await trip.save();
@@ -102,8 +109,13 @@ router.post('/', auth, [
 });
 
 // Update trip
-router.put('/:id', auth, async (req, res) => {
+router.put('/:id', auth, tripValidators(true), async (req, res) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+
     const trip = await Trip.findOne({ 
       _id: req.params.id,
       user: req.user._id 
@@ -113,7 +125,7 @@ router.put('/:id', auth, async (req, res) => {
       return res.status(404).json({ message: req.t('trips.notFound') });
     }
 
-    Object.assign(trip, req.body);
+    Object.assign(trip, cleanTripInput(req.body));
     await trip.save();
     await trip.populate('countries.country', 'name code flag');
 
@@ -146,7 +158,11 @@ router.delete('/:id', auth, async (req, res) => {
 
 // Add country to trip
 router.post('/:id/countries', auth, [
-  body('countryId').isMongoId()
+  body('countryId').isMongoId(),
+  body('startDate').optional().isISO8601(),
+  body('endDate').optional().isISO8601(),
+  body('notes').optional().isString().isLength({ max: 2000 }),
+  body('budget').optional().isFloat({ min: 0 })
 ], async (req, res) => {
   try {
     const errors = validationResult(req);

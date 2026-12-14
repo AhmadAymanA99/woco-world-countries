@@ -31,19 +31,19 @@ const NetworkBanner = () => {
       <div className="flex items-center justify-center gap-2">
         {showOffline ? (
           <>
-            <WifiOff className="h-4 w-4 flex-shrink-0" />
+            <WifiOff className="h-4 w-4 shrink-0" />
             <span>{t('network.offline')}</span>
           </>
         ) : (
           <>
-            <ServerOff className="h-4 w-4 flex-shrink-0" />
+            <ServerOff className="h-4 w-4 shrink-0" />
             <span>{t('network.backendDown')}</span>
           </>
         )}
         {showBackendDown && (
           <button
             onClick={() => setDismissed(true)}
-            className="ms-2 p-1 rounded hover:bg-white/20 transition-colors"
+            className="ms-2 p-1 rounded-sm hover:bg-white/20 transition-colors"
             aria-label={t('common.dismiss')}
           >
             <X className="h-4 w-4" />

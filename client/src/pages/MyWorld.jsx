@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { usersAPI } from "../utils/api";
 import toast from "react-hot-toast";
@@ -19,34 +19,28 @@ const MyWorld = () => {
     const [selectedPhoto, setSelectedPhoto] = useState(null);
     const [showPhotoModal, setShowPhotoModal] = useState(false);
 
-    const { data: visitedCountries, isLoading } = useQuery("visited-countries", usersAPI.getVisitedCountries);
+    const { data: visitedCountries, isLoading } = useQuery({ queryKey: ["visited-countries"], queryFn: usersAPI.getVisitedCountries });
 
-    const uploadPhotoMutation = useMutation(({ countryId, formData }) => usersAPI.uploadPhoto(countryId, formData), {
-        onSuccess: () => {
+    const uploadPhotoMutation = useMutation({ mutationFn: ({ countryId, formData }) => usersAPI.uploadPhoto(countryId, formData), onSuccess: () => {
             toast.success(t('myWorld.photoUploaded'));
             setShowPhotoUpload(false);
             setPhotoFile(null);
             setPhotoCaption("");
-            queryClient.invalidateQueries("visited-countries");
+            queryClient.invalidateQueries({ queryKey: ["visited-countries"] });
         },
-        onError: () => toast.error(t('myWorld.photoUploadError')),
-    });
+        onError: () => toast.error(t('myWorld.photoUploadError')) });
 
-    const deletePhotoMutation = useMutation(({ countryId, photoIndex }) => usersAPI.deletePhoto(countryId, photoIndex), {
-        onSuccess: () => {
+    const deletePhotoMutation = useMutation({ mutationFn: ({ countryId, photoIndex }) => usersAPI.deletePhoto(countryId, photoIndex), onSuccess: () => {
             toast.success(t('myWorld.photoDeleted'));
-            queryClient.invalidateQueries("visited-countries");
+            queryClient.invalidateQueries({ queryKey: ["visited-countries"] });
         },
-        onError: () => toast.error(t('myWorld.photoDeleteError')),
-    });
+        onError: () => toast.error(t('myWorld.photoDeleteError')) });
 
-    const removeVisitedCountryMutation = useMutation((countryId) => usersAPI.removeVisitedCountry(countryId), {
-        onSuccess: () => {
+    const removeVisitedCountryMutation = useMutation({ mutationFn: (countryId) => usersAPI.removeVisitedCountry(countryId), onSuccess: () => {
             toast.success(t('myWorld.countryRemoved'));
-            queryClient.invalidateQueries("visited-countries");
+            queryClient.invalidateQueries({ queryKey: ["visited-countries"] });
         },
-        onError: () => toast.error(t('myWorld.countryRemoveError')),
-    });
+        onError: () => toast.error(t('myWorld.countryRemoveError')) });
 
     const handlePhotoUpload = (e) => {
         e.preventDefault();
@@ -170,7 +164,7 @@ const MyWorld = () => {
                                 <div className="flex flex-col lg:flex-row lg:items-start space-y-4 lg:space-y-0 lg:gap-6">
                                     {/* Country Info */}
                                     <div className="flex items-start gap-4 flex-1">
-                                        <img src={visit.country.flag} alt={t('myWorld.flagAlt', { name: visit.country.name })} className="w-16 h-12 object-cover rounded border shadow-sm dark:shadow-gray-900/50" />
+                                        <img src={visit.country.flag} alt={t('myWorld.flagAlt', { name: visit.country.name })} className="w-16 h-12 object-cover rounded-sm border shadow-xs dark:shadow-gray-900/50" />
                                         <div className="flex-1">
                                             <Link to={`/countries/${visit.country._id}`} className="text-xl font-bold text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
                                                 {localizeName(visit.country.name)}
@@ -245,8 +239,8 @@ const MyWorld = () => {
                                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                                             {visit.photos.map((photo, photoIndex) => (
                                                 <div key={photoIndex} className="relative group">
-                                                    <img src={photo.url} alt={photo.caption || t('myWorld.photoAlt')} className="w-full h-32 object-cover rounded-lg shadow-sm dark:shadow-gray-900/50 cursor-pointer hover:opacity-90 transition-opacity" onClick={() => handlePhotoClick(photo)} />
-                                                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all rounded-lg flex items-center justify-center pointer-events-none">
+                                                    <img src={photo.url} alt={photo.caption || t('myWorld.photoAlt')} className="w-full h-32 object-cover rounded-lg shadow-xs dark:shadow-gray-900/50 cursor-pointer hover:opacity-90 transition-opacity" onClick={() => handlePhotoClick(photo)} />
+                                                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all rounded-lg flex items-center justify-center pointer-events-none">
                                                         <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-2 pointer-events-auto">
                                                             <button
                                                                 onClick={(e) => {
@@ -274,7 +268,7 @@ const MyWorld = () => {
 
             {/* Photo Upload Modal */}
             {showPhotoUpload && selectedCountry && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 !mt-0">
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 !mt-0">
                     <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md">
                         <div className="flex justify-between items-center mb-4">
                             <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">{t('myWorld.addPhotoTo', { name: localizeName(selectedCountry.country.name) })}</h2>
@@ -313,8 +307,8 @@ const MyWorld = () => {
                                 >
                                     {t("common.cancel")}
                                 </button>
-                                <button type="submit" disabled={uploadPhotoMutation.isLoading || !photoFile} className="btn-primary">
-                                    {uploadPhotoMutation.isLoading ? t('myWorld.uploading') : t('myWorld.uploadPhoto')}
+                                <button type="submit" disabled={uploadPhotoMutation.isPending || !photoFile} className="btn-primary">
+                                    {uploadPhotoMutation.isPending ? t('myWorld.uploading') : t('myWorld.uploadPhoto')}
                                 </button>
                             </div>
                         </form>
@@ -324,14 +318,14 @@ const MyWorld = () => {
 
             {/* Photo Modal */}
             {showPhotoModal && selectedPhoto && (
-                <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center p-4 z-50 !mt-0" onClick={() => setShowPhotoModal(false)}>
+                <div className="fixed inset-0 bg-black/90 flex items-center justify-center p-4 z-50 !mt-0" onClick={() => setShowPhotoModal(false)}>
                     <div className="relative max-w-4xl max-h-full" onClick={(e) => e.stopPropagation()}>
-                        <button onClick={() => setShowPhotoModal(false)} className="absolute top-4 end-4 z-10 p-2 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-70 transition-colors">
+                        <button onClick={() => setShowPhotoModal(false)} className="absolute top-4 end-4 z-10 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors">
                             <X className="h-6 w-6" />
                         </button>
                         <img src={selectedPhoto.url} alt={selectedPhoto.caption || t('myWorld.photoAlt')} className="max-w-full max-h-full object-contain rounded-lg" />
                         {(selectedPhoto.caption || selectedPhoto.uploadDate) && (
-                            <div className="absolute bottom-0 start-0 end-0 bg-black bg-opacity-50 text-white p-4 rounded-b-lg">
+                            <div className="absolute bottom-0 start-0 end-0 bg-black/50 text-white p-4 rounded-b-lg">
                                 <p className="text-sm">{selectedPhoto.caption || ""}</p>
                                 <p className="text-xs text-gray-300 dark:text-gray-400 mt-1">{t('myWorld.uploadedOn', { date: formatDate(selectedPhoto.uploadDate) })}</p>
                             </div>

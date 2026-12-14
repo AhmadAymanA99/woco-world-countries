@@ -311,7 +311,6 @@ const languageMap = {
   'Irish': 'الأيرلندية',
   'Scottish Gaelic': 'الغيلية الإسكتلندية',
   'Maltese': 'المالطية',
-  'Icelandic': 'الآيسلندية',
   'Hebrew': 'العبرية',
   'Amharic': 'الأمهرية',
   'Somali': 'الصومالية',
@@ -355,7 +354,6 @@ const languageMap = {
   'Dhivehi': 'المالديفية',
   'Persian': 'الفارسية',
   'Kurdish': 'الكردية',
-  'Romansh': 'الرومانشية',
   'Montenegrin': 'الجبل الأسودية',
   'Aramaic': 'الآرامية',
   'Aymara': 'الأيمارا',
@@ -1048,7 +1046,7 @@ function localizeCountry(country, lang) {
           year: 'numeric', month: 'long', day: 'numeric'
         });
       }
-    } catch {}
+    } catch { /* unparseable date: keep original */ }
   }
 
   if (country.nationalDay) {
@@ -1059,7 +1057,7 @@ function localizeCountry(country, lang) {
           month: 'long', day: 'numeric'
         });
       }
-    } catch {}
+    } catch { /* unparseable date: keep original */ }
   }
 
   if (country.geographicLocation?.borders && Array.isArray(country.geographicLocation.borders)) {
@@ -1099,4 +1097,30 @@ function localizeCountry(country, lang) {
   return localized;
 }
 
-module.exports = { localizeCountry };
+// Normalize Arabic text for loose matching: drop diacritics/tatweel, unify alef/yaa/taa marbuta.
+function normalizeArabic(str) {
+  return String(str)
+    .replace(/[ً-ْـ]/g, '')
+    .replace(/[إأآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .trim();
+}
+
+const ARABIC_RE = /[؀-ۿ]/;
+
+// Given an Arabic search term, return the English country names and capitals it matches,
+// so callers can query the (English) database or seed data.
+function matchArabicSearch(term) {
+  if (!ARABIC_RE.test(term)) return { names: [], capitals: [] };
+  const q = normalizeArabic(term);
+  const names = Object.entries(loadArabicData())
+    .filter(([, ar]) => typeof ar === 'string' && normalizeArabic(ar).includes(q))
+    .map(([en]) => en);
+  const capitals = Object.entries(capitalMap)
+    .filter(([, ar]) => normalizeArabic(ar).includes(q))
+    .map(([en]) => en);
+  return { names, capitals };
+}
+
+module.exports = { localizeCountry, matchArabicSearch };

@@ -61,7 +61,8 @@
   "social": {
     "userNotFound": "User not found",
     "serverError": "Server error",
-    "cannotFollowSelf": "Cannot follow yourself"
+    "cannotFollowSelf": "Cannot follow yourself",
+    "profilePrivate": "This profile is private"
   },
   "analytics": {
     "serverError": "Server error"
@@ -79,7 +80,8 @@
   },
   "middleware": {
     "noToken": "No token, authorization denied",
-    "tokenInvalid": "Token is not valid"
+    "tokenInvalid": "Token is not valid",
+    "adminOnly": "Admin access required"
   },
   "validation": {
     "countryIdRequired": "Valid country ID is required",
@@ -94,11 +96,16 @@
     "usernameMinLength": "Username must be at least 3 characters",
     "firstNameNotEmpty": "First name cannot be empty",
     "lastNameNotEmpty": "Last name cannot be empty",
-    "imageFilesOnly": "Only image files are allowed"
+    "imageFilesOnly": "Only image files are allowed",
+    "invalidSearch": "Search text must be 1-100 characters",
+    "invalidId": "Invalid ID"
   },
   "server": {
     "apiRunning": "WoCo API is running!",
     "somethingWentWrong": "Something went wrong!",
-    "routeNotFound": "Route not found"
+    "routeNotFound": "Route not found",
+    "tooManyRequests": "Too many requests, please try again later",
+    "fileTooLarge": "File is too large (max 5 MB)",
+    "uploadsUnavailable": "Image uploads are not configured on this server"
   }
 }

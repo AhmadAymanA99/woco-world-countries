@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
 import { countriesAPI, usersAPI } from '../utils/api';
 import Skeleton from '../components/Skeleton';
@@ -28,7 +28,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import ImageGallery from 'react-image-gallery';
-import 'react-image-gallery/styles/css/image-gallery.css';
+import 'react-image-gallery/styles/image-gallery.css';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -82,58 +82,31 @@ const CountryDetail = () => {
     activities: ''
   });
   
-  const { data: country, isLoading, isError: countryError, refetch: refetchCountry } = useQuery(
-    ['country', id, i18n.language],
-    () => countriesAPI.getById(id),
-    { enabled: !!id, staleTime: 0 }
-  );
+  const { data: country, isLoading, isError: countryError, refetch: refetchCountry } = useQuery({ queryKey: ['country', id, i18n.language], queryFn: () => countriesAPI.getById(id), enabled: !!id, staleTime: 0 });
 
-  const { data: visitedCountries, isError: visitedError } = useQuery(
-    'visited-countries',
-    usersAPI.getVisitedCountries,
-    { enabled: !!user }
-  );
+  const { data: visitedCountries, isError: visitedError } = useQuery({ queryKey: ['visited-countries'], queryFn: usersAPI.getVisitedCountries, enabled: !!user });
 
-  const { data: wishlist, isError: wishlistError } = useQuery(
-    'wishlist',
-    usersAPI.getWishlist,
-    { enabled: !!user }
-  );
+  const { data: wishlist, isError: wishlistError } = useQuery({ queryKey: ['wishlist'], queryFn: usersAPI.getWishlist, enabled: !!user });
 
-  const addToWishlistMutation = useMutation(
-    () => usersAPI.addToWishlist(id),
-    {
-      onSuccess: () => {
+  const addToWishlistMutation = useMutation({ mutationFn: () => usersAPI.addToWishlist(id), onSuccess: () => {
         toast.success(t('countryDetail.addedToWishlist'));
-        queryClient.invalidateQueries('wishlist');
+        queryClient.invalidateQueries({ queryKey: ['wishlist'] });
       },
-      onError: () => toast.error(t('countryDetail.wishlistAddError')),
-    }
-  );
+      onError: () => toast.error(t('countryDetail.wishlistAddError')) });
 
-  const removeFromWishlistMutation = useMutation(
-    () => usersAPI.removeFromWishlist(id),
-    {
-      onSuccess: () => {
+  const removeFromWishlistMutation = useMutation({ mutationFn: () => usersAPI.removeFromWishlist(id), onSuccess: () => {
         toast.success(t('countryDetail.removedFromWishlist'));
-        queryClient.invalidateQueries('wishlist');
+        queryClient.invalidateQueries({ queryKey: ['wishlist'] });
       },
-      onError: () => toast.error(t('countryDetail.wishlistRemoveError')),
-    }
-  );
+      onError: () => toast.error(t('countryDetail.wishlistRemoveError')) });
 
-  const addVisitedCountryMutation = useMutation(
-    (data) => usersAPI.addVisitedCountry(data),
-    {
-      onSuccess: () => {
+  const addVisitedCountryMutation = useMutation({ mutationFn: (data) => usersAPI.addVisitedCountry(data), onSuccess: () => {
         toast.success(t('countryDetail.addedToVisited'));
         setShowAddVisitForm(false);
-        queryClient.invalidateQueries('visited-countries');
-        queryClient.invalidateQueries('wishlist');
+        queryClient.invalidateQueries({ queryKey: ['visited-countries'] });
+        queryClient.invalidateQueries({ queryKey: ['wishlist'] });
       },
-      onError: () => toast.error(t('countryDetail.visitedAddError')),
-    }
-  );
+      onError: () => toast.error(t('countryDetail.visitedAddError')) });
 
   const isVisited = !visitedError && visitedCountries?.data?.some(
     visit => visit.country._id === id
@@ -310,7 +283,7 @@ const CountryDetail = () => {
             src={countryData.flag}
             alt={t('countries.flagAlt', { name: countryData.name })}
             loading="lazy"
-            className="w-24 h-16 object-cover rounded border shadow-sm dark:shadow-gray-900/50"
+            className="w-24 h-16 object-cover rounded-sm border shadow-xs dark:shadow-gray-900/50"
           />
           <div className="flex-1">
             <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-2">
@@ -583,16 +556,16 @@ const CountryDetail = () => {
                 <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
                   <button
                     onClick={() => setMapView(true)}
-                    className={`px-3 py-1 rounded text-sm transition-colors ${
-mapView ? 'bg-white dark:bg-gray-700 shadow-sm dark:shadow-gray-900/50 text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400'
+                    className={`px-3 py-1 rounded-sm text-sm transition-colors ${
+mapView ? 'bg-white dark:bg-gray-700 shadow-xs dark:shadow-gray-900/50 text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400'
                     }`}
                   >
                     {t('countryDetail.map')}
                   </button>
                   <button
                     onClick={() => setMapView(false)}
-                    className={`px-3 py-1 rounded text-sm transition-colors ${
-                      !mapView ? 'bg-white dark:bg-gray-700 shadow-sm dark:shadow-gray-900/50 text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400'
+                    className={`px-3 py-1 rounded-sm text-sm transition-colors ${
+                      !mapView ? 'bg-white dark:bg-gray-700 shadow-xs dark:shadow-gray-900/50 text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400'
                     }`}
                   >
                     {t('countryDetail.listView')}
@@ -677,7 +650,7 @@ mapView ? 'bg-white dark:bg-gray-700 shadow-sm dark:shadow-gray-900/50 text-gray
                                 onError={() => handleImageError(images[0].original)}
                               />
                               {images.length > 1 && (
-                                <div className="absolute bottom-2 end-2 bg-black bg-opacity-60 text-white px-2 py-1 rounded text-xs">
+                                <div className="absolute bottom-2 end-2 bg-black/60 text-white px-2 py-1 rounded-sm text-xs">
                                   {t('countryDetail.moreImages', { count: fmtNum(images.length - 1) })}
                                 </div>
                               )}
@@ -691,7 +664,7 @@ mapView ? 'bg-white dark:bg-gray-700 shadow-sm dark:shadow-gray-900/50 text-gray
                         <div className="flex items-start justify-between mb-2">
                           <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-lg">{attraction.name}</h3>
                           {attraction.rating && (
-                            <div className="flex items-center gap-1 flex-shrink-0 ms-2">
+                            <div className="flex items-center gap-1 shrink-0 ms-2">
                               <Star className="h-4 w-4 text-yellow-400 fill-current" />
                               <span className="text-sm text-gray-600 dark:text-gray-400">{fmtNum(attraction.rating)}</span>
                             </div>
@@ -739,7 +712,7 @@ mapView ? 'bg-white dark:bg-gray-700 shadow-sm dark:shadow-gray-900/50 text-gray
 
           {/* Attraction Detail Modal */}
           {selectedAttraction && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 !mt-0" style={{ zIndex: 9999 }} onClick={() => setSelectedAttraction(null)}>
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 !mt-0" style={{ zIndex: 9999 }} onClick={() => setSelectedAttraction(null)}>
               <div className="bg-white dark:bg-gray-800 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto" style={{ zIndex: 10000 }} onClick={(e) => e.stopPropagation()}>
                 <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-4 flex justify-between items-center z-10">
                   <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{selectedAttraction.name}</h2>
@@ -937,7 +910,7 @@ mapView ? 'bg-white dark:bg-gray-700 shadow-sm dark:shadow-gray-900/50 text-gray
 
     {/* Add Visit Form Modal */}
       {showAddVisitForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 !mt-0">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 !mt-0">
           <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">{t('countryDetail.addVisit')}</h2>
@@ -1041,10 +1014,10 @@ mapView ? 'bg-white dark:bg-gray-700 shadow-sm dark:shadow-gray-900/50 text-gray
                 </button>
                 <button
                   type="submit"
-                  disabled={addVisitedCountryMutation.isLoading}
+                  disabled={addVisitedCountryMutation.isPending}
                   className="btn-primary"
                 >
-                  {addVisitedCountryMutation.isLoading ? t('countryDetail.adding') : t('countryDetail.addVisit')}
+                  {addVisitedCountryMutation.isPending ? t('countryDetail.adding') : t('countryDetail.addVisit')}
                 </button>
               </div>
             </form>

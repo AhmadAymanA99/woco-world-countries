@@ -1,5 +1,5 @@
 import React from 'react';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { storiesAPI } from '../utils/api';
 import Skeleton from '../components/Skeleton';
@@ -13,10 +13,7 @@ const Stories = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
 
-  const { data: storiesData, isLoading } = useQuery(
-    'stories',
-    () => storiesAPI.getAll({ page: 1, limit: 12 })
-  );
+  const { data: storiesData, isLoading } = useQuery({ queryKey: ['stories'], queryFn: () => storiesAPI.getAll({ page: 1, limit: 12 }) });
 
   const stories = storiesData?.data?.stories || [];
 
@@ -66,7 +63,7 @@ const Stories = () => {
                   <img
                     src={story.country?.flag}
                     alt={story.country?.name}
-                    className="w-6 h-4 object-cover rounded"
+                    className="w-6 h-4 object-cover rounded-sm"
                   />
                   <span className="text-sm text-gray-600 dark:text-gray-400">{localizeName(story.country?.name)}</span>
                 </div>

@@ -1,0 +1,133 @@
+# WoCo roadmap
+
+Last updated: 14 December 2026.
+
+This file tracks what has changed since the December 2026 review and what is still planned. The live site is https://woco-world-countries.vercel.app.
+
+## Current state
+
+- **Live site:** working. Countries, sign-up, sign-in, profiles, social and collections all run against a MongoDB Atlas database.
+- **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
+- **Tests:** 48 Vitest tests covering the API, helpers, page rendering and the Vercel entry point. Run them with `npm test`.
+- **Lint:** no errors and 12 warnings (see [Phase 5](#phase-5--quality-and-maintainability)).
+
+## Done
+
+### Phase 1: security (PR #1)
+
+- **Stories:** HTML is cleaned on the server with `sanitize-html` and again in the browser with DOMPurify.
+- **Allowed fields:** every write route only accepts a fixed list of fields. Users can no longer reassign owners or inflate likes and views.
+- **Admin role:** users have a `role` field. Attraction writes are admin-only. Promote an account with `npm run make-admin -- <email>`, and remove the role with `--revoke`.
+- **Privacy:** private stories and profiles are hidden from other users, and private users are left off leaderboards.
+- **Search:** input is escaped and its length capped. A `(` in the search box no longer causes a 500 error.
+- **Hardening:**
+  - helmet is enabled.
+  - CORS only accepts listed origins.
+  - Rate limits are 300 requests per 15 minutes on the API, and 20 per 15 minutes on login and registration.
+  - The server refuses to start without `JWT_SECRET`.
+
+### Phase 2: bugs (PR #1)
+
+- **Stories:**
+  - A missing story returns 404 instead of 500.
+  - Views are counted with an atomic `$inc`.
+  - Likes are updated atomically.
+- **Analytics:** reads plain objects, so photo and rating stats are correct.
+- **Countries:** the API respects `limit`.
+- **Search:**
+  - Typing is debounced, and responses are cached for 60 seconds.
+  - Arabic search works.
+- **Uploads:** Cloudinary uploads are wrapped in a proper promise.
+- **Follows:** follow data lives only in the `Follow` model; the duplicate arrays on `User` are gone.
+
+### Package upgrades and build (PR #1)
+
+- **Build:** moved from Create React App to Vite. Routes are loaded on demand, and the first download is about 720 kB instead of 1.8 MB.
+- **Packages:** all upgraded to their latest major versions. Tailwind 4 now keeps its theme in `src/index.css`.
+- **Tests:** added Vitest, supertest and an in-memory MongoDB.
+
+### Phase 3: features (partly done)
+
+- **Social (PR #3):**
+  - Public profiles at `/u/:username`.
+  - Follow and unfollow.
+  - Follower and following lists.
+  - A Community page with leaderboards and suggested people.
+  - Bio, location, website and profile visibility in the profile settings.
+- **Collections (PR #2):**
+  - A collection detail page.
+  - Explore and Mine tabs.
+  - Adding and removing countries, including from the country page.
+  - Public and private collections.
+
+### Vercel and database fixes (PRs #4, #5; 14 December 2026)
+
+- **Startup crash (PR #4):** the API crashed on Vercel at startup.
+  - It now waits for the database, retries after a failed connection, and returns 503 while the database is down.
+- **ES-module error (PR #5):** after PR #4, every API route returned `ERR_REQUIRE_ESM`.
+  - **Cause:** `sanitize-html` 2.18 needs an ES-module-only parser, and Vercel's runtime can't load ES modules with `require()`.
+  - **Fix:** `sanitize-html` is pinned to exactly 2.17.5.
+  - **Guard:** `tests/vercel.test.js` loads the API the way Vercel does, so this kind of break fails in tests first.
+- **Database:**
+  - **Why it moved:** the old Atlas clusters were unusable. One no longer existed. The other (Cluster0, in Bahrain) was paused, and Atlas has blocked changes in that region.
+  - **New cluster:** a free cluster called `woco` in the Atlas project `woco-us`, in AWS us-east-1, the same region as the Vercel API.
+  - **Access:** the app connects as `woco-app`, which can only read and write the `woco` database.
+  - **Data:** the 196 countries were loaded automatically. Accounts, stories, trips and collections from before the move were not carried over.
+
+## Open operations tasks
+
+| Task | Who | Notes |
+|---|---|---|
+| Register on the live site and make that account admin | Owner, then `npm run make-admin -- <email>` | The new database has no users yet. |
+| Delete the old Atlas project `woco` | Owner or Claude | Its Cluster0 is queued for deletion but blocked until Atlas reopens the Bahrain region. Atlas won't delete the project while that cluster is in it. |
+
+## Still to do
+
+Each phase is listed in priority order, with a rough size.
+
+### Phase 3: finish the features (about 1 week)
+
+The API for these already exists, but no page uses it yet.
+
+1. **Trips (2–3 days):**
+   - A trip detail page.
+   - Editing a trip's dates, notes and status.
+   - Adding and removing countries.
+   - Tracking a budget.
+   - Today trips can only be created and deleted.
+2. **Stories (1–2 days):**
+   - Authors can edit their own story.
+   - Comment authors and story owners can delete comments.
+3. **Attractions admin (2 days):**
+   - A page, for admins only, to add, edit and delete a country's attractions and their images.
+
+### Phase 4: platform and performance (about 1 week)
+
+1. **Bundle the world map (half a day):** `WorldMap.jsx` downloads GeoJSON from three raw GitHub URLs on every visit. Ship one simplified file with the app instead.
+2. **Login token storage (2 days):**
+   - **Problem:** the token is kept in `localStorage`, where any injected script can read it.
+   - **Fix:** move it to an httpOnly cookie, with CSRF protection and a refresh token.
+3. **Split server and client dependencies (1 day):** `client/package.json` holds both the Express API and the React app. Split them into separate packages, or at least separate the lists, so each install is smaller.
+4. **Pagination (1 day):** stories and collections are paginated. Check the remaining list pages (the countries list, trips and analytics) and add pagination where it's missing.
+
+### Phase 5: quality and maintainability (ongoing)
+
+1. **CI (half a day):** a GitHub Action that runs lint, the tests and the build on every pull request. Today the only check on a PR is the Vercel preview build.
+2. **Lint warnings (half a day):** clear the 12 remaining warnings. Most are React hooks rules (`set-state-in-effect`, `static-components`), which are set to warn rather than fail.
+3. **Shared error handling (1 day):** add an `asyncHandler` wrapper and shared validation rules, replacing the repeated try/catch blocks in the routes.
+4. **Split large files (1–2 days):**
+   - `src/pages/CountryDetail.jsx` (1,034 lines): split into section components.
+   - `utils/localizeCountry.js` (1,126 lines): move its data into JSON.
+5. **Tidy the repo root (half a day):**
+   - Move the translation scripts (`check*`, `compare*`, `extract*`, `update*`, `testLocalization.js`) into `scripts/`.
+   - Delete `fix_countries.js`, `reseed.js` and `start-servers.ps1` if they are no longer used.
+
+## Working notes
+
+- **Local setup:**
+  - Secrets go in `config.env` at the repo root, which git ignores.
+  - In sandboxed Linux environments, run the dev server and tests with `MONGOMS_DISTRO=ubuntu-22.04`.
+- **Vercel variables:**
+  - `MONGODB_URI`, `JWT_SECRET` and the three `CLOUDINARY_*` keys are set.
+  - Variables for the browser need the `VITE_` prefix; `REACT_APP_` no longer works.
+- **Before upgrading a server package:** run `npm test`. The Vercel test fails if the package can't be loaded on Vercel's runtime.

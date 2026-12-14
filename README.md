@@ -215,6 +215,10 @@ Personal travel management system:
 - **Fast Loading**: Optimized images and lazy loading
 - **Offline Support**: Basic offline functionality
 
+## Roadmap
+
+Progress so far and the remaining plan are in [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ## Contributing
 
 1. Fork the repository

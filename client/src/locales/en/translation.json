@@ -719,5 +719,8 @@
   "home.populousEyebrow": "By population",
   "home.featuresEyebrow": "Why WoCo",
   "home.capital": "Capital",
-  "home.people": "people"
+  "home.people": "people",
+  "errors.pageCrashTitle": "Something went wrong",
+  "errors.pageCrashDesc": "This page couldn't be shown. Reloading usually fixes it, especially right after the site was updated.",
+  "errors.reload": "Reload page"
 }

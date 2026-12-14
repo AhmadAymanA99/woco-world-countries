@@ -709,5 +709,8 @@
   "home.populousEyebrow": "حسب عدد السكان",
   "home.featuresEyebrow": "لماذا ووكو",
   "home.capital": "العاصمة",
-  "home.people": "نسمة"
+  "home.people": "نسمة",
+  "errors.pageCrashTitle": "حدث خطأ ما",
+  "errors.pageCrashDesc": "تعذّر عرض هذه الصفحة. غالبًا ما تحل إعادة التحميل المشكلة، خاصةً بعد تحديث الموقع مباشرةً.",
+  "errors.reload": "إعادة تحميل الصفحة"
 }

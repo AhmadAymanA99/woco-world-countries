@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
@@ -10,26 +10,28 @@ import Navbar from './components/Navbar';
 import NetworkBanner from './components/NetworkBanner';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
+import ErrorBoundary from './components/ErrorBoundary';
+import lazyWithReload from './utils/lazyWithReload';
 
 // Every page except Home is loaded on demand, so maps, charts and the editor
 // are only downloaded when a page that needs them is opened.
-const Countries = lazy(() => import('./pages/Countries'));
-const CountryDetail = lazy(() => import('./pages/CountryDetail'));
-const MyWorld = lazy(() => import('./pages/MyWorld'));
-const Login = lazy(() => import('./pages/Login'));
-const Register = lazy(() => import('./pages/Register'));
-const Profile = lazy(() => import('./pages/Profile'));
-const CompareCountries = lazy(() => import('./pages/CompareCountries'));
-const TravelTimeline = lazy(() => import('./pages/TravelTimeline'));
-const Analytics = lazy(() => import('./pages/Analytics'));
-const Stories = lazy(() => import('./pages/Stories'));
-const CreateStory = lazy(() => import('./pages/CreateStory'));
-const StoryDetail = lazy(() => import('./pages/StoryDetail'));
-const MyTrips = lazy(() => import('./pages/MyTrips'));
-const Collections = lazy(() => import('./pages/Collections'));
-const CollectionDetail = lazy(() => import('./pages/CollectionDetail'));
-const Community = lazy(() => import('./pages/Community'));
-const UserProfile = lazy(() => import('./pages/UserProfile'));
+const Countries = lazyWithReload(() => import('./pages/Countries'));
+const CountryDetail = lazyWithReload(() => import('./pages/CountryDetail'));
+const MyWorld = lazyWithReload(() => import('./pages/MyWorld'));
+const Login = lazyWithReload(() => import('./pages/Login'));
+const Register = lazyWithReload(() => import('./pages/Register'));
+const Profile = lazyWithReload(() => import('./pages/Profile'));
+const CompareCountries = lazyWithReload(() => import('./pages/CompareCountries'));
+const TravelTimeline = lazyWithReload(() => import('./pages/TravelTimeline'));
+const Analytics = lazyWithReload(() => import('./pages/Analytics'));
+const Stories = lazyWithReload(() => import('./pages/Stories'));
+const CreateStory = lazyWithReload(() => import('./pages/CreateStory'));
+const StoryDetail = lazyWithReload(() => import('./pages/StoryDetail'));
+const MyTrips = lazyWithReload(() => import('./pages/MyTrips'));
+const Collections = lazyWithReload(() => import('./pages/Collections'));
+const CollectionDetail = lazyWithReload(() => import('./pages/CollectionDetail'));
+const Community = lazyWithReload(() => import('./pages/Community'));
+const UserProfile = lazyWithReload(() => import('./pages/UserProfile'));
 
 const PageFallback = () => (
   <div className="flex justify-center py-24" role="status" aria-live="polite">
@@ -45,7 +47,7 @@ function App() {
     <ThemeProvider>
       <NetworkStatusProvider>
       <AuthProvider>
-        <div dir={i18n.dir()} className="min-h-screen bg-gray-50 dark:bg-gray-900 dark:text-gray-100">
+        <div dir={i18n.dir()} className="min-h-screen bg-gray-50 dark:bg-gray-950 dark:text-gray-100">
           <NetworkBanner />
           <Toaster
             position={i18n.dir() === 'rtl' ? 'top-left' : 'top-right'}
@@ -81,6 +83,7 @@ function App() {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.2 }}
               >
+                <ErrorBoundary key={location.pathname}>
                 <Suspense fallback={<PageFallback />}>
                 <Routes location={location}>
                   <Route path="/" element={<Home />} />
@@ -145,6 +148,7 @@ function App() {
                   />
                 </Routes>
                 </Suspense>
+                </ErrorBoundary>
               </motion.div>
             </AnimatePresence>
           </main>

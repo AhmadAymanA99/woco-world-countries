@@ -5,6 +5,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18n from './i18n/config';
 import './index.css';
 import App from './App';
+import { reloadOnceForNewVersion } from './utils/lazyWithReload';
+
+// Vite fires this when a page's code or CSS from an older deploy can't be preloaded:
+// reload once to get the current version instead of failing.
+window.addEventListener('vite:preloadError', (event) => {
+  if (reloadOnceForNewVersion()) event.preventDefault();
+});
 
 // Set initial lang attribute
 document.documentElement.setAttribute('lang', i18n.language === 'ar' ? 'ar' : 'en');

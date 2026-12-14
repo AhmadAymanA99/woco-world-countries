@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import { useNavigate } from "react-router-dom";
-import { User, MapPin, Settings, Heart, Trash2, AlertTriangle } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { User, MapPin, Settings, Heart, Trash2, AlertTriangle, ExternalLink } from "lucide-react";
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../utils/format';
 
@@ -14,6 +14,10 @@ const Profile = () => {
         firstName: user?.firstName || "",
         lastName: user?.lastName || "",
         username: user?.username || "",
+        bio: user?.bio || "",
+        location: user?.location || "",
+        website: user?.website || "",
+        profileVisibility: user?.profileVisibility || "public",
         preferences: user?.preferences || {
             interests: [],
             travelStyle: "mixed",
@@ -62,6 +66,10 @@ const Profile = () => {
             firstName: user?.firstName || "",
             lastName: user?.lastName || "",
             username: user?.username || "",
+            bio: user?.bio || "",
+            location: user?.location || "",
+            website: user?.website || "",
+            profileVisibility: user?.profileVisibility || "public",
             preferences: user?.preferences || {
                 interests: [],
                 travelStyle: "mixed",
@@ -136,6 +144,31 @@ const Profile = () => {
                                     <input type="text" name="username" value={formData.username} onChange={handleChange} className="input-field" required />
                                 </div>
 
+                                <div>
+                                    <label htmlFor="profile-bio" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.bio')}</label>
+                                    <textarea id="profile-bio" name="bio" value={formData.bio} onChange={handleChange} maxLength={500} rows={3} placeholder={t('profile.bioPlaceholder')} className="input-field" />
+                                </div>
+
+                                <div className="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label htmlFor="profile-location" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.location')}</label>
+                                        <input id="profile-location" type="text" name="location" value={formData.location} onChange={handleChange} maxLength={100} placeholder={t('profile.locationPlaceholder')} className="input-field" />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="profile-website" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.website')}</label>
+                                        <input id="profile-website" type="url" name="website" value={formData.website} onChange={handleChange} placeholder={t('profile.websitePlaceholder')} className="input-field" dir="ltr" />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label htmlFor="profile-visibility" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.visibility')}</label>
+                                    <select id="profile-visibility" name="profileVisibility" value={formData.profileVisibility} onChange={handleChange} className="input-field">
+                                        <option value="public">{t('profile.visibilityPublic')}</option>
+                                        <option value="friends">{t('profile.visibilityFriends')}</option>
+                                        <option value="private">{t('profile.visibilityPrivate')}</option>
+                                    </select>
+                                </div>
+
                                 <div className="flex justify-end gap-3">
                                     <button type="button" onClick={handleCancel} className="btn-secondary">
                                         {t('common.cancel')}
@@ -167,6 +200,42 @@ const Profile = () => {
                                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.email')}</label>
                                     <p className="text-gray-900 dark:text-gray-100">{user.email}</p>
                                 </div>
+
+                                {user.bio && (
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.bio')}</label>
+                                        <p className="text-gray-900 dark:text-gray-100 whitespace-pre-line">{user.bio}</p>
+                                    </div>
+                                )}
+
+                                {(user.location || user.website) && (
+                                    <div className="grid md:grid-cols-2 gap-4">
+                                        {user.location && (
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.location')}</label>
+                                                <p className="text-gray-900 dark:text-gray-100">{user.location}</p>
+                                            </div>
+                                        )}
+                                        {user.website && (
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.website')}</label>
+                                                <p className="text-gray-900 dark:text-gray-100 truncate" dir="ltr">{user.website}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.visibility')}</label>
+                                    <p className="text-gray-900 dark:text-gray-100">
+                                        {t(`profile.visibility${(user.profileVisibility || 'public').replace(/^./, (c) => c.toUpperCase())}`)}
+                                    </p>
+                                </div>
+
+                                <Link to={`/u/${user.username}`} className="inline-flex items-center gap-1 text-sm text-primary-600 dark:text-primary-400 hover:underline">
+                                    <ExternalLink className="h-4 w-4" />
+                                    {t('profile.viewPublicProfile')}
+                                </Link>
                             </div>
                         )}
                     </div>

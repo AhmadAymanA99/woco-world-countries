@@ -74,13 +74,20 @@
   "nodemonConfig": {
     "watch": [
       "server.js",
-      "routes",
-      "models",
-      "middleware",
-      "utils",
-      "config",
-      "locales"
+      "routes/",
+      "models/",
+      "middleware/",
+      "utils/",
+      "config/",
+      "locales/"
     ],
-    "ext": "js,json"
+    "ignore": [
+      "src/**",
+      "build/**",
+      "tests/**",
+      "node_modules/**"
+    ],
+    "ext": "js,json",
+    "delay": 500
   }
 }

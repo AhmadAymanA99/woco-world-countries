@@ -196,6 +196,38 @@ describe('social privacy', () => {
     expect(board.body.map((u) => u.username)).not.toContain(alice.user.username);
   });
 
+  it('shows visited countries and follow state on public profiles', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    await request(app).post('/api/users/visited-countries').set(as(alice.token)).send({ countryId: egypt._id, visitDate: '2024-01-01' });
+    await request(app).post('/api/users/visited-countries').set(as(alice.token)).send({ countryId: france._id, visitDate: '2025-01-01' });
+    await request(app).post(`/api/social/follow/${alice.user.id}`).set(as(bob.token));
+
+    const res = await request(app).get(`/api/social/profile/${alice.user.username}`).set(as(bob.token)).set('Accept-Language', 'ar');
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ isSelf: false, isFollowing: true });
+    expect(res.body.stats).toMatchObject({ visitedCountries: 2, continents: 2, followers: 1 });
+    // newest visit first, localized
+    expect(res.body.visitedCountries.map((v) => v.country.code)).toEqual(['FR', 'EG']);
+    expect(res.body.visitedCountries[1].country.name).toBe('مصر');
+    expect(res.body.email).toBeUndefined();
+
+    const own = await request(app).get(`/api/social/profile/${alice.user.username}`).set(as(alice.token));
+    expect(own.body).toMatchObject({ isSelf: true, isFollowing: false });
+  });
+
+  it('followers-only profiles open up once you follow', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    await request(app).put('/api/auth/profile').set(as(alice.token)).send({ profileVisibility: 'friends' });
+    const before = await request(app).get(`/api/social/profile/${alice.user.username}`).set(as(bob.token));
+    expect(before.status).toBe(403);
+    expect(before.body.profile).toMatchObject({ username: alice.user.username, isFollowing: false });
+    await request(app).post(`/api/social/follow/${alice.user.id}`).set(as(bob.token));
+    const after = await request(app).get(`/api/social/profile/${alice.user.username}`).set(as(bob.token));
+    expect(after.status).toBe(200);
+  });
+
   it('recommends users with shared countries', async () => {
     const alice = await register('alice');
     const bob = await register('bob');

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { analyticsAPI, usersAPI } from '../utils/api';
 import { Globe, Camera, Star, Calendar, Download } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
@@ -11,8 +11,8 @@ import toast from 'react-hot-toast';
 
 const Analytics = () => {
   const { t } = useTranslation();
-  const { data: statsData, isLoading } = useQuery('analytics', analyticsAPI.getStats);
-  const { data: visitedData } = useQuery('visited-countries', usersAPI.getVisitedCountries);
+  const { data: statsData, isLoading } = useQuery({ queryKey: ['analytics'], queryFn: analyticsAPI.getStats });
+  const { data: visitedData } = useQuery({ queryKey: ['visited-countries'], queryFn: usersAPI.getVisitedCountries });
 
   const handleExport = async () => {
     try {

@@ -107,8 +107,7 @@ const countrySchema = new mongoose.Schema({
 });
 
 // Indexes for better performance
-countrySchema.index({ name: 1 });
+// name and code are indexed through `unique: true`.
 countrySchema.index({ continent: 1 });
-countrySchema.index({ code: 1 });
 
 module.exports = mongoose.model('Country', countrySchema);

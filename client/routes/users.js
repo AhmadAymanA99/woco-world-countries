@@ -1,55 +1,32 @@
 const express = require('express');
-const multer = require('multer');
-const cloudinary = require('cloudinary').v2;
 const { body, validationResult } = require('express-validator');
 const User = require('../models/User');
 const Country = require('../models/Country');
 const auth = require('../middleware/auth');
+const upload = require('../middleware/upload');
 const { localizeCountry } = require('../utils/localizeCountry');
+const { pick, uploadImage, isCloudinaryConfigured } = require('../utils/helpers');
 
 const router = express.Router();
 
-// Configure Cloudinary
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET
-});
+const VISIT_FIELDS = ['visitDate', 'duration', 'notes', 'rating', 'cities', 'activities'];
 
-// Configure multer for file uploads
-const storage = multer.memoryStorage();
-const upload = multer({
-  storage,
-  limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB limit
-  },
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) {
-      cb(null, true);
-    } else {
-      cb(new Error(req.t('validation.imageFilesOnly')), false);
-    }
-  }
-});
+/** Visited countries of a user as plain objects with localized country data. */
+async function loadVisited(userId, lang) {
+  const user = await User.findById(userId)
+    .populate('visitedCountries.country', 'name code flag continent capital')
+    .select('visitedCountries')
+    .lean();
+  return (user?.visitedCountries || []).map((visit) => ({
+    ...visit,
+    country: visit.country ? localizeCountry(visit.country, lang) : visit.country
+  }));
+}
 
 // Get user's visited countries
 router.get('/visited-countries', auth, async (req, res) => {
   try {
-     const user = await User.findById(req.user._id)
-       .populate('visitedCountries.country', 'name code flag continent capital')
-       .select('visitedCountries');
-     
-     // Localize country data in visited countries
-     if (user.visitedCountries && Array.isArray(user.visitedCountries)) {
-       user.visitedCountries = user.visitedCountries.map(visit => {
-         if (visit.country) {
-           visit.country = localizeCountry(visit.country.toObject ? visit.country.toObject() : visit.country, req.language);
-         }
-         return visit;
-       });
-     }
-    
-    res.json(user.visitedCountries);
+    res.json(await loadVisited(req.user._id, req.language));
   } catch (error) {
     console.error('Get visited countries error:', error);
     res.status(500).json({ message: req.t('users.serverError') });
@@ -84,22 +61,12 @@ router.post('/visited-countries', auth, [
     }
 
     // Add to visited countries
-    await req.user.addVisitedCountry(countryId, {
-      visitDate,
-      duration,
-      notes,
-      rating,
-      cities,
-      activities
-    });
-
-    const updatedUser = await User.findById(req.user._id)
-      .populate('visitedCountries.country', 'name code flag continent capital')
-      .select('visitedCountries');
+    const user = await User.findById(req.user._id);
+    await user.addVisitedCountry(countryId, pick({ visitDate, duration, notes, rating, cities, activities }, VISIT_FIELDS));
 
     res.status(201).json({
       message: req.t('users.visitedAdded'),
-      visitedCountries: updatedUser.visitedCountries
+      visitedCountries: await loadVisited(req.user._id, req.language)
     });
   } catch (error) {
     console.error('Add visited country error:', error);
@@ -126,7 +93,7 @@ router.put('/visited-countries/:countryId', auth, [
     }
 
     const { countryId } = req.params;
-    const updateData = req.body;
+    const updateData = pick(req.body, VISIT_FIELDS);
 
     const user = await User.findById(req.user._id);
     const visitIndex = user.visitedCountries.findIndex(
@@ -141,13 +108,9 @@ router.put('/visited-countries/:countryId', auth, [
     Object.assign(user.visitedCountries[visitIndex], updateData);
     await user.save();
 
-    const updatedUser = await User.findById(req.user._id)
-      .populate('visitedCountries.country', 'name code flag continent capital')
-      .select('visitedCountries');
-
     res.json({
       message: req.t('users.visitUpdated'),
-      visitedCountries: updatedUser.visitedCountries
+      visitedCountries: await loadVisited(req.user._id, req.language)
     });
   } catch (error) {
     console.error('Update visited country error:', error);
@@ -175,97 +138,41 @@ router.delete('/visited-countries/:countryId', auth, async (req, res) => {
 
 // Upload photo for visited country
 router.post('/visited-countries/:countryId/photos', auth, upload.single('photo'), async (req, res) => {
-  try {
-    const { countryId } = req.params;
-    const { caption } = req.body;
+  const { countryId } = req.params;
 
-    if (!req.file) {
-      return res.status(400).json({ message: req.t('users.noPhoto') });
-    }
-
-    const user = await User.findById(req.user._id);
-    const visit = user.visitedCountries.find(
-      visit => visit.country.toString() === countryId
-    );
-
-    if (!visit) {
-      return res.status(404).json({ message: req.t('users.visitNotFound') });
-    }
-
-    if (visit.photos.length >= 10) {
-      return res.status(400).json({ message: req.t('users.maxPhotos') });
-    }
-
-    // Upload to Cloudinary
-    const result = await cloudinary.uploader.upload_stream(
-      {
-        resource_type: 'image',
-        folder: `woco/users/${user._id}/photos`,
-        transformation: [
-          { width: 1200, height: 800, crop: 'fill', quality: 'auto' },
-          { format: 'auto' }
-        ]
-      },
-      async (error, result) => {
-        if (error) {
-          console.error('Cloudinary upload error:', error);
-          return res.status(500).json({ message: req.t('users.photoUploadFailed') });
-        }
-
-        try {
-          // Add photo to visit record
-          await user.addPhotoToVisit(countryId, {
-            url: result.secure_url,
-            caption: caption || '',
-            uploadDate: new Date()
-          });
-
-     const updatedUser = await User.findById(req.user._id)
-       .populate('visitedCountries.country', 'name code flag continent capital')
-       .select('visitedCountries');
-     
-     // Localize country data in visited countries
-     if (updatedUser.visitedCountries && Array.isArray(updatedUser.visitedCountries)) {
-       updatedUser.visitedCountries = updatedUser.visitedCountries.map(visit => {
-         if (visit.country) {
-           visit.country = localizeCountry(visit.country.toObject ? visit.country.toObject() : visit.country, req.language);
-         }
-         return visit;
-       });
-     }
-     
-     // Localize country data in visited countries
-     if (updatedUser.visitedCountries && Array.isArray(updatedUser.visitedCountries)) {
-       updatedUser.visitedCountries = updatedUser.visitedCountries.map(visit => {
-         if (visit.country) {
-           visit.country = localizeCountry(visit.country.toObject ? visit.country.toObject() : visit.country, req.language);
-         }
-         return visit;
-       });
-     }
-
-          res.status(201).json({
-            message: req.t('users.photoUploaded'),
-            photo: {
-              url: result.secure_url,
-              caption: caption || '',
-              uploadDate: new Date()
-            },
-            visitedCountries: updatedUser.visitedCountries
-          });
-        } catch (error) {
-          console.error('Add photo error:', error);
-          res.status(500).json({ message: req.t('users.serverError') });
-        }
-      }
-    );
-
-    // Send the buffer to Cloudinary
-    require('stream').Readable.from(req.file.buffer).pipe(result);
-  } catch (error) {
-    console.error('Upload photo error:', error);
-    res.status(500).json({ message: req.t('users.serverError') });
+  if (!isCloudinaryConfigured()) {
+    return res.status(503).json({ message: req.t('server.uploadsUnavailable') });
   }
+  if (!req.file) {
+    return res.status(400).json({ message: req.t('users.noPhoto') });
+  }
+
+  const user = await User.findById(req.user._id);
+  const visit = user.visitedCountries.find((v) => v.country.toString() === countryId);
+  if (!visit) {
+    return res.status(404).json({ message: req.t('users.visitNotFound') });
+  }
+  if (visit.photos.length >= 10) {
+    return res.status(400).json({ message: req.t('users.maxPhotos') });
+  }
+
+  let result;
+  try {
+    result = await uploadImage(req.file.buffer, `woco/users/${user._id}/photos`);
+  } catch (error) {
+    console.error('Cloudinary upload error:', error);
+    return res.status(502).json({ message: req.t('users.photoUploadFailed') });
+  }
+
+  const photo = { url: result.secure_url, caption: String(req.body.caption || '').slice(0, 300), uploadDate: new Date() };
+  visit.photos.push(photo);
+  await user.save();
+
+  res.status(201).json({
+    message: req.t('users.photoUploaded'),
+    photo,
+    visitedCountries: await loadVisited(req.user._id, req.language)
+  });
 });
 
 // Delete photo from visited country
@@ -307,16 +214,10 @@ router.get('/wishlist', auth, async (req, res) => {
   try {
     const user = await User.findById(req.user._id)
       .populate('wishlist', 'name code flag continent capital')
-      .select('wishlist');
-    
-    // Localize country data in wishlist
-    if (user.wishlist && Array.isArray(user.wishlist)) {
-      user.wishlist = user.wishlist.map(country => 
-        localizeCountry(country.toObject ? country.toObject() : country, req.language)
-      );
-    }
-    
-    res.json(user.wishlist);
+      .select('wishlist')
+      .lean();
+
+    res.json((user?.wishlist || []).filter(Boolean).map((country) => localizeCountry(country, req.language)));
   } catch (error) {
     console.error('Get wishlist error:', error);
     res.status(500).json({ message: req.t('users.serverError') });
@@ -337,7 +238,7 @@ router.post('/wishlist/:countryId', auth, async (req, res) => {
     const user = await User.findById(req.user._id);
     
     // Check if already in wishlist
-    if (user.wishlist.includes(countryId)) {
+    if (user.wishlist.some((id) => String(id) === countryId)) {
       return res.status(400).json({ message: req.t('users.wishlistExists') });
     }
 

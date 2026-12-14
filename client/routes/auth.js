@@ -8,6 +8,24 @@ const Collection = require('../models/Collection');
 const Story = require('../models/Story');
 const Follow = require('../models/Follow');
 const auth = require('../middleware/auth');
+const { pick } = require('../utils/helpers');
+
+const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
+
+// Public shape of the logged-in user returned by register/login.
+const publicUser = (user) => ({
+  id: user._id,
+  _id: user._id,
+  username: user.username,
+  email: user.email,
+  firstName: user.firstName,
+  lastName: user.lastName,
+  avatar: user.avatar,
+  role: user.role,
+  createdAt: user.createdAt
+});
+
+const signToken = (user) => jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
 const router = express.Router();
 
@@ -25,7 +43,8 @@ router.post('/register', [
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { username, email, password, firstName, lastName } = req.body;
+    const { username, password, firstName, lastName } = req.body;
+    const email = normalizeEmail(req.body.email);
 
     // Check if user already exists
     const existingUser = await User.findOne({
@@ -53,26 +72,10 @@ router.post('/register', [
 
     await user.save();
 
-    // Generate JWT
-    const payload = {
-      userId: user._id
-    };
-
-    const token = jwt.sign(payload, process.env.JWT_SECRET, {
-      expiresIn: '7d'
-    });
-
     res.status(201).json({
       message: req.t('auth.registerSuccess'),
-      token,
-      user: {
-        id: user._id,
-        username: user.username,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        createdAt: user.createdAt
-      }
+      token: signToken(user),
+      user: publicUser(user)
     });
   } catch (error) {
     console.error('Registration error:', error);
@@ -91,11 +94,10 @@ router.post('/login', [
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { email, password } = req.body;
+    const { password } = req.body;
 
-    // Find user
-    const user = await User.findOne({ email });
-    if (!user) {
+    const user = await User.findOne({ email: normalizeEmail(req.body.email) });
+    if (!user || user.isActive === false) {
       return res.status(400).json({ message: req.t('auth.invalidCredentials') });
     }
 
@@ -109,27 +111,10 @@ router.post('/login', [
     user.lastLogin = new Date();
     await user.save();
 
-    // Generate JWT
-    const payload = {
-      userId: user._id
-    };
-
-    const token = jwt.sign(payload, process.env.JWT_SECRET, {
-      expiresIn: '7d'
-    });
-
     res.json({
       message: req.t('auth.loginSuccess'),
-      token,
-      user: {
-        id: user._id,
-        username: user.username,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        avatar: user.avatar,
-        createdAt: user.createdAt
-      }
+      token: signToken(user),
+      user: publicUser(user)
     });
   } catch (error) {
     console.error('Login error:', error);
@@ -156,7 +141,12 @@ router.get('/me', auth, async (req, res) => {
 router.put('/profile', auth, [
   body('firstName').optional().notEmpty().withMessage((value, { req }) => req.t('validation.firstNameNotEmpty')),
   body('lastName').optional().notEmpty().withMessage((value, { req }) => req.t('validation.lastNameNotEmpty')),
-  body('username').optional().isLength({ min: 3 }).withMessage((value, { req }) => req.t('validation.usernameMinLength'))
+  body('username').optional().isLength({ min: 3, max: 30 }).withMessage((value, { req }) => req.t('validation.usernameMinLength')),
+  body('bio').optional().isString().isLength({ max: 500 }),
+  body('location').optional().isString().isLength({ max: 100 }),
+  body('website').optional({ values: 'falsy' }).isURL({ protocols: ['http', 'https'] }),
+  body('avatar').optional({ values: 'falsy' }).isURL({ protocols: ['https'] }),
+  body('profileVisibility').optional().isIn(['public', 'private', 'friends'])
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -164,11 +154,14 @@ router.put('/profile', auth, [
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { firstName, lastName, username, preferences } = req.body;
-    const updateData = {};
-
-    if (firstName) updateData.firstName = firstName;
-    if (lastName) updateData.lastName = lastName;
+    const { username } = req.body;
+    const updateData = pick(req.body, ['firstName', 'lastName', 'bio', 'location', 'website', 'avatar', 'profileVisibility']);
+    if (req.body.preferences) {
+      updateData.preferences = pick(req.body.preferences, ['interests', 'travelStyle', 'accommodation']);
+    }
+    if (req.body.socialLinks) {
+      updateData.socialLinks = pick(req.body.socialLinks, ['instagram', 'twitter', 'facebook']);
+    }
     if (username) {
       // Check if username is already taken
       const existingUser = await User.findOne({ 
@@ -180,12 +173,11 @@ router.put('/profile', auth, [
       }
       updateData.username = username;
     }
-    if (preferences) updateData.preferences = preferences;
 
     const user = await User.findByIdAndUpdate(
       req.user._id,
       updateData,
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).select('-password');
 
     res.json({

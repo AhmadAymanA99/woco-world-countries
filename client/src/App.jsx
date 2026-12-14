@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
@@ -8,22 +8,31 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { NetworkStatusProvider } from './contexts/NetworkStatusContext';
 import Navbar from './components/Navbar';
 import NetworkBanner from './components/NetworkBanner';
-import Home from './pages/Home';
-import Countries from './pages/Countries';
-import CountryDetail from './pages/CountryDetail';
-import MyWorld from './pages/MyWorld';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Profile from './pages/Profile';
-import CompareCountries from './pages/CompareCountries';
-import TravelTimeline from './pages/TravelTimeline';
-import Analytics from './pages/Analytics';
-import Stories from './pages/Stories';
-import CreateStory from './pages/CreateStory';
-import StoryDetail from './pages/StoryDetail';
-import MyTrips from './pages/MyTrips';
-import Collections from './pages/Collections';
 import ProtectedRoute from './components/ProtectedRoute';
+import Home from './pages/Home';
+
+// Every page except Home is loaded on demand, so maps, charts and the editor
+// are only downloaded when a page that needs them is opened.
+const Countries = lazy(() => import('./pages/Countries'));
+const CountryDetail = lazy(() => import('./pages/CountryDetail'));
+const MyWorld = lazy(() => import('./pages/MyWorld'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const Profile = lazy(() => import('./pages/Profile'));
+const CompareCountries = lazy(() => import('./pages/CompareCountries'));
+const TravelTimeline = lazy(() => import('./pages/TravelTimeline'));
+const Analytics = lazy(() => import('./pages/Analytics'));
+const Stories = lazy(() => import('./pages/Stories'));
+const CreateStory = lazy(() => import('./pages/CreateStory'));
+const StoryDetail = lazy(() => import('./pages/StoryDetail'));
+const MyTrips = lazy(() => import('./pages/MyTrips'));
+const Collections = lazy(() => import('./pages/Collections'));
+
+const PageFallback = () => (
+  <div className="flex justify-center py-24" role="status" aria-live="polite">
+    <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary-200 border-t-primary-600" />
+  </div>
+);
 
 function App() {
   const { i18n } = useTranslation();
@@ -69,6 +78,7 @@ function App() {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.2 }}
               >
+                <Suspense fallback={<PageFallback />}>
                 <Routes location={location}>
                   <Route path="/" element={<Home />} />
                   <Route path="/countries" element={<Countries />} />
@@ -128,6 +138,7 @@ function App() {
                     } 
                   />
                 </Routes>
+                </Suspense>
               </motion.div>
             </AnimatePresence>
           </main>

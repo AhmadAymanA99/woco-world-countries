@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from 'react-i18next';
-import { useQuery } from "react-query";
+import { useQuery } from "@tanstack/react-query";
 import { usersAPI } from "../utils/api";
 import Skeleton from "../components/Skeleton";
 import { Link } from "react-router-dom";
@@ -9,7 +9,7 @@ import { fmtNum, localizeName, localizeContinent, formatDate } from '../utils/fo
 
 const TravelTimeline = () => {
     const { t } = useTranslation();
-    const { data: visitedData, isLoading } = useQuery("visited-countries", usersAPI.getVisitedCountries);
+    const { data: visitedData, isLoading } = useQuery({ queryKey: ["visited-countries"], queryFn: usersAPI.getVisitedCountries });
 
     if (isLoading) {
         return (
@@ -72,7 +72,7 @@ const TravelTimeline = () => {
                                                 <div className="flex flex-col md:flex-row gap-4">
                                                     {/* Flag and Country Info */}
                                                     <div className="flex items-start gap-4 flex-1">
-                                                        <img src={visit.country.flag} alt={localizeName(visit.country.name)} className="w-16 h-12 object-cover rounded border shadow-sm dark:shadow-gray-900/50" />
+                                                        <img src={visit.country.flag} alt={localizeName(visit.country.name)} className="w-16 h-12 object-cover rounded-sm border shadow-xs dark:shadow-gray-900/50" />
                                                         <div className="flex-1">
                                                             <Link to={`/countries/${visit.country._id}`} className="text-xl font-bold text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
                                                                 {localizeName(visit.country.name)}

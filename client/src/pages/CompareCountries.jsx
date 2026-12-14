@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { countriesAPI } from '../utils/api';
 import Skeleton from '../components/Skeleton';
 import { Search, X } from 'lucide-react';
@@ -14,11 +14,7 @@ const CompareCountries = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState([]);
 
-  const { data: comparisonData, isLoading } = useQuery(
-    ['compare', selectedCountries],
-    () => countriesAPI.compare(selectedCountries.map(c => c._id)),
-    { enabled: selectedCountries.length >= 2 }
-  );
+  const { data: comparisonData, isLoading } = useQuery({ queryKey: ['compare', selectedCountries], queryFn: () => countriesAPI.compare(selectedCountries.map(c => c._id)), enabled: selectedCountries.length >= 2 });
 
   // Auto-search on typing with debounce
   useEffect(() => {
@@ -174,7 +170,7 @@ const CompareCountries = () => {
                   onClick={() => addCountry(country)}
                   className="w-full flex items-center gap-3 p-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-colors"
                 >
-                  <img src={country.flag} alt={country.name} className="w-8 h-6 object-cover rounded" />
+                  <img src={country.flag} alt={country.name} className="w-8 h-6 object-cover rounded-sm" />
                   <span className="flex-1 text-start">{localizeName(country.name)}</span>
                 </button>
               ))}
@@ -188,7 +184,7 @@ const CompareCountries = () => {
                   key={country._id}
                   className="flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg px-3 py-2"
                 >
-                  <img src={country.flag} alt={country.name} className="w-6 h-4 object-cover rounded" />
+                  <img src={country.flag} alt={country.name} className="w-6 h-4 object-cover rounded-sm" />
                   <span className="font-medium">{localizeName(country.name)}</span>
                   <button
                     onClick={() => removeCountry(country._id)}
@@ -228,7 +224,7 @@ const CompareCountries = () => {
                   {comparisonData.data.map((country, index) => (
                     <th key={country._id} className="text-start p-3">
                       <div className="flex items-center gap-2">
-                        <img src={country.flag} alt={country.name} className="w-6 h-4 object-cover rounded" />
+                        <img src={country.flag} alt={country.name} className="w-6 h-4 object-cover rounded-sm" />
                         <span>{localizeName(country.name)}</span>
                       </div>
                     </th>

@@ -100,7 +100,7 @@ const Navbar = () => {
                 to={path}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-lg transition-all duration-200 ${
                   isActive(path)
-                    ? 'bg-primary-600 text-white shadow-sm'
+                    ? 'bg-primary-600 text-white shadow-xs'
                     : 'text-gray-700 dark:text-gray-300 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20'
                 }`}
               >

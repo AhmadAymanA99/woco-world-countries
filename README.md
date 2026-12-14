@@ -52,10 +52,10 @@ A comprehensive web application for exploring countries, tracking travels, and b
 - **CORS**: Cross-origin resource sharing
 
 ### Frontend
-- **React**: UI library
+- **React 19** + **Vite**: UI library and build tool
 - **React Router**: Client-side routing
-- **React Query**: Data fetching and caching
-- **Tailwind CSS**: Utility-first CSS framework
+- **TanStack Query**: Data fetching and caching
+- **Tailwind CSS 4**: Utility-first CSS framework
 - **Lucide React**: Icon library
 - **React Hot Toast**: Notifications
 - **Framer Motion**: Animations
@@ -65,7 +65,7 @@ A comprehensive web application for exploring countries, tracking travels, and b
 ## Installation & Setup
 
 ### Prerequisites
-- Node.js (v14 or higher)
+- Node.js 20.19 or newer
 - MongoDB (local or cloud instance)
 - Cloudinary account (for image storage)
 
@@ -75,55 +75,69 @@ git clone <repository-url>
 cd woco
 ```
 
-### 2. Install Backend Dependencies
+### 2. Install Dependencies
+The frontend (Vite + React) and the API (Express) both live in `client/` and share one `package.json`:
 ```bash
-npm install
+npm run install:client      # same as: cd client && npm install
 ```
+Requires Node.js 20.19 or newer.
 
-### 3. Install Frontend Dependencies
-```bash
-cd client
-npm install
-cd ..
-```
-
-### 4. Environment Configuration
-Create a `config.env` file in the root directory:
+### 3. Environment Configuration
+Create a `config.env` file in the repository root:
 ```env
 PORT=5000
 NODE_ENV=development
-MONGODB_URI=mongodb://localhost:27017/woco-countries
-JWT_SECRET=your_jwt_secret_key_here
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/woco
+JWT_SECRET=a_long_random_secret          # required: the API refuses to start without it
 CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+# Optional: extra origins allowed by CORS, comma separated
+CORS_ORIGINS=https://my-preview.example.com
 ```
 
-### 5. Database Setup
-Make sure MongoDB is running, then seed the database with sample data:
+Frontend variables (optional) go in `client/.env`:
+```env
+VITE_API_URL=https://api.example.com     # default: same origin (/api)
+VITE_APP_URL=https://woco-world-countries.vercel.app
+```
+
+### 4. Database
+On first start the API seeds the countries collection automatically when it is empty.
+If `MONGODB_URI` is unset or unreachable in local development, the API starts an
+in-memory MongoDB instead (data is lost on restart). On Linux distributions that
+`mongodb-memory-server` can't detect, set the distro explicitly:
 ```bash
-node seed.js
+export MONGOMS_DISTRO=ubuntu-22.04
 ```
 
-### 6. Start the Application
+### 5. Start the Application
 
-#### Development Mode (with hot reload)
+#### Development (hot reload)
 ```bash
 npm run dev
 ```
+- Frontend: http://localhost:3000 (Vite; `/api` is proxied to the API)
+- API: http://localhost:5000
 
-#### Production Mode
+#### Production build
 ```bash
-# Build the frontend
-npm run build
-
-# Start the server
-npm start
+npm run build   # outputs client/build
+npm start       # starts the API
 ```
 
-The application will be available at:
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:5000
+### 6. Tests and Lint
+```bash
+npm test        # API tests (supertest + in-memory MongoDB) and page render tests
+npm run lint
+```
+
+### 7. Admin Users
+Managing tourist attractions requires the `admin` role. Grant it to an existing account:
+```bash
+cd client && npm run make-admin -- someone@example.com
+# revoke: npm run make-admin -- someone@example.com --revoke
+```
 
 ## API Endpoints
 
@@ -132,13 +146,15 @@ The application will be available at:
 - `POST /api/auth/login` - User login
 - `GET /api/auth/me` - Get current user
 - `PUT /api/auth/profile` - Update user profile
+- `DELETE /api/auth/account` - Delete account and its data
 
 ### Countries
-- `GET /api/countries` - Get all countries with filtering
+- `GET /api/countries` - Get countries (`continent`, `sortBy`, `sortOrder`, `search`, `limit`)
 - `GET /api/countries/:id` - Get country by ID
 - `GET /api/countries/continent/:continent` - Get countries by continent
 - `GET /api/countries/meta/continents` - Get continents list
-- `GET /api/countries/search/:query` - Search countries
+- `GET /api/countries/search/:query` - Search by name, capital or code (English or Arabic)
+- `POST /api/countries/compare` - Compare 2-4 countries
 
 ### User Features
 - `GET /api/users/visited-countries` - Get user's visited countries
@@ -155,29 +171,23 @@ The application will be available at:
 
 ```
 woco/
-├── client/                 # React frontend
-│   ├── public/
-│   ├── src/
-│   │   ├── components/    # Reusable components
-│   │   ├── contexts/      # React contexts
-│   │   ├── pages/         # Page components
-│   │   ├── utils/         # Utility functions
-│   │   └── index.js       # Entry point
-│   ├── package.json
-│   └── tailwind.config.js
-├── models/                # MongoDB models
-│   ├── Country.js
-│   └── User.js
-├── routes/                # API routes
-│   ├── auth.js
-│   ├── countries.js
-│   └── users.js
-├── middleware/            # Custom middleware
-│   └── auth.js
-├── server.js              # Express server
-├── seed.js                # Database seeder
-├── package.json
-└── config.env             # Environment variables
+├── config.env               # Environment variables (not committed)
+├── package.json             # Convenience scripts that delegate to client/
+└── client/                  # Vercel root directory
+    ├── index.html           # Vite entry
+    ├── vite.config.mjs
+    ├── src/                 # React app (pages, components, contexts, utils, locales)
+    ├── public/              # Static assets
+    ├── server.js            # Express API
+    ├── api/index.js         # Vercel serverless entry
+    ├── routes/              # API routes
+    ├── models/              # Mongoose models
+    ├── middleware/          # auth (auth, auth.optional, auth.admin), uploads
+    ├── utils/               # localization and shared helpers
+    ├── locales/, data/      # Server-side translations and Arabic country data
+    ├── scripts/             # Maintenance scripts (make-admin)
+    ├── tests/               # API tests
+    └── seed.js              # Country seed data
 ```
 
 ## Features in Detail

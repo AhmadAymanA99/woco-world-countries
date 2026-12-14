@@ -22,7 +22,7 @@ export const SEO = ({
   const resolvedKeywords = keywords ?? defaultKeywords;
   const resolvedAuthor = author ?? defaultAuthor;
 
-  const baseUrl = process.env.REACT_APP_URL || 'https://woco-world-countries.vercel.app';
+  const baseUrl = import.meta.env.VITE_APP_URL || 'https://woco-world-countries.vercel.app';
 
   useEffect(() => {
     const fullTitle = resolvedTitle.includes('WoCo') ? resolvedTitle : `${resolvedTitle} | ${defaultTitle}`;

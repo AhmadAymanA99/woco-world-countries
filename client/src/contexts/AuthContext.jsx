@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { authAPI } from '../utils/api';
 import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
 
 const AuthContext = createContext();
 
@@ -15,6 +16,7 @@ export const useAuth = () => {
 
 export const AuthProvider = ({ children }) => {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -54,6 +56,7 @@ export const AuthProvider = ({ children }) => {
       
       localStorage.setItem('token', token);
       authAPI.addAuthHeader(token);
+      queryClient.clear();
       setUser(userData);
       
       toast.success(t('auth.loginSuccess'));
@@ -72,6 +75,7 @@ export const AuthProvider = ({ children }) => {
       
       localStorage.setItem('token', token);
       authAPI.addAuthHeader(token);
+      queryClient.clear();
       setUser(newUser);
       
       toast.success(t('auth.registerSuccess'));
@@ -86,6 +90,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     localStorage.removeItem('token');
     authAPI.removeAuthHeader();
+    queryClient.clear();
     setUser(null);
     toast.success(t('auth.logoutSuccess'));
   };
@@ -108,6 +113,7 @@ export const AuthProvider = ({ children }) => {
       await authAPI.deleteAccount();
       localStorage.removeItem('token');
       authAPI.removeAuthHeader();
+      queryClient.clear();
       setUser(null);
       toast.success(t('auth.accountDeleteSuccess'));
       return { success: true };

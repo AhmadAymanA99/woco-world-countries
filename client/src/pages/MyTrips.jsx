@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { tripsAPI } from '../utils/api';
 import { Plus, Calendar, X, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -20,24 +20,20 @@ const MyTrips = () => {
     status: 'planned'
   });
 
-  const { data: trips, isLoading } = useQuery('trips', tripsAPI.getAll);
-  const createMutation = useMutation(tripsAPI.create, {
-    onSuccess: () => {
+  const { data: trips, isLoading } = useQuery({ queryKey: ['trips'], queryFn: () => tripsAPI.getAll() });
+  const createMutation = useMutation({ mutationFn: tripsAPI.create, onSuccess: () => {
       toast.success(t('trips.created'));
-      queryClient.invalidateQueries('trips');
+      queryClient.invalidateQueries({ queryKey: ['trips'] });
       setShowCreateForm(false);
       setFormData({ title: '', description: '', startDate: '', endDate: '', status: 'planned' });
     },
-    onError: () => toast.error(t('trips.createError')),
-  });
+    onError: () => toast.error(t('trips.createError')) });
 
-  const deleteMutation = useMutation(tripsAPI.delete, {
-    onSuccess: () => {
+  const deleteMutation = useMutation({ mutationFn: tripsAPI.delete, onSuccess: () => {
       toast.success(t('trips.deleted'));
-      queryClient.invalidateQueries('trips');
+      queryClient.invalidateQueries({ queryKey: ['trips'] });
     },
-    onError: () => toast.error(t('trips.deleteError')),
-  });
+    onError: () => toast.error(t('trips.deleteError')) });
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -131,7 +127,7 @@ const MyTrips = () => {
               >
                 {t('common.cancel')}
               </button>
-              <button type="submit" className="btn-primary" disabled={createMutation.isLoading}>
+              <button type="submit" className="btn-primary" disabled={createMutation.isPending}>
                 {t('trips.createTrip')}
               </button>
             </div>
@@ -188,7 +184,7 @@ const MyTrips = () => {
                       to={`/countries/${item.country._id}`}
                       className="flex items-center gap-1 text-sm"
                     >
-                      <img src={item.country.flag} alt={item.country.name} className="w-4 h-3 object-cover rounded" />
+                      <img src={item.country.flag} alt={item.country.name} className="w-4 h-3 object-cover rounded-sm" />
                       <span>{localizeName(item.country.name)}</span>
                     </Link>
                   ))}

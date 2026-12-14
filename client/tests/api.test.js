@@ -1,0 +1,223 @@
+// @vitest-environment node
+// End-to-end API tests against an in-memory MongoDB.
+// On distros mongodb-memory-server can't detect, set MONGOMS_DISTRO (e.g. ubuntu-22.04).
+const { MongoMemoryServer } = require('mongodb-memory-server');
+const mongoose = require('mongoose');
+const request = require('supertest');
+
+let mongod;
+let app;
+let egypt;
+let france;
+
+const uniq = () => Math.random().toString(36).slice(2, 8);
+
+async function register(name) {
+  const id = uniq();
+  const res = await request(app)
+    .post('/api/auth/register')
+    .send({ username: `${name}${id}`, email: `${name}.${id}@Example.com`, password: 'secret123', firstName: name, lastName: 'T' });
+  expect(res.status).toBe(201);
+  return { token: res.body.token, user: res.body.user, email: `${name}.${id}@example.com` };
+}
+const as = (token) => ({ Authorization: `Bearer ${token}` });
+
+beforeAll(async () => {
+  mongod = await MongoMemoryServer.create();
+  process.env.MONGODB_URI = mongod.getUri('woco-test');
+  process.env.JWT_SECRET = 'test-secret';
+  app = require('../server');
+  await app.ensureDB(); // connects and seeds countries
+  const { body } = await request(app).get('/api/countries');
+  egypt = body.countries.find((c) => c.code === 'EG');
+  france = body.countries.find((c) => c.code === 'FR');
+}, 180_000);
+
+afterAll(async () => {
+  await mongoose.disconnect();
+  await mongod?.stop();
+});
+
+describe('countries', () => {
+  it('honours limit and sort', async () => {
+    const res = await request(app).get('/api/countries?limit=3&sortBy=population&sortOrder=desc');
+    expect(res.body.countries).toHaveLength(3);
+    expect(res.body.countries[0].population.total).toBeGreaterThanOrEqual(res.body.countries[1].population.total);
+  });
+
+  it('treats regex characters in search as text', async () => {
+    const res = await request(app).get(`/api/countries/search/${encodeURIComponent('(')}`);
+    expect(res.status).toBe(200);
+  });
+
+  it('rejects overlong searches', async () => {
+    const res = await request(app).get(`/api/countries/search/${'x'.repeat(150)}`);
+    expect(res.status).toBe(400);
+  });
+
+  it('searches by capital and in Arabic', async () => {
+    const byCapital = await request(app).get('/api/countries/search/cairo');
+    expect(byCapital.body.countries.map((c) => c.code)).toContain('EG');
+    const arabic = await request(app).get(`/api/countries/search/${encodeURIComponent('مصر')}`).set('Accept-Language', 'ar');
+    expect(arabic.body.countries.map((c) => c.code)).toContain('EG');
+  });
+
+  it('localizes to Arabic', async () => {
+    const res = await request(app).get('/api/countries/EG').set('Accept-Language', 'ar');
+    expect(res.body.name).toBe('مصر');
+  });
+});
+
+describe('auth', () => {
+  it('logs in with any email casing', async () => {
+    const alice = await register('alice');
+    const res = await request(app).post('/api/auth/login').send({ email: alice.email.toUpperCase(), password: 'secret123' });
+    expect(res.status).toBe(200);
+  });
+
+  it('does not let users change their own role', async () => {
+    const alice = await register('alice');
+    const res = await request(app).put('/api/auth/profile').set(as(alice.token)).send({ role: 'admin', bio: 'hi' });
+    expect(res.body.user.role).toBe('user');
+    expect(res.body.user.bio).toBe('hi');
+  });
+
+  it('rejects bad tokens', async () => {
+    const res = await request(app).get('/api/auth/me').set(as('nope'));
+    expect(res.status).toBe(401);
+  });
+});
+
+describe('stories', () => {
+  it('sanitizes HTML and protects server-managed fields', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    const created = await request(app)
+      .post('/api/stories')
+      .set(as(alice.token))
+      .send({ title: 'T', content: '<p>Hi<script>alert(1)</script><img src=x onerror=alert(2)></p>', countryId: egypt._id });
+    expect(created.status).toBe(201);
+    expect(created.body.content).not.toMatch(/script|onerror/i);
+
+    const updated = await request(app)
+      .put(`/api/stories/${created.body._id}`)
+      .set(as(alice.token))
+      .send({ views: 999, author: bob.user.id, likes: [{ user: bob.user.id }], title: 'T2' });
+    expect(updated.body).toMatchObject({ title: 'T2', views: 0, likes: [] });
+    expect(String(updated.body.author)).toBe(String(alice.user.id));
+
+    const hijack = await request(app).put(`/api/stories/${created.body._id}`).set(as(bob.token)).send({ title: 'x' });
+    expect(hijack.status).toBe(403);
+  });
+
+  it('returns 404 for missing and 400 for malformed ids', async () => {
+    expect((await request(app).get('/api/stories/0123456789abcdef01234567')).status).toBe(404);
+    expect((await request(app).get('/api/stories/not-an-id')).status).toBe(400);
+  });
+
+  it('hides private stories from everyone but the author', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    const { body } = await request(app)
+      .post('/api/stories')
+      .set(as(alice.token))
+      .send({ title: 'secret', content: '<p>x</p>', countryId: egypt._id, visibility: 'private' });
+    expect((await request(app).get(`/api/stories/${body._id}`).set(as(bob.token))).status).toBe(404);
+    expect((await request(app).get(`/api/stories/${body._id}`)).status).toBe(404);
+    expect((await request(app).get(`/api/stories/${body._id}`).set(as(alice.token))).status).toBe(200);
+  });
+
+  it('never double-counts concurrent likes', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    const { body } = await request(app).post('/api/stories').set(as(alice.token)).send({ title: 'T', content: 'x', countryId: egypt._id });
+    await Promise.all([1, 2, 3].map(() => request(app).post(`/api/stories/${body._id}/like`).set(as(bob.token))));
+    const story = await request(app).get(`/api/stories/${body._id}`);
+    expect(story.body.likes.length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('ownership (mass assignment)', () => {
+  it('trips and collections keep their owner', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+
+    const trip = await request(app)
+      .post('/api/trips')
+      .set(as(alice.token))
+      .send({ title: 'T', startDate: '2026-01-01', endDate: '2026-01-05', user: bob.user.id });
+    expect(String(trip.body.user)).toBe(String(alice.user.id));
+    const tripUpdate = await request(app).put(`/api/trips/${trip.body._id}`).set(as(alice.token)).send({ user: bob.user.id });
+    expect(String(tripUpdate.body.user)).toBe(String(alice.user.id));
+
+    const col = await request(app).post('/api/collections').set(as(alice.token)).send({ name: 'C' });
+    const colUpdate = await request(app).put(`/api/collections/${col.body._id}`).set(as(alice.token)).send({ user: bob.user.id });
+    expect(String(colUpdate.body.user)).toBe(String(alice.user.id));
+  });
+
+  it('rejects trips that end before they start', async () => {
+    const alice = await register('alice');
+    const res = await request(app).post('/api/trips').set(as(alice.token)).send({ title: 'T', startDate: '2026-02-01', endDate: '2026-01-01' });
+    expect(res.status).toBe(400);
+  });
+
+  it('only admins can change attractions', async () => {
+    const alice = await register('alice');
+    const add = await request(app).post(`/api/attractions/country/${egypt._id}`).set(as(alice.token)).send({ name: 'Fake' });
+    expect(add.status).toBe(403);
+
+    await mongoose.model('User').updateOne({ _id: alice.user.id }, { role: 'admin' });
+    const adminAdd = await request(app).post(`/api/attractions/country/${egypt._id}`).set(as(alice.token)).send({ name: 'Real' });
+    expect(adminAdd.status).toBe(201);
+  });
+});
+
+describe('analytics', () => {
+  it('computes stats from visits', async () => {
+    const alice = await register('alice');
+    await request(app).post('/api/users/visited-countries').set(as(alice.token)).send({ countryId: egypt._id, visitDate: '2025-05-01', rating: 5, duration: 7, cities: ['Cairo'] });
+    await request(app).post('/api/users/visited-countries').set(as(alice.token)).send({ countryId: france._id, visitDate: '2024-05-01', rating: 3, duration: 3 });
+    const res = await request(app).get('/api/analytics/stats').set(as(alice.token));
+    expect(res.body.overview).toMatchObject({ totalCountries: 2, averageRating: '4.0', totalDays: 10, continentsVisited: 2 });
+    expect(res.body.topCities[0]).toEqual({ city: 'Cairo', count: 1 });
+  });
+});
+
+describe('social privacy', () => {
+  it('hides private profiles and keeps them off leaderboards', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    await request(app).post('/api/users/visited-countries').set(as(alice.token)).send({ countryId: egypt._id, visitDate: '2025-05-01' });
+    await request(app).put('/api/auth/profile').set(as(alice.token)).send({ profileVisibility: 'private' });
+
+    expect((await request(app).get(`/api/social/profile/${alice.user.username}`).set(as(bob.token))).status).toBe(403);
+    expect((await request(app).get(`/api/social/profile/${alice.user.username}`).set(as(alice.token))).status).toBe(200);
+    const board = await request(app).get('/api/social/leaderboard/countries?limit=50');
+    expect(board.body.map((u) => u.username)).not.toContain(alice.user.username);
+  });
+
+  it('recommends users with shared countries', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    await request(app).post('/api/users/visited-countries').set(as(alice.token)).send({ countryId: france._id, visitDate: '2025-05-01' });
+    await request(app).post('/api/users/visited-countries').set(as(bob.token)).send({ countryId: france._id, visitDate: '2025-05-01' });
+    const res = await request(app).get('/api/social/recommendations/users').set(as(bob.token));
+    expect(res.status).toBe(200);
+    expect(res.body.map((u) => u.username)).toContain(alice.user.username);
+  });
+});
+
+describe('platform', () => {
+  it('404s unknown routes and sets security headers', async () => {
+    expect((await request(app).get('/api/nope')).status).toBe(404);
+    const health = await request(app).get('/api/health');
+    expect(health.headers['x-content-type-options']).toBe('nosniff');
+  });
+
+  it('allows known origins only', async () => {
+    const evil = await request(app).get('/api/health').set('Origin', 'https://evil.example');
+    expect(evil.headers['access-control-allow-origin']).toBeUndefined();
+    const dev = await request(app).get('/api/health').set('Origin', 'http://localhost:3000');
+    expect(dev.headers['access-control-allow-origin']).toBe('http://localhost:3000');
+  });
+});

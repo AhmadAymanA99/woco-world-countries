@@ -1,183 +1,114 @@
 const express = require('express');
 const Country = require('../models/Country');
-const auth = require('../middleware/auth');
-const { localizeCountry, loadArabicData, capitalMap, continentMap } = require('../utils/localizeCountry');
+const { localizeCountry, matchArabicSearch } = require('../utils/localizeCountry');
+const { escapeRegex, intParam } = require('../utils/helpers');
 
 const router = express.Router();
 
-// Get all countries with sorting options
+const LIST_FIELDS = 'name code continent flag capital population.total gdp.total';
+
+function sortOptionsFor(sortBy, sortOrder) {
+  const dir = sortOrder === 'desc' ? -1 : 1;
+  switch (sortBy) {
+    case 'continent':
+      return { continent: dir, name: 1 };
+    case 'population':
+      return { 'population.total': dir };
+    case 'gdp':
+      return { 'gdp.total': dir };
+    default:
+      return { name: dir };
+  }
+}
+
+/** Mongo filter matching a free-text search in English or Arabic. Returns null if the term is invalid. */
+function searchFilter(term) {
+  const q = String(term || '').trim();
+  if (!q || q.length > 100) return null;
+  const rx = { $regex: escapeRegex(q), $options: 'i' };
+  const or = [{ name: rx }, { capital: rx }, { code: rx }];
+  const { names, capitals } = matchArabicSearch(q);
+  if (names.length) or.push({ name: { $in: names } });
+  if (capitals.length) or.push({ capital: { $in: capitals } });
+  return { $or: or };
+}
+
+const localizeAll = (docs, lang) => docs.map((c) => localizeCountry(c, lang));
+
+// List countries: ?continent=&sortBy=name|population|gdp|continent&sortOrder=&search=&limit=
 router.get('/', async (req, res) => {
-  try {
-    const { continent, sortBy = 'name', sortOrder = 'asc', search } = req.query;
-    
-    let query = {};
-    
-    // Filter by continent
-    if (continent && continent !== 'all') {
-      query.continent = continent;
-    }
-    
-    // Search functionality
-    if (search) {
-      query.name = { $regex: search, $options: 'i' };
-    }
-    
-    // Sort options
-    let sortOptions = {};
-    if (sortBy === 'continent') {
-      sortOptions.continent = sortOrder === 'desc' ? -1 : 1;
-      sortOptions.name = 1; // Secondary sort by name
-    } else if (sortBy === 'population') {
-      sortOptions['population.total'] = sortOrder === 'desc' ? -1 : 1;
-    } else if (sortBy === 'gdp') {
-      sortOptions['gdp.total'] = sortOrder === 'desc' ? -1 : 1;
-    } else {
-      sortOptions.name = sortOrder === 'desc' ? -1 : 1;
-    }
-    
-    const countries = await Country.find(query)
-      .select('name code continent flag capital population.total gdp.total')
-      .sort(sortOptions);
-    
-    const localizedCountries = countries.map(country => localizeCountry(country.toObject(), req.language));
-    
-    res.json({
-      countries: localizedCountries,
-      total: countries.length
-    });
-  } catch (error) {
-    console.error('Get countries error:', error);
-    res.status(500).json({ message: req.t('countries.serverError') });
+  const { continent, sortBy = 'name', sortOrder = 'asc', search } = req.query;
+  const query = {};
+  if (continent && continent !== 'all') query.continent = String(continent);
+  if (search) {
+    const filter = searchFilter(search);
+    if (!filter) return res.status(400).json({ message: req.t('validation.invalidSearch') });
+    Object.assign(query, filter);
   }
+  const limit = intParam(req.query.limit, { def: 0, min: 0, max: 500 });
+
+  const countries = await Country.find(query)
+    .select(LIST_FIELDS)
+    .sort(sortOptionsFor(sortBy, sortOrder))
+    .limit(limit)
+    .lean();
+
+  res.json({ countries: localizeAll(countries, req.language), total: countries.length });
 });
 
-// Get single country by ID or code
-router.get('/:identifier', async (req, res) => {
-  try {
-    const { identifier } = req.params;
-    
-    let country;
-    
-    // Try to find by ID first, then by code
-    if (identifier.match(/^[0-9a-fA-F]{24}$/)) {
-      country = await Country.findById(identifier);
-    } else {
-      country = await Country.findOne({ 
-        $or: [
-          { code: identifier.toUpperCase() },
-          { name: { $regex: new RegExp(`^${identifier}$`, 'i') } }
-        ]
-      });
-    }
-    
-    if (!country) {
-      return res.status(404).json({ message: req.t('countries.notFound') });
-    }
-    
-    const result = localizeCountry(country, req.language);
-    res.json(result);
-  } catch (error) {
-    console.error('Get country error:', error);
-    res.status(500).json({ message: req.t('countries.serverError') });
-  }
-});
-
-// Get countries by continent
-router.get('/continent/:continent', async (req, res) => {
-  try {
-    const { continent } = req.params;
-    const { sortBy = 'name', sortOrder = 'asc' } = req.query;
-    
-    let sortOptions = {};
-    if (sortBy === 'population') {
-      sortOptions['population.total'] = sortOrder === 'desc' ? -1 : 1;
-    } else if (sortBy === 'gdp') {
-      sortOptions['gdp.total'] = sortOrder === 'desc' ? -1 : 1;
-    } else {
-      sortOptions.name = sortOrder === 'desc' ? -1 : 1;
-    }
-    
-    const countries = await Country.find({ continent })
-      .select('name code continent flag capital population.total gdp.total')
-      .sort(sortOptions);
-    
-    const localizedCountries = countries.map(country => localizeCountry(country.toObject(), req.language));
-    
-    res.json({
-      countries: localizedCountries,
-      total: countries.length,
-      continent
-    });
-  } catch (error) {
-    console.error('Get countries by continent error:', error);
-    res.status(500).json({ message: req.t('countries.serverError') });
-  }
-});
-
-// Get continents list
 router.get('/meta/continents', async (req, res) => {
-  try {
-    const continents = await Country.distinct('continent');
-    res.json(continents.sort());
-  } catch (error) {
-    console.error('Get continents error:', error);
-    res.status(500).json({ message: req.t('countries.serverError') });
-  }
+  const continents = await Country.distinct('continent');
+  res.json(continents.sort());
 });
 
-// Search countries
+router.get('/continent/:continent', async (req, res) => {
+  const { continent } = req.params;
+  const { sortBy = 'name', sortOrder = 'asc' } = req.query;
+  const countries = await Country.find({ continent })
+    .select(LIST_FIELDS)
+    .sort(sortOptionsFor(sortBy === 'continent' ? 'name' : sortBy, sortOrder))
+    .lean();
+  res.json({ countries: localizeAll(countries, req.language), total: countries.length, continent });
+});
+
 router.get('/search/:query', async (req, res) => {
-  try {
-    const { query } = req.params;
-    const { limit = 20 } = req.query;
-    
-    const countries = await Country.find({
-      $or: [
-        { name: { $regex: query, $options: 'i' } },
-        { capital: { $regex: query, $options: 'i' } },
-        { code: { $regex: query, $options: 'i' } }
-      ]
-    })
-    .select('name code continent flag capital population.total gdp.total')
-    .limit(parseInt(limit))
-    .sort({ name: 1 });
-
-    const localizedCountries = countries.map(country => localizeCountry(country.toObject(), req.language));
-    
-    res.json({
-      countries: localizedCountries,
-      total: countries.length,
-      query
-    });
-  } catch (error) {
-    console.error('Search countries error:', error);
-    res.status(500).json({ message: req.t('countries.serverError') });
-  }
+  const { query } = req.params;
+  const filter = searchFilter(query);
+  if (!filter) return res.status(400).json({ message: req.t('validation.invalidSearch') });
+  const countries = await Country.find(filter)
+    .select(LIST_FIELDS)
+    .limit(intParam(req.query.limit, { def: 20, max: 50 }))
+    .sort({ name: 1 })
+    .lean();
+  res.json({ countries: localizeAll(countries, req.language), total: countries.length, query });
 });
 
-// Compare countries
 router.post('/compare', async (req, res) => {
-  try {
-    const { countryIds } = req.body;
-    
-    if (!Array.isArray(countryIds) || countryIds.length < 2 || countryIds.length > 4) {
-      return res.status(400).json({ message: req.t('countries.compareIdsRequired') });
-    }
-    
-    const countries = await Country.find({
-      _id: { $in: countryIds }
-    });
-    
-    if (countries.length !== countryIds.length) {
-      return res.status(404).json({ message: req.t('countries.someCountriesNotFound') });
-    }
-    
-    const result = countries.map(c => localizeCountry(c, req.language));
-    res.json(result);
-  } catch (error) {
-    console.error('Compare countries error:', error);
-    res.status(500).json({ message: req.t('countries.serverError') });
+  const { countryIds } = req.body || {};
+  if (!Array.isArray(countryIds) || countryIds.length < 2 || countryIds.length > 4) {
+    return res.status(400).json({ message: req.t('countries.compareIdsRequired') });
   }
+  const countries = await Country.find({ _id: { $in: countryIds } }).lean();
+  if (countries.length !== countryIds.length) {
+    return res.status(404).json({ message: req.t('countries.someCountriesNotFound') });
+  }
+  // Keep the order the client asked for.
+  const byId = new Map(countries.map((c) => [String(c._id), c]));
+  res.json(countryIds.map((id) => localizeCountry(byId.get(String(id)), req.language)));
+});
+
+// Single country by Mongo ID, ISO code or exact name. Keep this last: it matches any path segment.
+router.get('/:identifier', async (req, res) => {
+  const { identifier } = req.params;
+  const country = /^[0-9a-fA-F]{24}$/.test(identifier)
+    ? await Country.findById(identifier).lean()
+    : await Country.findOne({
+        $or: [{ code: identifier.toUpperCase() }, { name: { $regex: `^${escapeRegex(identifier)}$`, $options: 'i' } }],
+      }).lean();
+
+  if (!country) return res.status(404).json({ message: req.t('countries.notFound') });
+  res.json(localizeCountry(country, req.language));
 });
 
 module.exports = router;
+module.exports.searchFilter = searchFilter;

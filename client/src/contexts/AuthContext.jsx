@@ -49,6 +49,16 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
+  // Login/register return a short summary; load the full profile (bio, preferences, visibility...).
+  const loadFullUser = async (fallback) => {
+    try {
+      const { data } = await authAPI.getMe();
+      return data;
+    } catch {
+      return fallback;
+    }
+  };
+
   const login = async (email, password) => {
     try {
       const response = await authAPI.login({ email, password });
@@ -57,7 +67,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', token);
       authAPI.addAuthHeader(token);
       queryClient.clear();
-      setUser(userData);
+      setUser(await loadFullUser(userData));
       
       toast.success(t('auth.loginSuccess'));
       return { success: true };
@@ -76,7 +86,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', token);
       authAPI.addAuthHeader(token);
       queryClient.clear();
-      setUser(newUser);
+      setUser(await loadFullUser(newUser));
       
       toast.success(t('auth.registerSuccess'));
       return { success: true };

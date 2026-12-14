@@ -13,6 +13,7 @@ const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
 
 const app = express();
+const PORT = process.env.PORT || 5000;
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
@@ -118,14 +119,20 @@ async function connectDB() {
     }
     console.warn(`MongoDB connection failed (${err.message}); starting in-memory MongoDB...`);
     try {
+      const fs = require('fs');
+      const os = require('os');
       const { MongoMemoryServer } = require('mongodb-memory-server');
-      const mongod = await MongoMemoryServer.create({ instance: { dbName: 'woco', launchTimeout: 60000 } });
+      // Reuse one data folder and wipe it on start, so restarts and hard kills never pile up
+      // temp folders. The data is throwaway either way.
+      const dbPath = path.join(os.tmpdir(), `woco-dev-mongodb-${PORT}`);
+      fs.rmSync(dbPath, { recursive: true, force: true });
+      fs.mkdirSync(dbPath, { recursive: true });
+      const mongod = await MongoMemoryServer.create({ instance: { dbName: 'woco', dbPath, launchTimeout: 60000 } });
       await mongoose.connect(mongod.getUri());
       console.log('MongoDB connected successfully (in-memory)');
-      // Remove the temporary data directory on Ctrl+C, kill, or nodemon restart.
       const shutdown = (signal) => async () => {
         await mongoose.disconnect().catch(() => {});
-        await mongod.stop({ doCleanup: true }).catch(() => {});
+        await mongod.stop().catch(() => {});
         process.kill(process.pid, signal);
       };
       for (const signal of ['SIGINT', 'SIGTERM', 'SIGUSR2']) process.once(signal, shutdown(signal));
@@ -202,8 +209,6 @@ app.use((err, req, res, next) => {
     ...(process.env.NODE_ENV === 'development' && status >= 500 ? { error: err.message } : {}),
   });
 });
-
-const PORT = process.env.PORT || 5000;
 
 if (process.env.VERCEL) {
   if (!useSeedFallback) ensureDB();

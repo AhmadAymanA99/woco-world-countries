@@ -118,7 +118,7 @@ const StoryDetail = () => {
 
                     {/* Author Info */}
                     <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4">
-                        <div className="flex items-center gap-2">
+                        <Link to={`/u/${story.author?.username}`} className="flex items-center gap-2 hover:text-primary-600 dark:hover:text-primary-400">
                             {story.author?.avatar ? (
                                 <img src={story.author.avatar} alt={story.author.username} className="h-8 w-8 rounded-full" />
                             ) : (
@@ -132,7 +132,7 @@ const StoryDetail = () => {
                             <span className="font-medium">
                                 {story.author?.firstName} {story.author?.lastName}
                             </span>
-                        </div>
+                        </Link>
                         <div className="flex items-center gap-1">
                             <Calendar className="h-4 w-4" />
                             <span>{formatDate(story.createdAt)}</span>
@@ -213,9 +213,9 @@ const StoryDetail = () => {
                                         )}
                                         <div className="flex-1">
                                             <div className="flex items-center gap-2 mb-1">
-                                                <span className="font-medium text-gray-900 dark:text-gray-100">
+                                                <Link to={`/u/${comment.user?.username}`} className="font-medium text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400">
                                                     {comment.user?.firstName} {comment.user?.lastName}
-                                                </span>
+                                                </Link>
                                                 <span className="text-xs text-gray-500 dark:text-gray-400">{formatDate(comment.createdAt)}</span>
                                             </div>
                                             <p className="text-gray-700 dark:text-gray-300">{comment.content}</p>

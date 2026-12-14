@@ -15,6 +15,7 @@ import {
   Calendar,
   BookOpen,
   Layers,
+  Trophy,
   ChevronDown,
   Settings,
   Activity,
@@ -71,7 +72,8 @@ const Navbar = () => {
     { path: '/countries', label: t('nav.countries'), icon: Globe },
     { path: '/compare', label: t('nav.compare'), icon: BarChart3 },
     { path: '/stories', label: t('nav.stories'), icon: BookOpen },
-    { path: '/collections', label: t('nav.collections'), icon: Layers }
+    { path: '/collections', label: t('nav.collections'), icon: Layers },
+    { path: '/community', label: t('nav.community'), icon: Trophy }
   ];
 
   // User-specific navigation items

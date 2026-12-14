@@ -53,6 +53,11 @@ router.get('/profile/:username', auth.optional, async (req, res) => {
       return res.status(404).json({ message: req.t('social.userNotFound') });
     }
 
+    const isSelf = Boolean(req.user && String(req.user._id) === String(user._id));
+    const isFollowing = Boolean(
+      req.user && !isSelf && (await Follow.exists({ follower: req.user._id, following: user._id }))
+    );
+
     if (!(await canViewProfile(user, req.user))) {
       // Enough to render a "this profile is private" card and a follow button.
       return res.status(403).json({
@@ -63,40 +68,37 @@ router.get('/profile/:username', auth.optional, async (req, res) => {
           firstName: user.firstName,
           lastName: user.lastName,
           avatar: user.avatar,
-          profileVisibility: user.profileVisibility
+          profileVisibility: user.profileVisibility,
+          isFollowing
         }
       });
     }
 
-    // Get stats
-    const visitedCount = await User.aggregate([
-      { $match: { _id: user._id } },
-      { $project: { count: { $size: '$visitedCountries' } } }
+    const [travel, storiesCount, collectionsCount, followersCount, followingCount] = await Promise.all([
+      User.findById(user._id)
+        .select('visitedCountries.country visitedCountries.visitDate wishlist')
+        .populate('visitedCountries.country', 'name code flag continent')
+        .lean(),
+      Story.countDocuments({ author: user._id, visibility: 'public', isPublished: true }),
+      Collection.countDocuments({ user: user._id, visibility: 'public' }),
+      Follow.countDocuments({ following: user._id }),
+      Follow.countDocuments({ follower: user._id })
     ]);
 
-    const wishlistCount = await User.aggregate([
-      { $match: { _id: user._id } },
-      { $project: { count: { $size: '$wishlist' } } }
-    ]);
-
-    const storiesCount = await Story.countDocuments({ 
-      author: user._id, 
-      visibility: 'public' 
-    });
-
-    const collectionsCount = await Collection.countDocuments({ 
-      user: user._id, 
-      visibility: 'public' 
-    });
-
-    const followersCount = await Follow.countDocuments({ following: user._id });
-    const followingCount = await Follow.countDocuments({ follower: user._id });
+    const visitedCountries = (travel?.visitedCountries || [])
+      .filter((v) => v.country)
+      .sort((a, b) => new Date(b.visitDate) - new Date(a.visitDate))
+      .map((v) => ({ visitDate: v.visitDate, country: localizeCountry(v.country, req.language) }));
 
     res.json({
       ...user,
+      isSelf,
+      isFollowing,
+      visitedCountries,
       stats: {
-        visitedCountries: visitedCount[0]?.count || 0,
-        wishlist: wishlistCount[0]?.count || 0,
+        visitedCountries: visitedCountries.length,
+        continents: new Set(visitedCountries.map((v) => v.country.continent)).size,
+        wishlist: travel?.wishlist?.length || 0,
         stories: storiesCount,
         collections: collectionsCount,
         followers: followersCount,

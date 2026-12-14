@@ -27,6 +27,8 @@ const CreateStory = lazy(() => import('./pages/CreateStory'));
 const StoryDetail = lazy(() => import('./pages/StoryDetail'));
 const MyTrips = lazy(() => import('./pages/MyTrips'));
 const Collections = lazy(() => import('./pages/Collections'));
+const Community = lazy(() => import('./pages/Community'));
+const UserProfile = lazy(() => import('./pages/UserProfile'));
 
 const PageFallback = () => (
   <div className="flex justify-center py-24" role="status" aria-live="polite">
@@ -95,6 +97,8 @@ function App() {
                   />
                   <Route path="/stories/:id" element={<StoryDetail />} />
                   <Route path="/collections" element={<Collections />} />
+                  <Route path="/community" element={<Community />} />
+                  <Route path="/u/:username" element={<UserProfile />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
                   <Route 

@@ -15,9 +15,29 @@ const story = {
   country: egypt, likes: [], comments: [], views: 1, createdAt: '2026-01-01T00:00:00Z',
 };
 
+const alice = { _id: 'u1', username: 'alice', firstName: 'Alice', lastName: 'Traveler' };
+const aliceProfile = {
+  ...alice, bio: 'Slow travel fan', location: 'Lisbon', website: 'https://alice.example', createdAt: '2025-03-01T00:00:00Z',
+  profileVisibility: 'public', isSelf: false, isFollowing: false,
+  visitedCountries: [{ visitDate: '2025-05-01T00:00:00Z', country: egypt }],
+  stats: { visitedCountries: 1, continents: 1, wishlist: 0, stories: 1, collections: 0, followers: 3, following: 2 },
+};
+
+const httpError = (config, status, data) =>
+  Promise.reject(Object.assign(new Error(`HTTP ${status}`), { response: { status, data, headers: {}, config }, config }));
+
 // Fake API: answer by URL so pages render with data instead of network errors.
 function fakeAdapter(config) {
   const url = config.url;
+  if (url.endsWith('/social/profile/alice')) return Promise.resolve({ data: aliceProfile, status: 200, statusText: 'OK', headers: {}, config });
+  if (url.endsWith('/social/profile/secret')) {
+    return httpError(config, 403, { profile: { _id: 'u2', username: 'secret', firstName: 'Sam', lastName: 'Hidden', profileVisibility: 'private' } });
+  }
+  if (url.includes('/social/profile/')) return httpError(config, 404, { message: 'not found' });
+  if (url.includes('/social/leaderboard/countries')) {
+    return Promise.resolve({ data: [{ ...alice, visitedCount: 12 }], status: 200, statusText: 'OK', headers: {}, config });
+  }
+  if (url.includes('/social/leaderboard/')) return Promise.resolve({ data: [], status: 200, statusText: 'OK', headers: {}, config });
   let data;
   if (url.endsWith('/countries/meta/continents')) data = ['Africa', 'Europe'];
   else if (url.includes('/countries/search/')) data = { countries: [egypt], total: 1 };
@@ -70,6 +90,34 @@ describe('public pages render with the upgraded stack', () => {
     await screen.findAllByText(/Nile trip/, {}, { timeout: 5000 });
     expect(container.innerHTML).not.toMatch(/onerror/);
     expect(window.__pwned).toBeUndefined();
+  });
+});
+
+describe('social pages', () => {
+  it('public profile shows bio, stats and visited countries', async () => {
+    renderAt('/u/alice');
+    expect(await screen.findByRole('heading', { name: 'Alice Traveler' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByText('Slow travel fan')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'alice.example' })).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    expect(screen.getByRole('button', { name: /follow/i })).toBeInTheDocument();
+    expect(screen.getAllByText('Egypt').length).toBeGreaterThan(0);
+  });
+
+  it('private profile shows a locked card', async () => {
+    renderAt('/u/secret');
+    expect(await screen.findByText('This profile is private', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sam Hidden' })).toBeInTheDocument();
+  });
+
+  it('unknown user shows not found', async () => {
+    renderAt('/u/nobody');
+    expect(await screen.findByText('Traveller not found', {}, { timeout: 5000 })).toBeInTheDocument();
+  });
+
+  it('community page lists the leaderboard', async () => {
+    renderAt('/community');
+    expect(await screen.findByText('12 countries', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Alice Traveler/ })).toHaveAttribute('href', '/u/alice');
   });
 });
 

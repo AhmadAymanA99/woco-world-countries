@@ -172,6 +172,44 @@ describe('ownership (mass assignment)', () => {
   });
 });
 
+describe('collections', () => {
+  it('dedupes countries, pages public lists, and hides private ones', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    const created = await request(app)
+      .post('/api/collections')
+      .set(as(alice.token))
+      .send({ name: 'Dupes', countries: [egypt._id, egypt._id, france._id] });
+    expect(created.status).toBe(201);
+    expect(created.body.countries).toHaveLength(2);
+
+    // add again -> no duplicate; remove -> gone
+    await request(app).post(`/api/collections/${created.body._id}/countries/${egypt._id}`).set(as(alice.token));
+    const removed = await request(app).delete(`/api/collections/${created.body._id}/countries/${france._id}`).set(as(alice.token));
+    expect(removed.body.countries.map((c) => c.code)).toEqual(['EG']);
+
+    // someone else can't change it
+    const hijack = await request(app).post(`/api/collections/${created.body._id}/countries/${france._id}`).set(as(bob.token));
+    expect(hijack.status).toBe(403);
+
+    // detail is localized
+    const detail = await request(app).get(`/api/collections/${created.body._id}`).set('Accept-Language', 'ar');
+    expect(detail.body.countries[0].name).toBe('مصر');
+    expect(detail.body.user.username).toBe(alice.user.username);
+
+    const priv = await request(app).post('/api/collections').set(as(alice.token)).send({ name: 'Secret', visibility: 'private' });
+    const list = await request(app).get('/api/collections?limit=50');
+    expect(list.body.collections.map((c) => c._id)).not.toContain(priv.body._id);
+    expect((await request(app).get(`/api/collections/${priv.body._id}`).set(as(alice.token))).status).toBe(200);
+    const mine = await request(app).get('/api/collections/my-collections').set(as(alice.token));
+    expect(mine.body.map((c) => c.name)).toEqual(expect.arrayContaining(['Dupes', 'Secret']));
+
+    const page = await request(app).get('/api/collections?limit=1&page=1');
+    expect(page.body).toMatchObject({ page: 1, limit: 1 });
+    expect(page.body.collections).toHaveLength(1);
+  });
+});
+
 describe('analytics', () => {
   it('computes stats from visits', async () => {
     const alice = await register('alice');

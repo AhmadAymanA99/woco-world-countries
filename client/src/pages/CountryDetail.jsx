@@ -28,6 +28,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import ImageGallery from 'react-image-gallery';
+import AddToCollection from '../components/AddToCollection';
 import 'react-image-gallery/styles/image-gallery.css';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
@@ -250,7 +251,7 @@ const CountryDetail = () => {
         </Link>
         
         {user && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <button
               onClick={handleAddToWishlist}
               className={`flex items-center gap-1 px-4 py-2 rounded-lg transition-colors ${
@@ -262,6 +263,8 @@ const CountryDetail = () => {
               <Heart className={`h-4 w-4 ${isInWishlist ? 'fill-current' : ''}`} />
               <span>{isInWishlist ? t('countryDetail.inWishlist') : t('countries.addToWishlist')}</span>
             </button>
+
+            <AddToCollection country={countryData} />
             
             {!isVisited && (
               <button

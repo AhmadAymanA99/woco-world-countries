@@ -96,9 +96,9 @@ const MyWorld = () => {
     return (
         <div className="space-y-8">
             {/* Header */}
-            <div className="text-center">
-                <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">{t("myWorld.title")}</h1>
-                <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">{t('myWorld.description')}</p>
+            <div className="pt-4">
+                <h1 className="mb-3 text-4xl text-gray-900 sm:text-5xl dark:text-white">{t("myWorld.title")}</h1>
+                <p className="max-w-2xl text-lg text-gray-600 dark:text-gray-400">{t('myWorld.description')}</p>
             </div>
 
             {/* Stats */}
@@ -221,7 +221,7 @@ const MyWorld = () => {
                                             <span>{t('myWorld.addPhoto')}</span>
                                         </button>
 
-                                        <button onClick={() => handleRemoveCountry(visit.country._id)} className="btn-secondary flex items-center gap-1 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20">
+                                        <button onClick={() => handleRemoveCountry(visit.country._id)} className="btn-danger">
                                             <Trash2 className="h-4 w-4" />
                                             <span>{t('myWorld.remove')}</span>
                                         </button>

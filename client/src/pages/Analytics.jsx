@@ -67,8 +67,8 @@ const Analytics = () => {
     <div className="space-y-8">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">{t('analytics.title')}</h1>
-          <p className="text-gray-600 dark:text-gray-400 max-w-2xl">
+          <h1 className="mb-3 text-4xl text-gray-900 sm:text-5xl dark:text-white">{t('analytics.title')}</h1>
+          <p className="max-w-2xl text-lg text-gray-600 dark:text-gray-400">
             {t('analytics.description')}
           </p>
         </div>

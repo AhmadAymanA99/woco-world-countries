@@ -84,61 +84,52 @@ const Navbar = () => {
     { path: '/trips', label: t('nav.trips'), icon: Calendar }
   ] : [];
 
+  const iconBtn = 'inline-flex h-9 w-9 items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-900/5 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white';
+  const menuPanel = 'absolute top-full mt-2 overflow-hidden rounded-2xl border border-gray-200 bg-white p-1.5 shadow-lift z-50 dark:border-gray-800 dark:bg-gray-900';
+  const menuItem = (active) => `flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors ${
+    active ? 'bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-primary-300' : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'
+  }`;
+  const pillLink = (active) => `whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ${
+    active
+      ? 'bg-white text-gray-900 shadow-xs ring-1 ring-gray-200 dark:bg-gray-800 dark:text-white dark:ring-gray-700'
+      : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+  }`;
+
   return (
-    <nav className="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50 border-b border-gray-200 dark:border-gray-700">
+    <nav className="sticky top-0 z-50 border-b border-gray-200/70 bg-gray-50/80 backdrop-blur-xl dark:border-gray-800/80 dark:bg-gray-950/80">
       <div className="container mx-auto px-4">
-        <div className="flex justify-between items-center h-16">
+        <div className="flex h-16 items-center justify-between gap-4">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-            <img src="/logo512.png" alt={t('nav.logoAlt')} className="h-10 w-10" />
-            <span className="text-xl font-bold text-gray-900 dark:text-gray-100 hidden sm:inline">{t('nav.brand')}</span>
+          <Link to="/" className="flex shrink-0 items-center gap-2.5 transition-opacity hover:opacity-80">
+            <img src="/logo512.png" alt={t('nav.logoAlt')} className="h-8 w-8" />
+            <span className="hidden font-display text-xl font-semibold tracking-tight text-gray-900 sm:inline dark:text-white">{t('nav.brand')}</span>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-1">
-            {mainNavItems.map(({ path, label, icon: Icon }) => (
-              <Link
-                key={path}
-                to={path}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg transition-all duration-200 ${
-                  isActive(path)
-                    ? 'bg-primary-600 text-white shadow-xs'
-                    : 'text-gray-700 dark:text-gray-300 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                <span className="font-medium">{label}</span>
+          <div className="hidden items-center gap-0.5 rounded-full bg-gray-900/[0.04] p-1 lg:flex dark:bg-white/[0.06]">
+            {mainNavItems.map(({ path, label }) => (
+              <Link key={path} to={path} className={pillLink(path === '/' ? isActive(path) : startsWith(path))}>
+                {label}
               </Link>
             ))}
-            
+
             {/* User-specific items in a dropdown if logged in */}
             {user && userNavItems.length > 0 && (
-              <div className="relative ms-2" ref={travelsMenuRef}>
+              <div className="relative" ref={travelsMenuRef}>
                 <button
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-lg transition-all duration-200 ${
-                    userNavItems.some(item => startsWith(item.path))
-                      ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
-                      : 'text-gray-700 dark:text-gray-300 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20'
-                  }`}
+                  className={`${pillLink(userNavItems.some((item) => startsWith(item.path)))} inline-flex items-center gap-1`}
                   onClick={() => setIsTravelsMenuOpen(!isTravelsMenuOpen)}
+                  aria-expanded={isTravelsMenuOpen}
                 >
-                  <MapPin className="h-4 w-4" />
-                  <span className="font-medium text-gray-700 dark:text-gray-300">{t('nav.myTravels')}</span>
-                  <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${isTravelsMenuOpen ? 'rotate-180' : ''}`} />
+                  {t('nav.myTravels')}
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${isTravelsMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
-                
+
                 {isTravelsMenuOpen && (
-                  <div className="absolute top-full start-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-50">
+                  <div className={`${menuPanel} start-0 w-52`}>
                     {userNavItems.map(({ path, label, icon: Icon }) => (
-                      <Link
-                        key={path}
-                        to={path}
-                        onClick={() => setIsTravelsMenuOpen(false)}
-                        className={`flex items-center gap-2 px-4 py-2 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${
-                          startsWith(path) ? 'text-primary-600 bg-primary-50 dark:bg-primary-900/20' : 'text-gray-700 dark:text-gray-300'
-                        }`}
-                      >
-                        <Icon className="h-4 w-4" />
+                      <Link key={path} to={path} onClick={() => setIsTravelsMenuOpen(false)} className={menuItem(startsWith(path))}>
+                        <Icon className="h-4 w-4 opacity-70" />
                         <span>{label}</span>
                       </Link>
                     ))}
@@ -148,78 +139,69 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Theme Toggle & Language */}
-          <div className="hidden lg:flex items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              aria-label={t('nav.toggleTheme')}
-            >
-              {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          {/* Theme, language and user menu */}
+          <div className="hidden items-center gap-1 lg:flex" ref={userMenuRef}>
+            <button onClick={toggleTheme} className={iconBtn} aria-label={t('nav.toggleTheme')}>
+              {theme === 'dark' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
             </button>
             <button
               onClick={() => i18n.changeLanguage(i18n.language === 'ar' ? 'en' : 'ar')}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 border border-gray-300 dark:border-gray-600 transition-colors uppercase tracking-wider"
+              className={`${iconBtn} text-xs font-bold`}
+              aria-label={i18n.language === 'ar' ? t('nav.langEnglish') : t('nav.langArabic')}
             >
-              {i18n.language === 'ar' ? t('nav.langEn') : t('nav.langAr')}
+              {i18n.language === 'ar' ? 'EN' : 'ع'}
             </button>
-          </div>
 
-          {/* User Menu */}
-          <div className="hidden lg:flex items-center gap-3" ref={userMenuRef}>
             {user ? (
-              <div className="relative">
+              <div className="relative ms-1">
                 <button
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  className="flex items-center gap-2 rounded-full p-0.5 pe-2.5 transition-colors hover:bg-gray-900/5 dark:hover:bg-white/10"
+                  aria-expanded={isUserMenuOpen}
                 >
                   {user.avatar ? (
-                    <img src={user.avatar} alt={user.firstName} className="h-8 w-8 rounded-full object-cover" />
+                    <img src={user.avatar} alt={user.firstName} className="h-8 w-8 rounded-full object-cover ring-2 ring-white dark:ring-gray-900" />
                   ) : (
-                    <div className="h-8 w-8 rounded-full bg-primary-100 flex items-center justify-center">
-                      <User className="h-4 w-4 text-primary-600" />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-600 text-xs font-semibold text-white">
+                      {(user.firstName || user.username || '?').charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <span className="font-medium text-gray-700 dark:text-gray-300 hidden xl:inline">{user.firstName}</span>
-                  <ChevronDown className={`h-3 w-3 text-gray-500 dark:text-gray-400 transition-transform duration-200 ${isUserMenuOpen ? 'rotate-180' : ''}`} />
+                  <span className="hidden text-sm font-medium text-gray-800 xl:inline dark:text-gray-200">{user.firstName}</span>
+                  <ChevronDown className={`h-3.5 w-3.5 text-gray-500 transition-transform duration-200 dark:text-gray-400 ${isUserMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
-                
+
                 {isUserMenuOpen && (
-                  <div className="absolute top-full end-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-50">
-                    <div className="px-4 py-2 border-b border-gray-100 dark:border-gray-700">
+                  <div className={`${menuPanel} end-0 w-60`}>
+                    <div className="mb-1 border-b border-gray-100 px-3 pb-2.5 pt-1.5 dark:border-gray-800">
                       <p className="font-semibold text-gray-900 dark:text-gray-100">{user.firstName} {user.lastName}</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">{user.email}</p>
+                      <p className="truncate text-sm text-gray-500 dark:text-gray-400">{user.email}</p>
                     </div>
-                    <Link
-                      to="/profile"
-                      onClick={() => setIsUserMenuOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-gray-700 dark:text-gray-300"
-                    >
-                      <Settings className="h-4 w-4" />
+                    {user.username && (
+                      <Link to={`/u/${user.username}`} onClick={() => setIsUserMenuOpen(false)} className={menuItem(false)}>
+                        <User className="h-4 w-4 opacity-70" />
+                        <span>{t('profile.viewPublicProfile', '@' + user.username)}</span>
+                      </Link>
+                    )}
+                    <Link to="/profile" onClick={() => setIsUserMenuOpen(false)} className={menuItem(isActive('/profile'))}>
+                      <Settings className="h-4 w-4 opacity-70" />
                       <span>{t('nav.profileSettings')}</span>
                     </Link>
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2 px-4 py-2 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-red-600 dark:text-red-400 text-start"
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
                     >
-                      <LogOut className="h-4 w-4" />
+                      <LogOut className="h-4 w-4 opacity-70" />
                       <span>{t('nav.logout')}</span>
                     </button>
                   </div>
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-2">
-                <Link
-                  to="/login"
-                  className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium"
-                >
+              <div className="ms-1 flex items-center gap-1">
+                <Link to="/login" className="rounded-full px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
                   {t('nav.login')}
                 </Link>
-                <Link
-                  to="/register"
-                  className="btn-primary"
-                >
+                <Link to="/register" className="btn-dark py-2">
                   {t('nav.signUp')}
                 </Link>
               </div>
@@ -229,7 +211,7 @@ const Navbar = () => {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="lg:hidden p-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            className="lg:hidden p-2 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-900/5 dark:hover:bg-white/10 transition-colors"
             aria-label={t('nav.toggleMenu')}
           >
             {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -248,10 +230,10 @@ const Navbar = () => {
                     key={path}
                     to={path}
                     onClick={() => setIsMenuOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${
                       isActive(path)
-                      ? 'bg-primary-600 text-white'
-                      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                      ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900'
+                      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
                     }`}
                   >
                     <Icon className="h-5 w-5" />
@@ -269,7 +251,7 @@ const Navbar = () => {
                       key={path}
                       to={path}
                       onClick={() => setIsMenuOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${
                         startsWith(path)
                           ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
                           : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
@@ -282,7 +264,7 @@ const Navbar = () => {
                   <Link
                     to="/profile"
                     onClick={() => setIsMenuOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${
                       isActive('/profile')
                         ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
                         : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
@@ -299,7 +281,7 @@ const Navbar = () => {
                 <div className="px-2 py-2 border-t border-gray-200 dark:border-gray-700">
                   <button
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                   >
                     <LogOut className="h-5 w-5" />
                     <span className="font-medium">{t('nav.logout')}</span>
@@ -310,7 +292,7 @@ const Navbar = () => {
                   <Link
                     to="/login"
                     onClick={() => setIsMenuOpen(false)}
-                    className="block px-3 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors font-medium text-center"
+                    className="block px-3 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors font-medium text-center"
                   >
                     {t('nav.login')}
                   </Link>
@@ -326,14 +308,14 @@ const Navbar = () => {
               <div className="px-2 py-2 border-t border-gray-200 dark:border-gray-700 space-y-1">
                 <button
                   onClick={toggleTheme}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors font-medium text-center text-sm"
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors font-medium text-center text-sm"
                 >
                   {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
                   <span>{theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}</span>
                 </button>
                 <button
                   onClick={() => i18n.changeLanguage(i18n.language === 'ar' ? 'en' : 'ar')}
-                  className="w-full px-3 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors font-medium text-center text-sm"
+                  className="w-full px-3 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors font-medium text-center text-sm"
                 >
                   {i18n.language === 'ar' ? t('nav.langEnglish') : t('nav.langArabic')}
                 </button>

@@ -697,5 +697,17 @@
   "collections.newCollectionPlaceholder": "اسم المجموعة",
   "collections.noneYet": "ليست لديك مجموعات بعد.",
   "collections.removeFrom": "إزالة {{country}} من {{collection}}",
-  "collections.addTo": "إضافة {{country}} إلى {{collection}}"
+  "collections.addTo": "إضافة {{country}} إلى {{collection}}",
+  "home.heroEyebrow": "{{countries}} دولة · {{continents}} قارات",
+  "home.heroHeadline": "العالم، <1>دولة تلو الأخرى</1>.",
+  "home.heroLead": "اكتشف كل دول العالم، واحتفظ بخريطة للأماكن التي زرتها، وخطّط لوجهتك القادمة.",
+  "home.searchPlaceholder": "ابحث عن دولة أو عاصمة…",
+  "home.searchButton": "بحث",
+  "home.myWorldBtn": "افتح عالمي",
+  "home.continentCount": "{{count}} دولة",
+  "home.continentsEyebrow": "تصفّح",
+  "home.populousEyebrow": "حسب عدد السكان",
+  "home.featuresEyebrow": "لماذا ووكو",
+  "home.capital": "العاصمة",
+  "home.people": "نسمة"
 }

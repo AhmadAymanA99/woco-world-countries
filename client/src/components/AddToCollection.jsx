@@ -63,18 +63,16 @@ const AddToCollection = ({ country }) => {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="true"
-        className={`flex items-center gap-1 px-4 py-2 rounded-lg transition-colors ${
-          memberCount
-            ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 hover:bg-primary-200 dark:hover:bg-primary-900/50'
-            : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-        }`}
+        className={memberCount
+          ? 'inline-flex items-center gap-2 rounded-full bg-primary-50 px-4 py-2.5 text-sm font-semibold text-primary-700 ring-1 ring-primary-200 transition-colors hover:bg-primary-100 dark:bg-primary-500/10 dark:text-primary-300 dark:ring-primary-500/30'
+          : 'btn-outline'}
       >
         <FolderPlus className="h-4 w-4" />
         <span>{memberCount ? t('collections.inCollections', { count: memberCount }) : t('collections.addToCollection')}</span>
       </button>
 
       {open && (
-        <div className="absolute end-0 mt-2 w-72 z-[1000] rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg p-3">
+        <div className="absolute end-0 mt-2 w-72 z-[1000] rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-lift p-3">
           {isLoading ? (
             <p className="text-sm text-gray-500 dark:text-gray-400 p-2">{t('collections.loading')}</p>
           ) : mine.length === 0 ? (

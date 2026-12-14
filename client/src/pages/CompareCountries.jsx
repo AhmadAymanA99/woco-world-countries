@@ -142,9 +142,9 @@ const CompareCountries = () => {
         url="/compare"
       />
       {/* Header */}
-      <div className="text-center">
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">{t('compare.title')}</h1>
-        <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">{t('compare.description')}</p>
+      <div className="pt-4">
+        <h1 className="mb-3 text-4xl text-gray-900 sm:text-5xl dark:text-white">{t('compare.title')}</h1>
+        <p className="max-w-2xl text-lg text-gray-600 dark:text-gray-400">{t('compare.description')}</p>
       </div>
 
       {/* Country Selection */}

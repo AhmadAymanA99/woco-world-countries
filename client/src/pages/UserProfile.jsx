@@ -173,7 +173,7 @@ const UserProfile = () => {
     return (
       <div className="max-w-md mx-auto text-center py-16">
         <UserX className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('userProfile.notFound')}</h1>
+        <h1 className="text-3xl text-gray-900 dark:text-white">{t('userProfile.notFound')}</h1>
         <p className="text-gray-600 dark:text-gray-400 mt-2">{t('userProfile.notFoundDesc')}</p>
         <Link to="/community" className="btn-primary inline-block mt-6">{t('nav.community')}</Link>
       </div>
@@ -188,7 +188,7 @@ const UserProfile = () => {
       <div className="max-w-md mx-auto card text-center py-10">
         <SEO title={`${name} (@${p.username})`} url={`/u/${p.username}`} />
         <UserAvatar user={p} size="lg" className="mx-auto mb-4" />
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{name}</h1>
+        <h1 className="text-3xl text-gray-900 dark:text-white">{name}</h1>
         <p className="text-gray-500 dark:text-gray-400" dir="ltr">@{p.username}</p>
         <div className="flex items-center justify-center gap-2 mt-6 text-gray-700 dark:text-gray-300">
           <Lock className="h-4 w-4" />
@@ -240,7 +240,7 @@ const UserProfile = () => {
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">{name}</h1>
+                <h1 className="text-3xl text-gray-900 sm:text-4xl dark:text-white">{name}</h1>
                 <p className="text-gray-500 dark:text-gray-400" dir="ltr">@{profile.username}</p>
               </div>
               {profile.isSelf ? (

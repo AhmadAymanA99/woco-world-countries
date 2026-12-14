@@ -150,8 +150,8 @@ const Collections = () => {
       <SEO title={t('seo.collectionsTitle')} description={t('collections.description')} url="/collections" />
       <div className="flex flex-wrap justify-between items-start gap-4">
         <div>
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">{t('collections.title')}</h1>
-          <p className="text-gray-600 dark:text-gray-400 max-w-2xl">{t('collections.description')}</p>
+          <h1 className="mb-3 text-4xl text-gray-900 sm:text-5xl dark:text-white">{t('collections.title')}</h1>
+          <p className="max-w-2xl text-lg text-gray-600 dark:text-gray-400">{t('collections.description')}</p>
         </div>
         {user ? (
           <button type="button" onClick={() => setShowCreateForm(true)} className="btn-primary flex items-center gap-2">

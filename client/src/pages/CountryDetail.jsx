@@ -224,7 +224,7 @@ const CountryDetail = () => {
   if (!country?.data) {
     return (
       <div className="text-center py-12">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">{t('countryDetail.notFound')}</h2>
+        <h2 className="mb-5 text-2xl text-gray-900 dark:text-white">{t('countryDetail.notFound')}</h2>
         <Link to="/countries" className="btn-primary">
           {t('countryDetail.backToCountries')}
         </Link>
@@ -243,79 +243,95 @@ const CountryDetail = () => {
         image={countryData.flag}
         url={`/countries/${countryData._id}`}
       />
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <Link to="/countries" className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">
-          <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
-          <span>{t('countryDetail.backToCountries')}</span>
-        </Link>
-        
-        {user && (
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <button
-              onClick={handleAddToWishlist}
-              className={`flex items-center gap-1 px-4 py-2 rounded-lg transition-colors ${
-                isInWishlist
-                  ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-900/40'
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-              }`}
-            >
-              <Heart className={`h-4 w-4 ${isInWishlist ? 'fill-current' : ''}`} />
-              <span>{isInWishlist ? t('countryDetail.inWishlist') : t('countries.addToWishlist')}</span>
-            </button>
+      {/* Hero */}
+      <section className="relative isolate overflow-hidden rounded-3xl border border-gray-200/80 bg-white dark:border-gray-800 dark:bg-gray-900">
+        <img src={countryData.flag} alt="" aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full scale-125 object-cover opacity-25 blur-3xl saturate-150 dark:opacity-20" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-white/40 via-white/70 to-white dark:from-gray-900/30 dark:via-gray-900/70 dark:to-gray-900" />
 
-            <AddToCollection country={countryData} />
-            
-            {!isVisited && (
-              <button
-                onClick={() => setShowAddVisitForm(true)}
-                className="btn-primary flex items-center gap-1"
-              >
-                <Plus className="h-4 w-4" />
-                <span>{t('countryDetail.markVisited')}</span>
-              </button>
+        <div className="px-6 pb-8 pt-6 sm:px-10 sm:pb-10">
+          <Link to="/countries" className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 text-sm font-medium text-gray-700 backdrop-blur-sm transition-colors hover:text-gray-900 dark:bg-gray-950/50 dark:text-gray-300 dark:hover:text-white">
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+            <span>{t('countryDetail.backToCountries')}</span>
+          </Link>
+
+          <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-end">
+              <div className="flag-frame w-40 shrink-0 shadow-lift sm:w-48">
+                <ImageWithErrorHandling
+                  src={countryData.flag}
+                  alt={t('countries.flagAlt', { name: countryData.name })}
+                  className="aspect-[3/2] w-full object-cover"
+                />
+              </div>
+              <div>
+                <p className="eyebrow mb-2">{countryData.continent}</p>
+                <h1 className="text-4xl leading-tight text-gray-900 sm:text-5xl lg:text-6xl dark:text-white">{countryData.name}</h1>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {countryData.capital && (
+                    <span className="chip"><Building className="h-3.5 w-3.5" />{countryData.capital}</span>
+                  )}
+                  {countryData.currency && (
+                    <span className="chip"><DollarSign className="h-3.5 w-3.5" />{countryData.currency}</span>
+                  )}
+                  {countryData.languages?.length > 0 && (
+                    <span className="chip"><Globe className="h-3.5 w-3.5" />{countryData.languages.slice(0, 2).join(', ')}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {user && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={handleAddToWishlist}
+                  className={isInWishlist
+                    ? 'inline-flex items-center gap-2 rounded-full bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 ring-1 ring-rose-200 transition-colors hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/30'
+                    : 'btn-outline'}
+                >
+                  <Heart className={`h-4 w-4 ${isInWishlist ? 'fill-current' : ''}`} />
+                  <span>{isInWishlist ? t('countryDetail.inWishlist') : t('countries.addToWishlist')}</span>
+                </button>
+
+                <AddToCollection country={countryData} />
+
+                {!isVisited && (
+                  <button onClick={() => setShowAddVisitForm(true)} className="btn-primary">
+                    <Plus className="h-4 w-4" />
+                    <span>{t('countryDetail.markVisited')}</span>
+                  </button>
+                )}
+              </div>
             )}
           </div>
-        )}
-      </div>
-
-      {/* Country Header */}
-      <div className="card">
-        <div className="flex flex-col lg:flex-row items-start lg:items-center space-y-4 lg:space-y-0 lg:gap-8">
-          <ImageWithErrorHandling
-            src={countryData.flag}
-            alt={t('countries.flagAlt', { name: countryData.name })}
-            loading="lazy"
-            className="w-24 h-16 object-cover rounded-sm border shadow-xs dark:shadow-gray-900/50"
-          />
-          <div className="flex-1">
-            <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-              {countryData.name}
-            </h1>
-            <div className="flex items-center gap-4 text-gray-600 dark:text-gray-400">
-              <div className="flex items-center gap-1">
-                <Globe className="h-4 w-4" />
-                <span>{countryData.continent}</span>
-              </div>
-              {countryData.capital && (
-                <div className="flex items-center gap-1">
-                  <Building className="h-4 w-4" />
-                  <span>{countryData.capital}</span>
-                </div>
-              )}
-              {countryData.currency && (
-                <span>{t('countryDetail.currency')}: {countryData.currency}</span>
-              )}
-            </div>
-          </div>
         </div>
-      </div>
+
+        {/* Key facts */}
+        {(() => {
+          const facts = [
+            countryData.population?.total && { label: t('countryDetail.population'), value: fmtAbbr(countryData.population.total) },
+            countryData.geographicLocation?.area && { label: t('countryDetail.area'), value: `${fmtAbbr(countryData.geographicLocation.area)} ${t('countryDetail.sqKm')}` },
+            countryData.gdp?.total && { label: t('countryDetail.gdp'), value: `$${fmtAbbr(countryData.gdp.total)}` },
+            countryData.gdp?.perCapita && { label: t('countryDetail.gdpPerCapita'), value: `$${fmtNum(countryData.gdp.perCapita)}` },
+          ].filter(Boolean);
+          if (!facts.length) return null;
+          return (
+            <dl className="grid grid-cols-2 border-t border-gray-200/80 bg-white/60 backdrop-blur-sm sm:grid-cols-4 dark:border-gray-800 dark:bg-gray-950/30">
+              {facts.map(({ label, value }, i) => (
+                <div key={label} className={`px-6 py-5 sm:px-10 ${i > 0 ? 'sm:border-s border-gray-200/80 dark:border-gray-800' : ''} ${i % 2 === 1 ? 'border-s sm:border-s' : ''} ${i >= 2 ? 'border-t sm:border-t-0' : ''}`}>
+                  <dt className="text-xs font-medium uppercase tracking-wider text-gray-500 rtl:tracking-normal dark:text-gray-400">{label}</dt>
+                  <dd className="mt-1 font-display text-2xl font-semibold tabular-nums text-gray-900 rtl:font-arabic sm:text-3xl dark:text-white">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          );
+        })()}
+      </section>
 
       {/* Anthem Section */}
       {countryData.anthem && (countryData.anthem.title || countryData.anthem.lyrics || countryData.anthem.audioUrl) && (
         <div className="card">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4 flex items-center">
-            <Music className="h-6 w-6 me-2" />
+          <h2 className="mb-5 flex items-center gap-2.5 text-2xl text-gray-900 dark:text-white">
+            <Music className="h-5 w-5 text-primary-600 dark:text-primary-400" />
             {t('countryDetail.nationalAnthem')}
           </h2>
           {countryData.anthem.title && (
@@ -344,87 +360,87 @@ const CountryDetail = () => {
       {/* Geographic Information */}
       <div className="grid md:grid-cols-2 gap-6">
         <div className="card">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4 flex items-center">
-            <MapPin className="h-6 w-6 me-2" />
+          <h2 className="mb-5 flex items-center gap-2.5 text-2xl text-gray-900 dark:text-white">
+            <MapPin className="h-5 w-5 text-primary-600 dark:text-primary-400" />
             {t('countryDetail.geographicLocation')}
           </h2>
           <div className="space-y-3">
             {countryData.geographicLocation?.coordinates && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.coordinates')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.coordinates')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">
                   {fmtNum(countryData.geographicLocation.coordinates.latitude)}°N, 
                   {fmtNum(countryData.geographicLocation.coordinates.longitude)}°E
                 </span>
               </div>
             )}
             {countryData.geographicLocation?.area && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.area')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.area')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">
                   {fmtNum(countryData.geographicLocation.area)} {t('countryDetail.sqKm')}
                 </span>
               </div>
             )}
             {!!countryData.geographicLocation?.coastline && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.coastline')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.coastline')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">
                   {fmtNum(countryData.geographicLocation.coastline)} {t('countryDetail.km')}
                 </span>
               </div>
             )}
             {countryData.geographicLocation?.borders?.length > 0 && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.borders')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.borders')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">
                   {countryData.geographicLocation.borders.join(', ')}
                 </span>
               </div>
             )}
             {countryData.climate && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.climate')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">{countryData.climate}</span>
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.climate')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">{countryData.climate}</span>
               </div>
             )}
           </div>
         </div>
 
         <div className="card">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4 flex items-center">
-            <Users className="h-6 w-6 me-2" />
+          <h2 className="mb-5 flex items-center gap-2.5 text-2xl text-gray-900 dark:text-white">
+            <Users className="h-5 w-5 text-primary-600 dark:text-primary-400" />
             {t('countryDetail.population')}
           </h2>
           <div className="space-y-3">
             {countryData.population?.total && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.totalPopulation')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.totalPopulation')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">
                   {fmtNum(countryData.population.total)}
                 </span>
               </div>
             )}
             {countryData.population?.density && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.density')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.density')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">
                   {fmtNum(countryData.population.density)} {t('countryDetail.peoplePerKm')}
                 </span>
               </div>
             )}
             {countryData.population?.growthRate && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.growthRate')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.growthRate')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">
                                       {fmtNum(countryData.population.growthRate)}% {t('countryDetail.annually')}
                 </span>
               </div>
             )}
             {countryData.population?.urbanPopulation && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.urbanPopulation')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.urbanPopulation')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">
                   {fmtNum(countryData.population.urbanPopulation)}%
                 </span>
               </div>
@@ -436,32 +452,32 @@ const CountryDetail = () => {
       {/* GDP Section */}
       {countryData.gdp && (
         <div className="card">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4 flex items-center">
-            <DollarSign className="h-6 w-6 me-2" />
+          <h2 className="mb-5 flex items-center gap-2.5 text-2xl text-gray-900 dark:text-white">
+            <DollarSign className="h-5 w-5 text-primary-600 dark:text-primary-400" />
             {t('countryDetail.gdp')}
           </h2>
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-3">
               {countryData.gdp.total && (
-                <div>
-                  <span className="font-semibold">{t('countryDetail.totalGdp')}: </span>
-                  <span className="text-gray-600 dark:text-gray-400">
+                <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                  <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.totalGdp')}</span>
+                  <span className="text-end font-medium text-gray-900 dark:text-gray-100">
                     ${fmtAbbr(countryData.gdp.total)}
                   </span>
                 </div>
               )}
               {countryData.gdp.perCapita && (
-                <div>
-                  <span className="font-semibold">{t('countryDetail.gdpPerCapita')}: </span>
-                  <span className="text-gray-600 dark:text-gray-400">
+                <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                  <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.gdpPerCapita')}</span>
+                  <span className="text-end font-medium text-gray-900 dark:text-gray-100">
                     ${fmtNum(countryData.gdp.perCapita)}
                   </span>
                 </div>
               )}
               {countryData.gdp.growthRate && (
-                <div>
-<span className="font-semibold">{t('countryDetail.growthRate')}: </span>
-                  <span className="text-gray-600 dark:text-gray-400">
+                <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+<span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.growthRate')}</span>
+                  <span className="text-end font-medium text-gray-900 dark:text-gray-100">
                     {fmtNum(countryData.gdp.growthRate)}% {t('countryDetail.annually')}
                   </span>
                 </div>
@@ -469,24 +485,39 @@ const CountryDetail = () => {
             </div>
             {countryData.gdp.sectors && (
               <div>
-                <h3 className="font-semibold mb-2">{t('countryDetail.economicSectors')}:</h3>
-                <div className="space-y-2">
+                <h3 className="mb-3 text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.economicSectors')}</h3>
+                <div className="space-y-4">
                   {countryData.gdp.sectors.agriculture && (
-                    <div className="flex justify-between">
-                      <span>{t('countryDetail.agriculture')}</span>
-                      <span>{fmtNum(countryData.gdp.sectors.agriculture)}%</span>
+                    <div>
+                      <div className="mb-1.5 flex justify-between text-sm">
+                        <span className="text-gray-600 dark:text-gray-400">{t('countryDetail.agriculture')}</span>
+                        <span className="font-medium tabular-nums text-gray-900 dark:text-gray-100">{fmtNum(countryData.gdp.sectors.agriculture)}%</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+                        <div className="h-full rounded-full bg-primary-500" style={{ width: `${Math.min(100, countryData.gdp.sectors.agriculture)}%` }} />
+                      </div>
                     </div>
                   )}
                   {countryData.gdp.sectors.industry && (
-                    <div className="flex justify-between">
-                      <span>{t('countryDetail.industry')}</span>
-                      <span>{fmtNum(countryData.gdp.sectors.industry)}%</span>
+                    <div>
+                      <div className="mb-1.5 flex justify-between text-sm">
+                        <span className="text-gray-600 dark:text-gray-400">{t('countryDetail.industry')}</span>
+                        <span className="font-medium tabular-nums text-gray-900 dark:text-gray-100">{fmtNum(countryData.gdp.sectors.industry)}%</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+                        <div className="h-full rounded-full bg-primary-500" style={{ width: `${Math.min(100, countryData.gdp.sectors.industry)}%` }} />
+                      </div>
                     </div>
                   )}
                   {countryData.gdp.sectors.services && (
-                    <div className="flex justify-between">
-                      <span>{t('countryDetail.services')}</span>
-                      <span>{fmtNum(countryData.gdp.sectors.services)}%</span>
+                    <div>
+                      <div className="mb-1.5 flex justify-between text-sm">
+                        <span className="text-gray-600 dark:text-gray-400">{t('countryDetail.services')}</span>
+                        <span className="font-medium tabular-nums text-gray-900 dark:text-gray-100">{fmtNum(countryData.gdp.sectors.services)}%</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+                        <div className="h-full rounded-full bg-primary-500" style={{ width: `${Math.min(100, countryData.gdp.sectors.services)}%` }} />
+                      </div>
                     </div>
                   )}
                 </div>
@@ -499,12 +530,17 @@ const CountryDetail = () => {
       {/* Religions */}
       {countryData.religions?.length > 0 && (
         <div className="card">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">{t('countryDetail.religions')}</h2>
-          <div className="grid md:grid-cols-2 gap-4">
+          <h2 className="mb-5 text-2xl text-gray-900 dark:text-white">{t('countryDetail.religions')}</h2>
+          <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
             {countryData.religions.map((religion, index) => (
-              <div key={index} className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                <span className="font-medium">{religion.name}</span>
-                <span className="text-gray-600 dark:text-gray-400">{fmtNum(religion.percentage)}%</span>
+              <div key={index}>
+                <div className="mb-1.5 flex justify-between text-sm">
+                  <span className="font-medium text-gray-900 dark:text-gray-100">{religion.name}</span>
+                  <span className="tabular-nums text-gray-600 dark:text-gray-400">{fmtNum(religion.percentage)}%</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+                  <div className="h-full rounded-full bg-amber-500/80" style={{ width: `${Math.min(100, religion.percentage || 0)}%` }} />
+                </div>
               </div>
             ))}
           </div>
@@ -514,7 +550,7 @@ const CountryDetail = () => {
       {/* Traditions */}
       {countryData.traditions?.length > 0 && (
         <div className="card">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">{t('countryDetail.traditions')}</h2>
+          <h2 className="mb-5 text-2xl text-gray-900 dark:text-white">{t('countryDetail.traditions')}</h2>
           <div className="grid md:grid-cols-2 gap-6">
             {countryData.traditions.map((tradition, index) => (
               <div key={index} className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
@@ -534,8 +570,8 @@ const CountryDetail = () => {
         <div className="space-y-6">
           <div className="card">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center mb-4 md:mb-0">
-                  <Mountain className="h-6 w-6 me-2" />
+                <h2 className="mb-4 flex items-center gap-2.5 text-2xl text-gray-900 md:mb-0 dark:text-white">
+                  <Mountain className="h-5 w-5 text-primary-600 dark:text-primary-400" />
                   {t('countryDetail.touristAttractions')} ({fmtNum(countryData.touristAttractions.length)})
               </h2>
               
@@ -875,36 +911,36 @@ mapView ? 'bg-white dark:bg-gray-700 shadow-xs dark:shadow-gray-900/50 text-gray
       {/* Additional Information */}
       <div className="grid md:grid-cols-2 gap-6">
         <div className="card">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">{t('countryDetail.additionalInfo')}</h2>
+          <h2 className="mb-5 text-2xl text-gray-900 dark:text-white">{t('countryDetail.additionalInfo')}</h2>
           <div className="space-y-3">
             {countryData.languages?.length > 0 && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.languages')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">{countryData.languages.join(', ')}</span>
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.languages')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">{countryData.languages.join(', ')}</span>
               </div>
             )}
             {countryData.timezone?.length > 0 && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.timezone')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">{countryData.timezone.join(', ')}</span>
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.timezone')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">{countryData.timezone.join(', ')}</span>
               </div>
             )}
             {countryData.government && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.government')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">{countryData.government}</span>
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.government')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">{countryData.government}</span>
               </div>
             )}
             {countryData.independence && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.independence')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">{countryData.independence}</span>
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.independence')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">{countryData.independence}</span>
               </div>
             )}
             {countryData.nationalDay && (
-              <div>
-                <span className="font-semibold">{t('countryDetail.nationalDay')}: </span>
-                <span className="text-gray-600 dark:text-gray-400">{countryData.nationalDay}</span>
+              <div className="flex items-baseline justify-between gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0 dark:border-gray-800">
+                <span className="text-sm text-gray-500 dark:text-gray-400">{t('countryDetail.nationalDay')}</span>
+                <span className="text-end font-medium text-gray-900 dark:text-gray-100">{countryData.nationalDay}</span>
               </div>
             )}
         </div>

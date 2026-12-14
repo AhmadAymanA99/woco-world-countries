@@ -25,6 +25,7 @@ export const fmtAbbr = (num) => {
       return `${new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 1 }).format(num / 1000)} ألف`;
     return fmtNum(num);
   }
+  if (num >= 1e12) return `${(num / 1e12).toFixed(1)}T`;
   if (num >= 1000000000) return `${(num / 1000000000).toFixed(1)}B`;
   if (num >= 1000000) return `${Math.round(num / 1000000)}M`;
   if (num >= 1000) return `${Math.round(num / 1000)}K`;

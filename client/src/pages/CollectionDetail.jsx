@@ -150,7 +150,7 @@ const CollectionDetail = () => {
     return (
       <div className="max-w-md mx-auto text-center py-16">
         <FolderX className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('collections.notFound')}</h1>
+        <h1 className="text-3xl text-gray-900 dark:text-white">{t('collections.notFound')}</h1>
         <p className="text-gray-600 dark:text-gray-400 mt-2">{t('collections.notFoundDesc')}</p>
         <Link to="/collections" className="btn-primary inline-block mt-6">{t('collections.back')}</Link>
       </div>
@@ -188,7 +188,7 @@ const CollectionDetail = () => {
         ) : (
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+              <h1 className="text-3xl text-gray-900 sm:text-4xl dark:text-white flex items-center gap-2">
                 {collection.name}
                 {collection.visibility !== 'public' && (
                   <Lock className="h-5 w-5 text-gray-400" aria-label={t('collections.private')} />

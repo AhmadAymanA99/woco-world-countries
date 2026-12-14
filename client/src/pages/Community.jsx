@@ -140,9 +140,9 @@ const Community = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       <SEO title={`${t('community.title')} | WoCo`} description={t('community.description')} url="/community" />
-      <header className="text-center">
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-3">{t('community.title')}</h1>
-        <p className="text-gray-600 dark:text-gray-400">{t('community.description')}</p>
+      <header className="pt-4">
+        <h1 className="mb-3 text-4xl text-gray-900 sm:text-5xl dark:text-white">{t('community.title')}</h1>
+        <p className="max-w-2xl text-lg text-gray-600 dark:text-gray-400">{t('community.description')}</p>
       </header>
       <div className="grid lg:grid-cols-3 gap-6 items-start">
         <Leaderboard />

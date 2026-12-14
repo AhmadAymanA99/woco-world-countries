@@ -118,7 +118,7 @@ const CreateStory = () => {
                     <ArrowLeft className="h-5 w-5" />
                 </Link>
                 <div>
-                    <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100">{t("createStory.title")}</h1>
+                    <h1 className="text-4xl text-gray-900 sm:text-5xl dark:text-white">{t("createStory.title")}</h1>
                     <p className="text-gray-600 dark:text-gray-400 mt-1">{t('createStory.description')}</p>
                 </div>
             </div>

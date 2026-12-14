@@ -66,7 +66,9 @@ export const SEO = ({
     };
 
     const fullUrl = `${baseUrl}${url}`;
-    const fullImage = image.startsWith('http') ? image : `${baseUrl}${image}`;
+    // A null image (e.g. a story with no cover by an author with no avatar) falls back to the logo.
+    const img = image || '/logo512.png';
+    const fullImage = img.startsWith('http') ? img : `${baseUrl}${img}`;
 
     // Title and description
     updateMetaTag('description', resolvedDescription);

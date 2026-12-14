@@ -24,16 +24,18 @@ const Stories = () => {
         description={t('stories.description')}
         url="/stories"
       />
-      <div className="text-center">
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">{t('stories.title')}</h1>
-        <p className="text-gray-600 dark:text-gray-400">{t('stories.description')}</p>
-      </div>
+      <div className="flex flex-wrap items-end justify-between gap-4 pt-4">
+        <div>
+          <h1 className="mb-3 text-4xl text-gray-900 sm:text-5xl dark:text-white">{t('stories.title')}</h1>
+          <p className="max-w-2xl text-lg text-gray-600 dark:text-gray-400">{t('stories.description')}</p>
+        </div>
         {user && (
-          <Link to="/stories/create" className="btn-primary flex items-center gap-2">
+          <Link to="/stories/create" className="btn-primary">
             <Plus className="h-4 w-4" />
             <span>{t('stories.createStory')}</span>
           </Link>
         )}
+      </div>
 
       {isLoading ? (
         <div className="flex justify-center py-12 dark:bg-gray-700">

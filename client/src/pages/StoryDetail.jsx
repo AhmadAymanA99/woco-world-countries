@@ -95,7 +95,7 @@ const StoryDetail = () => {
                             <Edit2 className="h-4 w-4" />
                             <span>{t("common.edit")}</span>
                         </Link>
-                        <button onClick={handleDelete} className="btn-secondary flex items-center gap-2 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20">
+                        <button onClick={handleDelete} className="btn-danger">
                             <Trash2 className="h-4 w-4" />
                             <span>{t("common.delete")}</span>
                         </button>
@@ -114,7 +114,7 @@ const StoryDetail = () => {
                         </Link>
                     </div>
 
-                    <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">{story.title}</h1>
+                    <h1 className="mb-3 text-4xl text-gray-900 sm:text-5xl dark:text-white">{story.title}</h1>
 
                     {/* Author Info */}
                     <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4">

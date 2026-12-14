@@ -707,5 +707,17 @@
   "collections.newCollectionPlaceholder": "Collection name",
   "collections.noneYet": "You don't have any collections yet.",
   "collections.removeFrom": "Remove {{country}} from {{collection}}",
-  "collections.addTo": "Add {{country}} to {{collection}}"
+  "collections.addTo": "Add {{country}} to {{collection}}",
+  "home.heroEyebrow": "{{countries}} countries · {{continents}} continents",
+  "home.heroHeadline": "The world, <1>one country</1> at a time.",
+  "home.heroLead": "Discover every country, keep a map of where you've been, and plan where you'll go next.",
+  "home.searchPlaceholder": "Search a country or capital…",
+  "home.searchButton": "Search",
+  "home.myWorldBtn": "Open my world",
+  "home.continentCount": "{{count}} countries",
+  "home.continentsEyebrow": "Browse",
+  "home.populousEyebrow": "By population",
+  "home.featuresEyebrow": "Why WoCo",
+  "home.capital": "Capital",
+  "home.people": "people"
 }

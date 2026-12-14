@@ -106,6 +106,7 @@
     "routeNotFound": "Route not found",
     "tooManyRequests": "Too many requests, please try again later",
     "fileTooLarge": "File is too large (max 5 MB)",
-    "uploadsUnavailable": "Image uploads are not configured on this server"
+    "uploadsUnavailable": "Image uploads are not configured on this server",
+    "databaseUnavailable": "Database is not available right now. Please try again later."
   }
 }

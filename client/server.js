@@ -172,7 +172,7 @@ if (useSeedFallback) {
   app.use('/api', async (req, res, next) => {
     if (mongoose.connection.readyState === 1) return next();
     const ok = await ensureDB();
-    if (!ok) return res.status(503).json({ message: req.t('server.somethingWentWrong') });
+    if (!ok) return res.status(503).json({ message: req.t('server.databaseUnavailable') });
     next();
   });
   app.use('/api/auth', require('./routes/auth'));

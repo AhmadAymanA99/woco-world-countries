@@ -4,12 +4,32 @@ Last updated: 14 December 2026.
 
 This file tracks what has changed since the December 2026 review and what is still planned. The live site is https://woco-world-countries.vercel.app.
 
+## Pick up here
+
+Work stopped on 14 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished.
+
+**Next task, in priority order** (choose one to start):
+
+1. **Trip detail page** (Phase 3, 2–3 days). This is the agreed next feature: details, editing, countries and budget. Build it in the new design (see [Working notes](#working-notes)).
+2. **SEO follow-ups:**
+   - link previews for stories, profiles and collections;
+   - a real 404 status;
+   - Arabic URLs.
+3. **Story editing and comment deletion,** then the **attractions admin page** (Phase 3).
+
+**Waiting on the owner:**
+
+- Submit `https://woco-world-countries.vercel.app/sitemap.xml` in Google Search Console.
+- Register on the live site, then run `npm run make-admin -- <email>` to become admin.
+- Delete the old Atlas project `woco` once Atlas allows it (see [Open operations tasks](#open-operations-tasks)).
+
 ## Current state
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social and collections all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 48 Vitest tests covering the API, helpers, page rendering and the Vercel entry point. Run them with `npm test`.
+- **Tests:** 56 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
 - **Lint:** no errors and 12 warnings (see [Phase 5](#phase-5--quality-and-maintainability)).
+- **Design:** travel-editorial redesign is live on every page. Home, Countries and the country page were redesigned by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
 ## Done
 
@@ -150,4 +170,19 @@ The API for these already exists, but no page uses it yet.
   - `MONGODB_URI`, `JWT_SECRET` and the three `CLOUDINARY_*` keys are set.
   - Variables for the browser need the `VITE_` prefix; `REACT_APP_` no longer works.
 - **Git workflow:** commit and push straight to `main`; this repo has no feature branches or pull requests. Every push deploys to production, so run the tests, lint and build first.
+- **Build:** `npm run build` runs `vite build` and then `scripts/prerender.js`.
+  - The script writes real HTML for the 196 country pages (`build/countries/<slug>/index.html`), the public pages, and `build/home.html`.
+  - `vercel.json` routes `/` to `home.html`, sends `/sitemap.xml` and `/api/*` to the API, and returns 404 for missing `/assets/*` files.
+  - When adding a public page, add it to the `pages` list in `scripts/prerender.js` and to `STATIC` in `utils/sitemap.js`.
+- **Country URLs:** use slugs, never database IDs.
+  - In React, link with `countryPath(country)` from `src/utils/countryPath.js`.
+  - The API adds `slug` to countries through `localizeCountry`. The server-side slug function is `utils/slug.js`; keep the two in sync.
+- **Design system:** the tokens and shared classes are in `src/index.css`.
+  - Accent colour: ink-blue `primary-*`. Neutrals: warm `gray-*`. Headings: Fraunces serif via `h1`/`h2` (Cairo in Arabic).
+  - Buttons: `btn-primary`, `btn-secondary` (soft), `btn-dark`, `btn-outline`, `btn-danger`.
+  - Other components: `card`, `card-hover`, `input-field`, `eyebrow`, `chip`, `flag-frame`.
+  - Page headers are left-aligned: `h1` with `text-4xl sm:text-5xl`, then an `text-lg` subtitle.
+- **Logo:** the source is `public/logo.svg`. All the PNG and ICO sizes are generated from it: favicon, apple-touch-icon, 192, 512 and og-image.
+- **Translations:** text lives in `src/locales/{en,ar}/translation.json` as flat dotted keys. Add every new string in both languages.
+- **Checking the UI:** for screenshots, install Playwright with headless Chromium in a scratch folder, outside the repo. Run the dev server on the in-memory database (`MONGODB_URI= MONGOMS_DISTRO=ubuntu-22.04 npm run dev`), so test data never touches the live database. Check light, dark, Arabic and phone width (390 px).
 - **Before upgrading a server package:** run `npm test`. The Vercel test fails if the package can't be loaded on Vercel's runtime.

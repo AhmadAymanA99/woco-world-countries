@@ -27,6 +27,7 @@ const CreateStory = lazy(() => import('./pages/CreateStory'));
 const StoryDetail = lazy(() => import('./pages/StoryDetail'));
 const MyTrips = lazy(() => import('./pages/MyTrips'));
 const Collections = lazy(() => import('./pages/Collections'));
+const CollectionDetail = lazy(() => import('./pages/CollectionDetail'));
 const Community = lazy(() => import('./pages/Community'));
 const UserProfile = lazy(() => import('./pages/UserProfile'));
 
@@ -97,6 +98,7 @@ function App() {
                   />
                   <Route path="/stories/:id" element={<StoryDetail />} />
                   <Route path="/collections" element={<Collections />} />
+                  <Route path="/collections/:id" element={<CollectionDetail />} />
                   <Route path="/community" element={<Community />} />
                   <Route path="/u/:username" element={<UserProfile />} />
                   <Route path="/login" element={<Login />} />

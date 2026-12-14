@@ -18,6 +18,15 @@ const collectionValidators = (optional = false) => [
   body('countries.*').optional().isMongoId()
 ];
 
+const MAX_COUNTRIES = 300;
+
+/** Allowed fields with duplicate country ids removed. */
+const cleanCollectionInput = (body) => {
+  const data = pick(body, EDITABLE_FIELDS);
+  if (Array.isArray(data.countries)) data.countries = [...new Set(data.countries.map(String))];
+  return data;
+};
+
 const localizeCollection = (collection, lang) => {
   const obj = collection.toObject ? collection.toObject() : collection;
   if (Array.isArray(obj.countries)) obj.countries = obj.countries.map((c) => (c ? localizeCountry(c, lang) : c));
@@ -101,7 +110,7 @@ router.post('/', auth, collectionValidators(), async (req, res) => {
     const collection = new Collection({
       category: 'custom',
       visibility: 'public',
-      ...pick(req.body, EDITABLE_FIELDS),
+      ...cleanCollectionInput(req.body),
       user: req.user._id
     });
 
@@ -132,7 +141,7 @@ router.put('/:id', auth, collectionValidators(true), async (req, res) => {
       return res.status(403).json({ message: req.t('collections.notAuthorized') });
     }
 
-    Object.assign(collection, pick(req.body, EDITABLE_FIELDS));
+    Object.assign(collection, cleanCollectionInput(req.body));
     await collection.save();
     await collection.populate('countries', 'name code flag');
 
@@ -180,7 +189,11 @@ router.post('/:id/countries/:countryId', auth, async (req, res) => {
       return res.status(404).json({ message: req.t('collections.countryNotFound') });
     }
 
-    if (!collection.countries.some((id) => String(id) === req.params.countryId)) {
+    const alreadyIn = collection.countries.some((id) => String(id) === req.params.countryId);
+    if (!alreadyIn && collection.countries.length >= MAX_COUNTRIES) {
+      return res.status(400).json({ message: req.t('collections.serverError') });
+    }
+    if (!alreadyIn) {
       collection.countries.push(req.params.countryId);
       await collection.save();
     }

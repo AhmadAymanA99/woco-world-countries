@@ -23,6 +23,11 @@ const aliceProfile = {
   stats: { visitedCountries: 1, continents: 1, wishlist: 0, stories: 1, collections: 0, followers: 3, following: 2 },
 };
 
+const islands = {
+  _id: 'c1', name: 'Dream islands', description: 'Places with beaches', category: 'islands', visibility: 'public',
+  user: alice, countries: [{ ...egypt, capital: 'Cairo', continent: 'Africa' }],
+};
+
 const httpError = (config, status, data) =>
   Promise.reject(Object.assign(new Error(`HTTP ${status}`), { response: { status, data, headers: {}, config }, config }));
 
@@ -38,6 +43,12 @@ function fakeAdapter(config) {
     return Promise.resolve({ data: [{ ...alice, visitedCount: 12 }], status: 200, statusText: 'OK', headers: {}, config });
   }
   if (url.includes('/social/leaderboard/')) return Promise.resolve({ data: [], status: 200, statusText: 'OK', headers: {}, config });
+  const ok = (data) => Promise.resolve({ data, status: 200, statusText: 'OK', headers: {}, config });
+  if (url.endsWith('/auth/me')) return ok(alice);
+  if (url.endsWith('/collections/c1')) return ok(islands);
+  if (url.endsWith('/collections/missing')) return httpError(config, 404, { message: 'not found' });
+  if (url.endsWith('/collections/my-collections')) return ok([islands]);
+  if (/\/collections$/.test(url)) return ok({ collections: [islands], total: 1, page: 1, limit: 12 });
   let data;
   if (url.endsWith('/countries/meta/continents')) data = ['Africa', 'Europe'];
   else if (url.includes('/countries/search/')) data = { countries: [egypt], total: 1 };
@@ -118,6 +129,38 @@ describe('social pages', () => {
     renderAt('/community');
     expect(await screen.findByText('12 countries', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Alice Traveler/ })).toHaveAttribute('href', '/u/alice');
+  });
+});
+
+describe('collections pages', () => {
+  afterEach(() => localStorage.removeItem('token'));
+
+  it('anonymous visitors can explore public collections', async () => {
+    renderAt('/collections');
+    expect(await screen.findByText('Dream islands', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByText(/by Alice Traveler/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Dream islands/ })).toHaveAttribute('href', '/collections/c1');
+  });
+
+  it('detail page lists countries; visitors get no edit tools', async () => {
+    renderAt('/collections/c1');
+    expect(await screen.findByRole('heading', { name: 'Dream islands' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Egypt/ })).toHaveAttribute('href', `/countries/${egypt._id}`);
+    expect(screen.queryByRole('button', { name: /edit/i })).toBeNull();
+  });
+
+  it('owners get edit, delete and add-country tools', async () => {
+    localStorage.setItem('token', 'fake');
+    renderAt('/collections/c1');
+    expect(await screen.findByRole('button', { name: /edit/i }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /delete/i })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Remove Egypt from Dream islands/ })).toBeInTheDocument();
+  });
+
+  it('missing collection shows not found', async () => {
+    renderAt('/collections/missing');
+    expect(await screen.findByText('Collection not found', {}, { timeout: 5000 })).toBeInTheDocument();
   });
 });
 

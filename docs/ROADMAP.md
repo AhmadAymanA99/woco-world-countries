@@ -74,6 +74,18 @@ This file tracks what has changed since the December 2026 review and what is sti
   - **Access:** the app connects as `woco-app`, which can only read and write the `woco` database.
   - **Data:** the 196 countries were loaded automatically. Accounts, stories, trips and collections from before the move were not carried over.
 
+### Redesign, logo and SEO (14 December 2026)
+
+- **Redesign:** new travel-editorial look on every page.
+  - Ink-blue accent, warm neutrals and serif headings.
+  - New navigation bar, Home, Countries and country pages.
+- **Logo:** new logo and a working favicon at every size.
+- **Deploy fix:** a tab left open across a deploy no longer turns white; it reloads once to get the new version, and any other crash shows an error screen.
+- **SEO:**
+  - Country addresses are now slugs (`/countries/japan`); old ID links redirect.
+  - Every country page and public page is served as real HTML, with its own title, description, canonical URL, link-preview image and structured data.
+  - `/sitemap.xml` lists all countries plus public stories and collections.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -100,6 +112,13 @@ The API for these already exists, but no page uses it yet.
    - Comment authors and story owners can delete comments.
 3. **Attractions admin (2 days):**
    - A page, for admins only, to add, edit and delete a country's attractions and their images.
+
+### SEO follow-ups
+
+1. **Link previews for stories, profiles and collections (1 day):** fill in their title, description and image when the page is requested.
+2. **Real 404 status (half a day):** unknown pages and missing countries currently return 200.
+3. **Arabic URLs (2–3 days):** `/ar/...` pages, so the Arabic version can be indexed separately.
+4. **Search Console:** submit `https://woco-world-countries.vercel.app/sitemap.xml`. This needs the owner's Google account.
 
 ### Phase 4: platform and performance (about 1 week)
 

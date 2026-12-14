@@ -3,6 +3,7 @@ const express = require('express');
 const { allCountries } = require('../seed');
 const { localizeCountry, matchArabicSearch } = require('../utils/localizeCountry');
 const { intParam } = require('../utils/helpers');
+const { slugify } = require('../utils/slug');
 
 const router = express.Router();
 
@@ -91,7 +92,7 @@ router.post('/compare', (req, res) => {
 router.get('/:identifier', (req, res) => {
   const id = req.params.identifier;
   const country = allCountries.find(
-    (c) => String(c._id) === id || c.code === id.toUpperCase() || c.name.toLowerCase() === id.toLowerCase()
+    (c) => String(c._id) === id || slugify(c.name) === id || c.code === id.toUpperCase() || c.name.toLowerCase() === id.toLowerCase()
   );
   if (!country) return res.status(404).json({ message: req.t('countries.notFound') });
   res.json(localizeCountry({ ...country }, req.language));

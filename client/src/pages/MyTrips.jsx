@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Skeleton from '../components/Skeleton';
 import { localizeName, formatDate } from '../utils/format';
+import { countryPath } from '../utils/countryPath';
 
 const MyTrips = () => {
   const { t } = useTranslation();
@@ -181,7 +182,7 @@ const MyTrips = () => {
                   {trip.countries.map((item) => (
                     <Link
                       key={item.country._id}
-                      to={`/countries/${item.country._id}`}
+                      to={countryPath(item.country)}
                       className="flex items-center gap-1 text-sm"
                     >
                       <img src={item.country.flag} alt={item.country.name} className="w-4 h-3 object-cover rounded-sm" />

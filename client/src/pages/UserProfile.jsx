@@ -11,6 +11,7 @@ import UserListItem from '../components/UserListItem';
 import FollowButton from '../components/FollowButton';
 import ErrorDisplay from '../components/ErrorDisplay';
 import Skeleton from '../components/Skeleton';
+import { countryPath } from '../utils/countryPath';
 
 const TABS = ['visited', 'stories', 'collections', 'followers', 'following'];
 
@@ -37,7 +38,7 @@ const VisitedTab = ({ visits }) => {
       {visits.map(({ country, visitDate }) => (
         <li key={country._id}>
           <Link
-            to={`/countries/${country._id}`}
+            to={countryPath(country)}
             className="flex items-center gap-3 rounded-lg border border-gray-200 dark:border-gray-700 p-3 hover:border-primary-400 dark:hover:border-primary-500 transition-colors"
           >
             <img src={country.flag} alt="" loading="lazy" className="h-6 w-9 rounded-xs object-cover border shrink-0" />

@@ -25,7 +25,7 @@ export const SEO = ({
   const baseUrl = import.meta.env.VITE_APP_URL || 'https://woco-world-countries.vercel.app';
 
   useEffect(() => {
-    const fullTitle = resolvedTitle.includes('WoCo') ? resolvedTitle : `${resolvedTitle} | ${defaultTitle}`;
+    const fullTitle = /WoCo|ووكو/.test(resolvedTitle) ? resolvedTitle : `${resolvedTitle} | WoCo`;
     document.title = fullTitle;
 
     const updateMetaTag = (name, content) => {
@@ -72,20 +72,17 @@ export const SEO = ({
 
     // Title and description
     updateMetaTag('description', resolvedDescription);
-    updateMetaTag('keywords', resolvedKeywords);
     updateMetaTag('author', resolvedAuthor);
 
     // Canonical URL
     removeLinkTag('canonical');
     updateLinkTag('canonical', fullUrl);
 
-    // Hreflang
+    // No hreflang: English and Arabic share one URL (the language is a browser setting),
+    // so alternate links would wrongly claim a separate Arabic page.
     removeLinkTag('alternate', 'en');
     removeLinkTag('alternate', 'ar');
     removeLinkTag('alternate', 'x-default');
-    updateLinkTag('alternate', `${baseUrl}${url}`, { hreflang: 'en' });
-    updateLinkTag('alternate', `${baseUrl}${url}`, { hreflang: 'ar' });
-    updateLinkTag('alternate', `${baseUrl}${url}`, { hreflang: 'x-default' });
 
     // Open Graph
     updateOGTag('og:type', type);

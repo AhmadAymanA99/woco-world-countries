@@ -10,6 +10,7 @@ import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { formatDate } from '../utils/format';
 import { SEO } from '../components/SEO';
+import { countryPath } from '../utils/countryPath';
 
 const StoryDetail = () => {
     const { id } = useParams();
@@ -109,7 +110,7 @@ const StoryDetail = () => {
                 <div className="mb-6">
                     <div className="flex items-center gap-2 mb-4">
                         <img src={story.country?.flag} alt={story.country?.name} className="w-8 h-6 object-cover rounded-sm" />
-                        <Link to={`/countries/${story.country?._id}`} className="text-primary-600 dark:text-primary-400 hover:underline font-medium">
+                        <Link to={countryPath(story.country)} className="text-primary-600 dark:text-primary-400 hover:underline font-medium">
                             {story.country?.name}
                         </Link>
                     </div>

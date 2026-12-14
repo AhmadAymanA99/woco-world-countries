@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../contexts/AuthContext';
 import { countriesAPI, usersAPI } from '../utils/api';
@@ -70,7 +70,9 @@ const ImageWithErrorHandling = ({ src, alt, className, onClick, onError, ...prop
 
 const CountryDetail = () => {
   const { t, i18n } = useTranslation();
+  // `id` is the URL segment: a slug (/countries/japan) or, for old links, a database ID.
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [showAddVisitForm, setShowAddVisitForm] = useState(false);
@@ -85,17 +87,25 @@ const CountryDetail = () => {
   
   const { data: country, isLoading, isError: countryError, refetch: refetchCountry } = useQuery({ queryKey: ['country', id, i18n.language], queryFn: () => countriesAPI.getById(id), enabled: !!id, staleTime: 0 });
 
+  const countryId = country?.data?._id;
+
+  // Old ID links: switch the address bar to the slug URL without adding a history entry.
+  useEffect(() => {
+    const slug = country?.data?.slug;
+    if (slug && slug !== id && /^[0-9a-fA-F]{24}$/.test(id)) navigate(`/countries/${slug}`, { replace: true });
+  }, [country, id, navigate]);
+
   const { data: visitedCountries, isError: visitedError } = useQuery({ queryKey: ['visited-countries'], queryFn: usersAPI.getVisitedCountries, enabled: !!user });
 
   const { data: wishlist, isError: wishlistError } = useQuery({ queryKey: ['wishlist'], queryFn: usersAPI.getWishlist, enabled: !!user });
 
-  const addToWishlistMutation = useMutation({ mutationFn: () => usersAPI.addToWishlist(id), onSuccess: () => {
+  const addToWishlistMutation = useMutation({ mutationFn: () => usersAPI.addToWishlist(countryId), onSuccess: () => {
         toast.success(t('countryDetail.addedToWishlist'));
         queryClient.invalidateQueries({ queryKey: ['wishlist'] });
       },
       onError: () => toast.error(t('countryDetail.wishlistAddError')) });
 
-  const removeFromWishlistMutation = useMutation({ mutationFn: () => usersAPI.removeFromWishlist(id), onSuccess: () => {
+  const removeFromWishlistMutation = useMutation({ mutationFn: () => usersAPI.removeFromWishlist(countryId), onSuccess: () => {
         toast.success(t('countryDetail.removedFromWishlist'));
         queryClient.invalidateQueries({ queryKey: ['wishlist'] });
       },
@@ -110,11 +120,11 @@ const CountryDetail = () => {
       onError: () => toast.error(t('countryDetail.visitedAddError')) });
 
   const isVisited = !visitedError && visitedCountries?.data?.some(
-    visit => visit.country._id === id
+    visit => visit.country?._id === countryId
   );
 
   const isInWishlist = !wishlistError && wishlist?.data?.some(
-    c => c._id === id
+    c => c._id === countryId
   );
 
   const handleAddToWishlist = () => {
@@ -128,7 +138,7 @@ const CountryDetail = () => {
   const handleAddVisit = (e) => {
     e.preventDefault();
     const data = {
-      countryId: id,
+      countryId,
       ...visitFormData,
       cities: visitFormData.cities.split(',').map(c => c.trim()).filter(c => c),
       activities: visitFormData.activities.split(',').map(a => a.trim()).filter(a => a)
@@ -238,10 +248,16 @@ const CountryDetail = () => {
     <div className="space-y-8">
       <SEO 
         title={t('seo.countryDetailTitle', { name: countryData.name })}
-        description={t('seo.countryDetailDescription', { name: countryData.name, continent: countryData.continent })}
+        description={t('seo.countryDetailDescription', {
+          name: countryData.name,
+          continent: countryData.continent,
+          populationPart: countryData.population?.total ? t('seo.populationPart', { population: fmtAbbr(countryData.population.total) }) : '',
+          capitalPart: countryData.capital ? t('seo.capitalPart', { capital: countryData.capital }) : '',
+          interpolation: { escapeValue: false },
+        })}
         keywords={`${countryData.name}, ${countryData.continent}, country information, population, GDP, landmarks, travel, ${countryData.capital || ''}`}
         image={countryData.flag}
-        url={`/countries/${countryData._id}`}
+        url={`/countries/${countryData.slug || countryData._id}`}
       />
       {/* Hero */}
       <section className="relative isolate overflow-hidden rounded-3xl border border-gray-200/80 bg-white dark:border-gray-800 dark:bg-gray-900">

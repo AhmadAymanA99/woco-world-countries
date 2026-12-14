@@ -145,7 +145,7 @@ describe('collections pages', () => {
   it('detail page lists countries; visitors get no edit tools', async () => {
     renderAt('/collections/c1');
     expect(await screen.findByRole('heading', { name: 'Dream islands' }, { timeout: 5000 })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Egypt/ })).toHaveAttribute('href', `/countries/${egypt._id}`);
+    expect(screen.getByRole('link', { name: /Egypt/ })).toHaveAttribute('href', '/countries/egypt');
     expect(screen.queryByRole('button', { name: /edit/i })).toBeNull();
   });
 

@@ -5,6 +5,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { countryPath } from '../utils/countryPath';
 
 // Fix for default marker icons in react-leaflet
 delete L.Icon.Default.prototype._getIconUrl;
@@ -274,7 +275,7 @@ const WorldMap = ({ visitedCountries = [], height = '600px' }) => {
                       className="w-8 h-6 mx-auto mb-2 object-cover rounded-sm"
                     />
                     <Link 
-                      to={`/countries/${visit.country._id}`}
+                      to={countryPath(visit.country)}
                       className="font-semibold text-primary-600 dark:text-primary-400 hover:underline"
                     >
                       {visit.country.name}

@@ -12,6 +12,7 @@ import CollectionForm from '../components/CollectionForm';
 import UserAvatar from '../components/UserAvatar';
 import ErrorDisplay from '../components/ErrorDisplay';
 import Skeleton from '../components/Skeleton';
+import { countryPath } from '../utils/countryPath';
 
 /** Search box that adds countries to the collection. */
 const AddCountries = ({ collectionId, existingIds }) => {
@@ -236,7 +237,7 @@ const CollectionDetail = () => {
         <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {countries.map((country) => (
             <li key={country._id} className="card p-4! flex items-center gap-3">
-              <Link to={`/countries/${country._id}`} className="flex items-center gap-3 flex-1 min-w-0 group">
+              <Link to={countryPath(country)} className="flex items-center gap-3 flex-1 min-w-0 group">
                 <img src={country.flag} alt="" loading="lazy" className="h-8 w-12 rounded-xs object-cover border shrink-0" />
                 <div className="min-w-0">
                   <p className="font-medium text-gray-900 dark:text-gray-100 truncate group-hover:text-primary-600 dark:group-hover:text-primary-400">

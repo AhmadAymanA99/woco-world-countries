@@ -8,6 +8,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { fmtNum, fmtAbbr, localizeName, localizeContinent } from '../utils/format';
 import { useAuth } from '../contexts/AuthContext';
 import ErrorDisplay from '../components/ErrorDisplay';
+import { countryPath } from '../utils/countryPath';
 
 // Flags for the hero "postcard wall", picked for colour variety. Missing codes are skipped.
 const HERO_FLAGS = ['JP', 'BR', 'KE', 'IS', 'MX', 'IN', 'ZA', 'IT', 'PE'];
@@ -110,7 +111,7 @@ const Home = () => {
                             {heroFlags.map((c, i) => (
                                 <Link
                                     key={c._id}
-                                    to={`/countries/${c._id}`}
+                                    to={countryPath(c)}
                                     tabIndex={-1}
                                     className={`group block ${i % 3 === 1 ? 'translate-y-6' : ''}`}
                                 >
@@ -178,7 +179,7 @@ const Home = () => {
                             </div>
                             <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
                                 {featured.map((country, i) => (
-                                    <Link key={country._id} to={`/countries/${country._id}`} className="group block">
+                                    <Link key={country._id} to={countryPath(country)} className="group block">
                                         <div className="flag-frame relative aspect-[4/3] shadow-soft transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lift">
                                             <img src={country.flag} alt={t('home.flagAlt', { name: localizeName(country.name) })} loading="lazy" className="h-full w-full object-cover" />
                                             <span className="absolute start-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-gray-900 backdrop-blur-sm dark:bg-gray-950/80 dark:text-white">

@@ -2,6 +2,7 @@ const express = require('express');
 const Country = require('../models/Country');
 const { localizeCountry, matchArabicSearch } = require('../utils/localizeCountry');
 const { escapeRegex, intParam } = require('../utils/helpers');
+const { slugify } = require('../utils/slug');
 
 const router = express.Router();
 
@@ -97,14 +98,33 @@ router.post('/compare', async (req, res) => {
   res.json(countryIds.map((id) => localizeCountry(byId.get(String(id)), req.language)));
 });
 
-// Single country by Mongo ID, ISO code or exact name. Keep this last: it matches any path segment.
+// slug -> _id, built from the country names on first use. Countries rarely change, so a miss
+// triggers one rebuild (e.g. after a reseed) before answering 404.
+let slugIndex = null;
+async function idForSlug(slug) {
+  const build = async () => {
+    const docs = await Country.find({}, 'name').lean();
+    slugIndex = new Map(docs.map((d) => [slugify(d.name), d._id]));
+  };
+  if (!slugIndex) await build();
+  if (!slugIndex.has(slug)) await build();
+  return slugIndex.get(slug);
+}
+
+// Single country by Mongo ID, URL slug, ISO code or exact name. Keep this last: it matches any path segment.
 router.get('/:identifier', async (req, res) => {
   const { identifier } = req.params;
-  const country = /^[0-9a-fA-F]{24}$/.test(identifier)
-    ? await Country.findById(identifier).lean()
-    : await Country.findOne({
-        $or: [{ code: identifier.toUpperCase() }, { name: { $regex: `^${escapeRegex(identifier)}$`, $options: 'i' } }],
-      }).lean();
+  let country;
+  if (/^[0-9a-fA-F]{24}$/.test(identifier)) {
+    country = await Country.findById(identifier).lean();
+  } else {
+    const bySlug = /^[a-z0-9-]+$/.test(identifier) && identifier.length > 2 ? await idForSlug(identifier) : null;
+    country = bySlug
+      ? await Country.findById(bySlug).lean()
+      : await Country.findOne({
+          $or: [{ code: identifier.toUpperCase() }, { name: { $regex: `^${escapeRegex(identifier)}$`, $options: 'i' } }],
+        }).lean();
+  }
 
   if (!country) return res.status(404).json({ message: req.t('countries.notFound') });
   res.json(localizeCountry(country, req.language));

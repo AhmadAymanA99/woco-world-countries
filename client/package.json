@@ -11,7 +11,7 @@
     "start": "vite",
     "dev": "concurrently -n api,web -c blue,green \"nodemon server.js\" \"vite\"",
     "server": "node server.js",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.js",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

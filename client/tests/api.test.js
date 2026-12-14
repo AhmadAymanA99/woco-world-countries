@@ -66,6 +66,16 @@ describe('countries', () => {
     const res = await request(app).get('/api/countries/EG').set('Accept-Language', 'ar');
     expect(res.body.name).toBe('مصر');
   });
+
+  it('finds countries by URL slug and includes the slug, even in Arabic', async () => {
+    const res = await request(app).get('/api/countries/bosnia-and-herzegovina').set('Accept-Language', 'ar');
+    expect(res.status).toBe(200);
+    expect(res.body.code).toBe('BA');
+    expect(res.body.slug).toBe('bosnia-and-herzegovina');
+    const list = await request(app).get('/api/countries?limit=5');
+    expect(list.body.countries.every((c) => /^[a-z0-9-]+$/.test(c.slug))).toBe(true);
+    expect((await request(app).get('/api/countries/no-such-country')).status).toBe(404);
+  });
 });
 
 describe('auth', () => {
@@ -289,5 +299,17 @@ describe('platform', () => {
     expect(evil.headers['access-control-allow-origin']).toBeUndefined();
     const dev = await request(app).get('/api/health').set('Origin', 'http://localhost:3000');
     expect(dev.headers['access-control-allow-origin']).toBe('http://localhost:3000');
+  });
+});
+
+describe('sitemap', () => {
+  it('lists every country by slug plus public stories', async () => {
+    const res = await request(app).get('/sitemap.xml');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/xml/);
+    const locs = [...res.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(locs.filter((u) => /\/countries\/[a-z0-9-]+$/.test(u)).length).toBeGreaterThanOrEqual(190);
+    expect(locs.some((u) => u.endsWith('/countries/japan'))).toBe(true);
+    expect(locs.some((u) => /\/(login|register|profile|my-world)$/.test(u))).toBe(false);
   });
 });

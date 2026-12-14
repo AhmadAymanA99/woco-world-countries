@@ -160,6 +160,14 @@ function ensureDB() {
 }
 
 // ——— ROUTES ———
+// Sitemap (vercel.json routes /sitemap.xml here). Countries always; stories and collections when the DB is up.
+app.get('/sitemap.xml', async (req, res) => {
+  const { buildSitemap } = require('./utils/sitemap');
+  const withDatabase = !useSeedFallback && (mongoose.connection.readyState === 1 || (await ensureDB()));
+  res.type('application/xml').set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+  res.send(await buildSitemap({ withDatabase }));
+});
+
 if (useSeedFallback) {
   app.use('/api/countries', require('./routes/countriesSeed'));
   const dbUnavailable = (req, res) => res.status(503).json({ message: 'Database not available on serverless' });

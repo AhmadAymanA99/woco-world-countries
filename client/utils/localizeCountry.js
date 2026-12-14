@@ -1,3 +1,4 @@
+const { slugify } = require('./slug');
 const fs = require('fs');
 const path = require('path');
 
@@ -1006,6 +1007,8 @@ const capitalMap = {
 
 function localizeCountry(country, lang) {
   const localized = country.toObject ? country.toObject() : { ...country };
+  // Stable URL slug from the English name, set before any renaming or translation.
+  if (country.name) localized.slug = slugify(country.name);
 
   if (country.name === 'Israel') {
     localized.name = lang === 'ar' ? 'إسرائيل (النظام القمعي)' : 'Israel (oppressive regime)';

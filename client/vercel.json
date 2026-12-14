@@ -13,6 +13,14 @@
       "dest": "api/index.js"
     },
     {
+      "src": "/sitemap.xml",
+      "dest": "api/index.js"
+    },
+    {
+      "src": "/",
+      "dest": "/home.html"
+    },
+    {
       "handle": "filesystem"
     },
     {

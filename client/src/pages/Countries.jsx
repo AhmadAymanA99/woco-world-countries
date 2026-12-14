@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import ErrorDisplay from '../components/ErrorDisplay';
 import { localizeName, localizeContinent } from '../utils/format';
 import useDebouncedValue from '../utils/useDebouncedValue';
+import { countryPath } from '../utils/countryPath';
 
 const Countries = () => {
     const { t, i18n } = useTranslation();
@@ -75,7 +76,7 @@ const Countries = () => {
     );
 
     const CountryCard = ({ country }) => (
-        <Link to={`/countries/${country._id}`} className="group block">
+        <Link to={countryPath(country)} className="group block">
             <div className="flag-frame aspect-[3/2] shadow-soft transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lift">
                 <img src={country.flag} alt={t('countries.flagAlt', { name: localizeName(country.name) })} loading="lazy" className="h-full w-full object-cover" />
             </div>
@@ -103,7 +104,7 @@ const Countries = () => {
     );
 
     const CountryListItem = ({ country }) => (
-        <Link to={`/countries/${country._id}`} className="group flex flex-col justify-between gap-3 border-b border-gray-200 px-2 py-3.5 transition-colors hover:bg-white md:flex-row md:items-center dark:border-gray-800 dark:hover:bg-gray-900">
+        <Link to={countryPath(country)} className="group flex flex-col justify-between gap-3 border-b border-gray-200 px-2 py-3.5 transition-colors hover:bg-white md:flex-row md:items-center dark:border-gray-800 dark:hover:bg-gray-900">
             <div className="flex items-center gap-4 flex-1 min-w-0">
                 <img src={country.flag} alt={t('countries.flagAlt', { name: country.name })} loading="lazy" className="h-8 w-12 shrink-0 rounded-md object-cover ring-1 ring-gray-900/10 dark:ring-white/10" />
                 <div className="min-w-0 flex-1">

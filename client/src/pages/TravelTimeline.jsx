@@ -6,6 +6,7 @@ import Skeleton from "../components/Skeleton";
 import { Link } from "react-router-dom";
 import { Calendar, Star, Camera } from "lucide-react";
 import { fmtNum, localizeName, localizeContinent, formatDate } from '../utils/format';
+import { countryPath } from '../utils/countryPath';
 
 const TravelTimeline = () => {
     const { t } = useTranslation();
@@ -74,7 +75,7 @@ const TravelTimeline = () => {
                                                     <div className="flex items-start gap-4 flex-1">
                                                         <img src={visit.country.flag} alt={localizeName(visit.country.name)} className="w-16 h-12 object-cover rounded-sm border shadow-xs dark:shadow-gray-900/50" />
                                                         <div className="flex-1">
-                                                            <Link to={`/countries/${visit.country._id}`} className="text-xl font-bold text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                                                            <Link to={countryPath(visit.country)} className="text-xl font-bold text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
                                                                 {localizeName(visit.country.name)}
                                                             </Link>
                                                             <p className="text-gray-600 dark:text-gray-400 mb-2">{localizeContinent(visit.country.continent)}</p>

@@ -285,6 +285,14 @@ describe('attractions admin', () => {
   });
 });
 
+describe('not found', () => {
+  it('unknown addresses show a not-found page', async () => {
+    renderAt('/no/such/page');
+    expect(await screen.findByRole('heading', { name: 'Page not found' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Explore countries' })).toHaveAttribute('href', '/countries');
+  });
+});
+
 describe('DOMPurify', () => {
   it('is available in the browser bundle', () => {
     expect(DOMPurify.sanitize('<img src=x onerror=alert(1)>')).toBe('<img src="x">');

@@ -486,6 +486,88 @@ describe('platform', () => {
   });
 });
 
+describe('pages (link previews and 404s)', () => {
+  const SHELL = '<!doctype html><html><head><title>WoCo</title><meta name="description" content="x" /><meta property="og:title" content="x" /><meta property="og:image" content="https://woco-world-countries.vercel.app/og-image.png" /><meta name="robots" content="index, follow" /><link rel="canonical" href="https://woco-world-countries.vercel.app/" /></head><body><div id="root"></div></body></html>';
+  beforeAll(() => require('../routes/pages').setTemplate(SHELL));
+  const meta = (html, key) => html.match(new RegExp(`(?:name|property)="${key}" content="([^"]*)"`))?.[1];
+
+  it('gives public stories their own preview and hides private ones', async () => {
+    const alice = await register('alice');
+    const pub = (await request(app).post('/api/stories').set(as(alice.token)).send({ title: 'Nile <dawn>', content: '<p>Felucca at sunrise</p>', countryId: egypt._id })).body;
+    const res = await request(app).get(`/stories/${pub._id}`);
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/html/);
+    expect(res.headers['content-security-policy']).toBeUndefined();
+    expect(res.text).toContain('<title>Nile &lt;dawn&gt; | WoCo travel stories</title>');
+    expect(meta(res.text, 'description')).toBe('Felucca at sunrise');
+    expect(meta(res.text, 'og:image')).toContain('flagcdn');
+    expect(meta(res.text, 'og:type')).toBe('article');
+    expect(res.text).toContain(`<link rel="canonical" href="https://woco-world-countries.vercel.app/stories/${pub._id}" />`);
+    expect(res.text).toContain('"@type":"Article"');
+    expect(res.text).toMatch(/<div id="root"><main[\s\S]*Felucca at sunrise/);
+
+    const hidden = (await request(app).post('/api/stories').set(as(alice.token)).send({ title: 'Secret', content: 'x', countryId: egypt._id, visibility: 'private' })).body;
+    const priv = await request(app).get(`/stories/${hidden._id}`);
+    expect(priv.status).toBe(404);
+    expect(priv.text).not.toContain('Secret');
+    expect(meta(priv.text, 'robots')).toBe('noindex');
+    expect(priv.text).not.toContain('rel="canonical"');
+  });
+
+  it('previews public profiles; private ones exist but stay anonymous and unindexed', async () => {
+    const alice = await register('alice');
+    await request(app).put('/api/auth/profile').set(as(alice.token)).send({ bio: 'Slow travel fan' });
+    const res = await request(app).get(`/u/${alice.user.username}`);
+    expect(res.status).toBe(200);
+    expect(res.text).toContain(`(@${alice.user.username}) | WoCo</title>`);
+    expect(res.text).toContain('"@type":"ProfilePage"');
+
+    await mongoose.model('User').updateOne({ _id: alice.user.id }, { profileVisibility: 'private', bio: 'Hidden bio' });
+    const priv = await request(app).get(`/u/${alice.user.username}`);
+    expect(priv.status).toBe(200);
+    expect(priv.text).not.toContain('Hidden bio');
+    expect(priv.text).not.toContain('alice T');
+    expect(meta(priv.text, 'robots')).toBe('noindex');
+
+    expect((await request(app).get('/u/nobody-here-123')).status).toBe(404);
+  });
+
+  it('previews public collections with their countries', async () => {
+    const alice = await register('alice');
+    const col = (await request(app).post('/api/collections').set(as(alice.token)).send({ name: 'Nile & Seine' })).body;
+    for (const c of [egypt, france]) await request(app).post(`/api/collections/${col._id}/countries/${c._id}`).set(as(alice.token));
+    const res = await request(app).get(`/collections/${col._id}`);
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('<title>Nile &amp; Seine | WoCo collections</title>');
+    expect(meta(res.text, 'description')).toMatch(/2 countries: (Egypt, France|France, Egypt)\./);
+    expect(res.text).toContain('href="/countries/france"');
+
+    await request(app).put(`/api/collections/${col._id}`).set(as(alice.token)).send({ visibility: 'private' });
+    expect((await request(app).get(`/collections/${col._id}`)).status).toBe(404);
+  });
+
+  it('answers 404 for unknown pages, redirects old country IDs, and serves private pages unindexed', async () => {
+    const unknown = await request(app).get('/no/such/page');
+    expect(unknown.status).toBe(404);
+    expect(unknown.text).toContain('Page not found');
+    expect((await request(app).get('/countries/atlantis')).status).toBe(404);
+    expect((await request(app).get('/stories/not-an-id')).status).toBe(404);
+    expect((await request(app).get('/stories/%E0%A4%A')).status).toBe(404);
+
+    const old = await request(app).get(`/countries/${egypt._id}`);
+    expect(old.status).toBe(301);
+    expect(old.headers.location).toBe('/countries/egypt');
+
+    for (const p of ['/trips', '/trips/abc', '/my-world/', '/stories/create', `/stories/${egypt._id}/edit`, '/admin/attractions']) {
+      const res = await request(app).get(p);
+      expect(res.status, p).toBe(200);
+      expect(meta(res.text, 'robots'), p).toBe('noindex');
+    }
+    expect((await request(app).get('/api/nope')).headers['content-type']).toMatch(/json/);
+    expect((await request(app).get('/missing.png')).headers['content-type']).toMatch(/json/);
+  });
+});
+
 describe('sitemap', () => {
   it('lists every country by slug plus public stories', async () => {
     const res = await request(app).get('/sitemap.xml');

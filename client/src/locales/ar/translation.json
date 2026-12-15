@@ -826,5 +826,8 @@
   "admin.categories.beach": "شاطئ",
   "admin.categories.mountain": "جبلي",
   "admin.categories.city": "مدينة",
-  "admin.categories.other": "أخرى"
+  "admin.categories.other": "أخرى",
+  "notFound.title": "الصفحة غير موجودة",
+  "notFound.description": "هذه الصفحة غير موجودة، أو تم نقلها.",
+  "notFound.explore": "استكشف الدول"
 }

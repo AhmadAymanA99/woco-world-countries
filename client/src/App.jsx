@@ -35,6 +35,7 @@ const CollectionDetail = lazyWithReload(() => import('./pages/CollectionDetail')
 const Community = lazyWithReload(() => import('./pages/Community'));
 const UserProfile = lazyWithReload(() => import('./pages/UserProfile'));
 const AdminAttractions = lazyWithReload(() => import('./pages/AdminAttractions'));
+const NotFound = lazyWithReload(() => import('./pages/NotFound'));
 
 const PageFallback = () => (
   <div className="flex justify-center py-24" role="status" aria-live="polite">
@@ -173,6 +174,7 @@ function App() {
                       </ProtectedRoute>
                     } 
                   />
+                  <Route path="*" element={<NotFound />} />
                 </Routes>
                 </Suspense>
                 </ErrorBoundary>

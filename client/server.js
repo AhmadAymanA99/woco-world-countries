@@ -194,6 +194,14 @@ if (useSeedFallback) {
   app.use('/api/attractions', require('./routes/attractions'));
 }
 
+// App pages that aren't prerendered: previews for stories, profiles and collections, and a
+// real 404 status for unknown pages (vercel.json routes them here).
+app.use(
+  require('./routes/pages')({
+    hasDatabase: async () => !useSeedFallback && (mongoose.connection.readyState === 1 || (await ensureDB())),
+  })
+);
+
 // 404
 app.use((req, res) => {
   res.status(404).json({ message: req.t('server.routeNotFound') });

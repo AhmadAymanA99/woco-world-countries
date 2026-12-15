@@ -816,5 +816,8 @@
   "admin.categories.beach": "Beach",
   "admin.categories.mountain": "Mountain",
   "admin.categories.city": "City",
-  "admin.categories.other": "Other"
+  "admin.categories.other": "Other",
+  "notFound.title": "Page not found",
+  "notFound.description": "This page doesn't exist, or it has moved.",
+  "notFound.explore": "Explore countries"
 }

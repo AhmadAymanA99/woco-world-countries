@@ -13,12 +13,13 @@ const { localizeCountry } = require('../utils/localizeCountry');
 const { slugify } = require('../utils/slug');
 const en = require('../src/locales/en/translation.json');
 
-const SITE = (process.env.SITE_URL || process.env.VITE_APP_URL || 'https://woco-world-countries.vercel.app').replace(/\/$/, '');
+const { SITE, esc, renderPage, breadcrumb, shell } = require('../utils/pageHtml');
+
 const BUILD = path.join(__dirname, '..', 'build');
 const template = fs.readFileSync(path.join(BUILD, 'index.html'), 'utf8');
+const render = (page) => renderPage(template, page);
 
 const t = (key, vars = {}) => (en[key] || key).replace(/{{(\w+)}}/g, (_, k) => vars[k] ?? '');
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const num = (n) => new Intl.NumberFormat('en-US').format(n);
 const abbr = (n) => {
   if (n >= 1e12) return `${(n / 1e12).toFixed(1)} trillion`;
@@ -27,53 +28,11 @@ const abbr = (n) => {
   return num(n);
 };
 
-/** Fills the shell's <head> for one page and optionally puts static content in #root. */
-function render({ urlPath, title, description, image = `${SITE}/og-image.png`, type = 'website', jsonLd = [], body = '' }) {
-  const url = `${SITE}${urlPath}`;
-  let html = template;
-  const setMeta = (attr, key, value) => {
-    const re = new RegExp(`<meta ${attr}="${key.replace(/[:]/g, '\\:')}" content="[^"]*"\\s*/?>`);
-    const tag = `<meta ${attr}="${key}" content="${esc(value)}" />`;
-    html = re.test(html) ? html.replace(re, tag) : html.replace('</head>', `    ${tag}\n  </head>`);
-  };
-  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
-  setMeta('name', 'description', description);
-  setMeta('property', 'og:type', type);
-  setMeta('property', 'og:url', url);
-  setMeta('property', 'og:title', title);
-  setMeta('property', 'og:description', description);
-  setMeta('property', 'og:image', image);
-  setMeta('name', 'twitter:url', url);
-  setMeta('name', 'twitter:title', title);
-  setMeta('name', 'twitter:description', description);
-  setMeta('name', 'twitter:image', image);
-  html = html.replace(/\s*<link rel="canonical"[^>]*>/, '');
-  html = html.replace('</head>', `    <link rel="canonical" href="${url}" />\n  </head>`);
-  if (!/og-image\.png$/.test(image)) {
-    // Flag images are not the 512×512 logo: drop the fixed dimensions.
-    html = html.replace(/\s*<meta property="og:image:(width|height)" content="\d+"\s*\/?>/g, '');
-  }
-  html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
-  const ld = jsonLd.map((o) => `    <script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
-  if (ld) html = html.replace('</head>', `${ld}\n  </head>`);
-  if (body) html = html.replace('<div id="root"></div>', `<div id="root">${body}</div>`);
-  return html;
-}
-
 function write(urlPath, html) {
   const file = urlPath === '/' ? path.join(BUILD, 'home.html') : path.join(BUILD, urlPath, 'index.html');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);
 }
-
-const breadcrumb = (items) => ({
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${p}` })),
-});
-
-// Static summary shown before the app loads (and to crawlers that don't run JavaScript).
-const shell = (inner) => `<main class="container mx-auto px-4 py-12">${inner}</main>`;
 
 const countries = allCountries
   .map((c) => ({ raw: c, view: localizeCountry({ ...c }, 'en'), slug: slugify(c.name) }))

@@ -1,5 +1,7 @@
 # World Countries (WoCo) - MERN SaaS Application
 
+[![CI](https://github.com/AhmadAymanA99/woco-world-countries/actions/workflows/ci.yml/badge.svg)](https://github.com/AhmadAymanA99/woco-world-countries/actions/workflows/ci.yml)
+
 A comprehensive web application for exploring countries, tracking travels, and building memories. Built with the MERN stack (MongoDB, Express.js, React, Node.js) and designed to be mobile-responsive.
 
 ## Features
@@ -139,6 +141,10 @@ To run only the API somewhere (no build, no tests), install just its packages: `
 npm test        # API tests (supertest + in-memory MongoDB) and page render tests
 npm run lint
 ```
+
+On a distro mongodb-memory-server doesn't recognise, set `MONGOMS_DISTRO` (for example `ubuntu-22.04`) for the tests.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, the tests and the build on every push to `main` and on pull requests. A second job installs only the API's packages (`npm ci --omit=dev`) and checks it starts (`client/scripts/smoke-api.js`). Vercel deploys `main` on its own, without waiting for CI.
 
 ### 7. Admin Users
 Managing tourist attractions requires the `admin` role. Grant it to an existing account:

@@ -1,0 +1,66 @@
+# Checks every push to main (and pull requests). Vercel deploys main on its
+# own, so a red run here means production may already have the change: fix
+# forward, or roll back in Vercel.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: client
+
+jobs:
+  check:
+    name: Lint, test and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: client/package.json
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      # The API tests start a throwaway MongoDB (mongodb-memory-server);
+      # keep its ~100 MB download between runs.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongod-${{ runner.os }}-${{ hashFiles('client/package-lock.json') }}
+          restore-keys: mongod-${{ runner.os }}-
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  api-only:
+    name: API runs from a production install
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: client/package.json
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - run: npm ci --omit=dev
+      - run: node scripts/smoke-api.js
+        env:
+          VERCEL: '1'

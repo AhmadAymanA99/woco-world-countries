@@ -12,7 +12,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - The SEO follow-ups shipped: link previews, real 404s and Arabic addresses.
 - Phase 4 was finished: the world map's shapes ship with the app, sign-in moved from `localStorage` to httpOnly cookies, the API's packages are listed apart from the app's, and every long list loads a page at a time (see [Done](#pagination-15-december-2026)).
 
-**Next task:** **Phase 5: quality and maintainability** (see [Phase 5](#phase-5-quality-and-maintainability-ongoing)), starting with CI: a GitHub Action that runs lint, tests and the build on every push.
+**Next task:** **Phase 5: quality and maintainability** (see [Phase 5](#phase-5-quality-and-maintainability-ongoing)). CI is done; next is clearing the 12 lint warnings.
 
 **Waiting on the owner:**
 
@@ -210,6 +210,14 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
   - The leaderboard and recommendations already show a fixed top few.
   - Story comments come with the story; worth paging if stories start getting hundreds.
 
+### CI (15 December 2026)
+
+- **What:** `.github/workflows/ci.yml` runs on every push to `main`, on pull requests, and by hand (Actions tab, "Run workflow"). Two jobs, on Ubuntu 24.04 with the Node version from `client/package.json`:
+  - **Lint, test and build:** `npm ci`, `npm run lint`, `npm test`, `npm run build`. The in-memory MongoDB download is cached between runs. Lint warnings don't fail the run; errors do.
+  - **API runs from a production install:** `npm ci --omit=dev`, then `scripts/smoke-api.js` starts the API on the seed data and checks `/api/health`, two country endpoints and the sitemap.
+- **Status:** shown by the badge at the top of the README and next to each commit on GitHub.
+- **Limit:** Vercel still deploys `main` straight away, so CI reports problems rather than stopping them. To make production wait for CI, the owner can turn on Vercel's Deployment Checks (project settings, choosing the two CI jobs); until then, a red run means fix forward or roll back in Vercel.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -240,7 +248,7 @@ Done on 15 December 2026, apart from one owner task:
 
 ### Phase 5: quality and maintainability (ongoing)
 
-1. **CI (half a day):** a GitHub Action that runs lint, the tests and the build on every push to `main`. Changes go straight to `main` without pull requests, so today nothing checks a push before Vercel deploys it.
+1. **CI:** done on 15 December 2026 (see [Done](#ci-15-december-2026)).
 2. **Lint warnings (half a day):** clear the 12 remaining warnings. Most are React hooks rules (`set-state-in-effect`, `static-components`), which are set to warn rather than fail.
 3. **Shared error handling (1 day):** add an `asyncHandler` wrapper and shared validation rules, replacing the repeated try/catch blocks in the routes.
 4. **Split large files (1–2 days):**

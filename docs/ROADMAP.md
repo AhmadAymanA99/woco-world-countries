@@ -157,6 +157,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - **Now:** the outlines ship with the app as `src/assets/world-countries.geo.json`: 265 kB, or 87 kB compressed, against about 100 kB compressed before. It covers every country in the app, and visited countries are matched by their two-letter code.
   - Source: Natural Earth's 1:50m countries (public domain), cut down with mapshaper. The exact command is at the top of `src/utils/worldShapes.js`.
   - The file gets a hashed name at build time, so browsers keep it cached until it changes, and it's downloaded once per visit however often the map is opened.
+- **Caching:** Vercel was sending every file under `/assets` with `max-age=0`, so browsers checked each one again on every visit. These files have hashed names, so `vercel.json` now marks them cacheable for a year (`immutable`). Missing old files still return 404, which the deploy-reload fallback relies on.
   - A test checks that every country in `seed.js` has an outline; add the country to the file if it ever fails.
 - **Also:** popups on outlines no longer build HTML from country names, and the outline layer redraws when visits change.
 - **Note:** France's overseas regions (French Guiana, Martinique, Réunion and so on) are part of France's outline, so they turn green with it.

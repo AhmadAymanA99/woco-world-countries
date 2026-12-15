@@ -221,10 +221,81 @@ describe('ownership (mass assignment)', () => {
     const alice = await register('alice');
     const add = await request(app).post(`/api/attractions/country/${egypt._id}`).set(as(alice.token)).send({ name: 'Fake' });
     expect(add.status).toBe(403);
+    expect((await request(app).get(`/api/attractions/admin/country/${egypt._id}`).set(as(alice.token))).status).toBe(403);
 
     await mongoose.model('User').updateOne({ _id: alice.user.id }, { role: 'admin' });
     const adminAdd = await request(app).post(`/api/attractions/country/${egypt._id}`).set(as(alice.token)).send({ name: 'Real' });
     expect(adminAdd.status).toBe(201);
+  });
+});
+
+describe('attractions admin', () => {
+  let admin;
+  beforeAll(async () => {
+    admin = await register('admin');
+    await mongoose.model('User').updateOne({ _id: admin.user.id }, { role: 'admin' });
+  });
+  const base = () => `/api/attractions/country/${france._id}`;
+
+  it('adds, edits, clears fields and deletes by id', async () => {
+    const created = await request(app).post(base()).set(as(admin.token)).send({
+      name: ' Louvre ', category: 'cultural', rating: 5, latitude: 48.86, longitude: 2.34, website: 'https://louvre.fr', openingHours: '9–18',
+    });
+    expect(created.status).toBe(201);
+    const { attraction } = created.body;
+    expect(attraction).toMatchObject({ name: 'Louvre', rating: 5, coordinates: { latitude: 48.86, longitude: 2.34 } });
+
+    const url = `${base()}/attractions/${attraction._id}`;
+    const edited = await request(app).put(url).set(as(admin.token)).send({ description: 'Art', latitude: '', longitude: '', website: '', rating: '' });
+    expect(edited.status).toBe(200);
+    expect(edited.body.attraction).toMatchObject({ name: 'Louvre', description: 'Art', openingHours: '9–18' });
+    expect(edited.body.attraction.coordinates).toBeUndefined();
+    expect(edited.body.attraction.website).toBeUndefined();
+    expect(edited.body.attraction.rating).toBeUndefined();
+
+    const halfCoords = await request(app).put(url).set(as(admin.token)).send({ latitude: 10 });
+    expect(halfCoords.status).toBe(400);
+    const badCategory = await request(app).put(url).set(as(admin.token)).send({ category: 'casino' });
+    expect(badCategory.status).toBe(400);
+
+    const raw = await request(app).get(`/api/attractions/admin/country/${france._id}`).set(as(admin.token));
+    expect(raw.body.country).toMatchObject({ code: 'FR', slug: 'france' });
+    expect(raw.body.attractions.map((a) => a.name)).toContain('Louvre');
+    expect(raw.body.categories).toContain('cultural');
+
+    expect((await request(app).delete(url).set(as(admin.token))).status).toBe(200);
+    expect((await request(app).delete(url).set(as(admin.token))).status).toBe(404);
+    expect((await request(app).put(`${base()}/attractions/not-an-id`).set(as(admin.token)).send({ name: 'x' })).status).toBe(404);
+  });
+
+  it('adds images by address and removes them, keeping the cover in step', async () => {
+    const { body } = await request(app).post(base()).set(as(admin.token)).send({ name: 'Eiffel Tower' });
+    const images = `${base()}/attractions/${body.attraction._id}/images`;
+
+    const first = await request(app).post(images).set(as(admin.token)).send({ url: 'https://example.com/a.jpg', caption: 'Day' });
+    expect(first.status).toBe(201);
+    const second = await request(app).post(images).set(as(admin.token)).send({ url: 'https://example.com/b.jpg' });
+    expect(second.body.attraction.imageUrl).toBe('https://example.com/a.jpg');
+
+    const insecure = await request(app).post(images).set(as(admin.token)).send({ url: 'http://example.com/c.jpg' });
+    expect(insecure.status).toBe(400);
+    const nothing = await request(app).post(images).set(as(admin.token)).send({});
+    expect(nothing.status).toBe(400);
+
+    const firstId = second.body.attraction.images[0]._id;
+    const removed = await request(app).delete(`${images}/${firstId}`).set(as(admin.token));
+    expect(removed.body.attraction.images.map((i) => i.url)).toEqual(['https://example.com/b.jpg']);
+    expect(removed.body.attraction.imageUrl).toBe('https://example.com/b.jpg');
+
+    // Without Cloudinary keys, file uploads are refused (tests must never reach the real service).
+    const saved = process.env.CLOUDINARY_API_SECRET;
+    delete process.env.CLOUDINARY_API_SECRET;
+    try {
+      const upload = await request(app).post(images).set(as(admin.token)).attach('image', Buffer.from('fake'), { filename: 'x.png', contentType: 'image/png' });
+      expect(upload.status).toBe(503);
+    } finally {
+      if (saved !== undefined) process.env.CLOUDINARY_API_SECRET = saved;
+    }
   });
 });
 

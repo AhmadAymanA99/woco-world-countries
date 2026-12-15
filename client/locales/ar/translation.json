@@ -77,7 +77,10 @@
     "deleted": "تم حذف المعلم بنجاح",
     "noImage": "لم يتم رفع صورة",
     "imageUploadFailed": "فشل رفع الصورة",
-    "imageAdded": "تمت إضافة الصورة بنجاح"
+    "imageAdded": "تمت إضافة الصورة بنجاح",
+    "tooManyImages": "يمكن أن يحتوي المعلم على {{max}} صورة كحد أقصى",
+    "imageNotFound": "الصورة غير موجودة",
+    "imageRemoved": "تمت إزالة الصورة"
   },
   "middleware": {
     "noToken": "لا يوجد رمز، تم رفض التفويض",

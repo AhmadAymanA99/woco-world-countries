@@ -120,15 +120,24 @@ export const analyticsAPI = {
 // Attractions API
 export const attractionsAPI = {
   getByCountry: (countryId) => axios.get(getApiUrl(`/attractions/country/${countryId}`)),
+  /** Admin: a country's attractions as stored, untranslated. */
+  getForAdmin: (countryId) => axios.get(getApiUrl(`/attractions/admin/country/${countryId}`)),
   add: (countryId, data) => axios.post(getApiUrl(`/attractions/country/${countryId}`), data),
-  update: (countryId, attractionIndex, data) => 
-    axios.put(getApiUrl(`/attractions/country/${countryId}/attraction/${attractionIndex}`), data),
-  delete: (countryId, attractionIndex) => 
-    axios.delete(getApiUrl(`/attractions/country/${countryId}/attraction/${attractionIndex}`)),
-  addImage: (countryId, attractionIndex, formData) => 
-    axios.post(getApiUrl(`/attractions/country/${countryId}/attraction/${attractionIndex}/image`), formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    })
+  update: (countryId, attractionId, data) =>
+    axios.put(getApiUrl(`/attractions/country/${countryId}/attractions/${attractionId}`), data),
+  delete: (countryId, attractionId) =>
+    axios.delete(getApiUrl(`/attractions/country/${countryId}/attractions/${attractionId}`)),
+  /** `image` is a File (uploaded) or an https address. */
+  addImage: (countryId, attractionId, image, caption = '') => {
+    const url = getApiUrl(`/attractions/country/${countryId}/attractions/${attractionId}/images`);
+    if (typeof image === 'string') return axios.post(url, { url: image, caption });
+    const form = new FormData();
+    form.append('image', image);
+    form.append('caption', caption);
+    return axios.post(url, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+  },
+  removeImage: (countryId, attractionId, imageId) =>
+    axios.delete(getApiUrl(`/attractions/country/${countryId}/attractions/${attractionId}/images/${imageId}`)),
 };
 
 // Track backend health via axios interceptors

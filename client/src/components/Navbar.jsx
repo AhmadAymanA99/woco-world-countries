@@ -20,8 +20,7 @@ import {
   Settings,
   Activity,
   Sun,
-  Moon
-} from 'lucide-react';
+  Moon, Landmark } from 'lucide-react';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -186,6 +185,12 @@ const Navbar = () => {
                       <Settings className="h-4 w-4 opacity-70" />
                       <span>{t('nav.profileSettings')}</span>
                     </Link>
+                    {user.role === 'admin' && (
+                      <Link to="/admin/attractions" onClick={() => setIsUserMenuOpen(false)} className={menuItem(startsWith('/admin'))}>
+                        <Landmark className="h-4 w-4 opacity-70" />
+                        <span>{t('nav.manageAttractions')}</span>
+                      </Link>
+                    )}
                     <button
                       onClick={handleLogout}
                       className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
@@ -273,6 +278,20 @@ const Navbar = () => {
                     <Settings className="h-5 w-5" />
                     <span className="font-medium">{t('nav.profileSettings')}</span>
                   </Link>
+                  {user?.role === 'admin' && (
+                    <Link
+                      to="/admin/attractions"
+                      onClick={() => setIsMenuOpen(false)}
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${
+                        startsWith('/admin')
+                          ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
+                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                      }`}
+                    >
+                      <Landmark className="h-5 w-5" />
+                      <span className="font-medium">{t('nav.manageAttractions')}</span>
+                    </Link>
+                  )}
                 </div>
               )}
               

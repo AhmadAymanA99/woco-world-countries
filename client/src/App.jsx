@@ -9,6 +9,7 @@ import { NetworkStatusProvider } from './contexts/NetworkStatusContext';
 import Navbar from './components/Navbar';
 import NetworkBanner from './components/NetworkBanner';
 import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/AdminRoute';
 import Home from './pages/Home';
 import ErrorBoundary from './components/ErrorBoundary';
 import lazyWithReload from './utils/lazyWithReload';
@@ -33,6 +34,7 @@ const Collections = lazyWithReload(() => import('./pages/Collections'));
 const CollectionDetail = lazyWithReload(() => import('./pages/CollectionDetail'));
 const Community = lazyWithReload(() => import('./pages/Community'));
 const UserProfile = lazyWithReload(() => import('./pages/UserProfile'));
+const AdminAttractions = lazyWithReload(() => import('./pages/AdminAttractions'));
 
 const PageFallback = () => (
   <div className="flex justify-center py-24" role="status" aria-live="polite">
@@ -153,6 +155,14 @@ function App() {
                       <ProtectedRoute>
                         <TripDetail />
                       </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/attractions"
+                    element={
+                      <AdminRoute>
+                        <AdminAttractions />
+                      </AdminRoute>
                     }
                   />
                   <Route 

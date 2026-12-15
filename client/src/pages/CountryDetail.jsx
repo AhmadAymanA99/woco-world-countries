@@ -25,7 +25,7 @@ import {
   Filter,
   Clock,
   DollarSign as DollarIcon,
-  ExternalLink
+  ExternalLink, Landmark
 } from 'lucide-react';
 import ImageGallery from 'react-image-gallery';
 import AddToCollection from '../components/AddToCollection';
@@ -309,6 +309,13 @@ const CountryDetail = () => {
                 </button>
 
                 <AddToCollection country={countryData} />
+
+                {user.role === 'admin' && (
+                  <Link to={`/admin/attractions?country=${countryData._id}`} className="btn-outline">
+                    <Landmark className="h-4 w-4" />
+                    <span>{t('nav.manageAttractions')}</span>
+                  </Link>
+                )}
 
                 {!isVisited && (
                   <button onClick={() => setShowAddVisitForm(true)} className="btn-primary">

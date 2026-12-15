@@ -48,6 +48,12 @@ const med = {
   budget: { total: 3000, currency: 'USD', breakdown: [{ _id: 'b1', category: 'flights', amount: 900 }, { _id: 'b2', category: 'food', amount: 400 }] },
 };
 
+let me = alice; // who /auth/me says is signed in
+const pyramids = {
+  _id: 'a1', name: 'Pyramids of Giza', category: 'historical', rating: 5, location: 'Giza',
+  coordinates: { latitude: 29.97, longitude: 31.13 }, images: [{ _id: 'i1', url: 'https://example.com/p.jpg', caption: 'Dawn' }],
+};
+
 const httpError = (config, status, data) =>
   Promise.reject(Object.assign(new Error(`HTTP ${status}`), { response: { status, data, headers: {}, config }, config }));
 
@@ -64,7 +70,10 @@ function fakeAdapter(config) {
   }
   if (url.includes('/social/leaderboard/')) return Promise.resolve({ data: [], status: 200, statusText: 'OK', headers: {}, config });
   const ok = (data) => Promise.resolve({ data, status: 200, statusText: 'OK', headers: {}, config });
-  if (url.endsWith('/auth/me')) return ok(alice);
+  if (url.endsWith('/auth/me')) return ok(me);
+  if (url.endsWith(`/attractions/admin/country/${egypt._id}`)) {
+    return ok({ country: { ...egypt, slug: 'egypt' }, attractions: [pyramids], categories: ['historical', 'natural', 'other'], uploadsEnabled: false });
+  }
   if (url.endsWith('/collections/c1')) return ok(islands);
   if (url.endsWith('/trips/t1')) return ok(med);
   if (url.endsWith('/trips/missing')) return httpError(config, 404, { message: 'Trip not found' });
@@ -248,6 +257,31 @@ describe('story editing and comments', () => {
   it("the editor refuses someone else's story", async () => {
     renderAt(`/stories/${bobStory._id}/edit`);
     expect(await screen.findByText("You can't edit this story", {}, { timeout: 5000 })).toBeInTheDocument();
+  });
+});
+
+describe('attractions admin', () => {
+  beforeEach(() => localStorage.setItem('token', 'fake'));
+  afterEach(() => {
+    localStorage.removeItem('token');
+    me = alice;
+  });
+
+  it('turns away signed-in users who are not admins', async () => {
+    renderAt('/admin/attractions');
+    expect(await screen.findByText('Admins only', {}, { timeout: 5000 })).toBeInTheDocument();
+  });
+
+  it("lists a country's attractions with editing tools for admins", async () => {
+    me = { ...alice, role: 'admin' };
+    renderAt(`/admin/attractions?country=${egypt._id}`);
+    expect(await screen.findByRole('heading', { name: 'Pyramids of Giza' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByText('Historical')).toBeInTheDocument();
+    expect(screen.getByText('On the map')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit Pyramids of Giza' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete Pyramids of Giza' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1 picture' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /View country page/ })).toHaveAttribute('href', '/countries/egypt');
   });
 });
 

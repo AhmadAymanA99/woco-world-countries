@@ -77,7 +77,10 @@
     "deleted": "Attraction deleted successfully",
     "noImage": "No image uploaded",
     "imageUploadFailed": "Image upload failed",
-    "imageAdded": "Image added successfully"
+    "imageAdded": "Image added successfully",
+    "tooManyImages": "An attraction can have at most {{max}} images",
+    "imageNotFound": "Image not found",
+    "imageRemoved": "Image removed"
   },
   "middleware": {
     "noToken": "No token, authorization denied",

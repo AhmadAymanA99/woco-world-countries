@@ -6,27 +6,27 @@ This file tracks what has changed since the December 2026 review and what is sti
 
 ## Pick up here
 
-Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. The trip detail page and story editing shipped that day (see [Done](#trip-detail-page-15-december-2026)).
+Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. That day the trip detail page, story editing and the attractions admin page shipped, which finishes Phase 3 (see [Done](#trip-detail-page-15-december-2026)).
 
 **Next task, in priority order** (choose one to start):
 
-1. **Attractions admin page** (Phase 3, 2 days).
-2. **SEO follow-ups:**
+1. **SEO follow-ups:**
    - link previews for stories, profiles and collections;
    - a real 404 status;
    - Arabic URLs.
+2. **Phase 4: platform and performance** (see [Phase 4](#phase-4-platform-and-performance-about-1-week)), starting with bundling the world map.
 
 **Waiting on the owner:**
 
 - Submit `https://woco-world-countries.vercel.app/sitemap.xml` in Google Search Console.
-- Register on the live site, then run `npm run make-admin -- <email>` to become admin.
+- Register on the live site, then run `npm run make-admin -- <email>` to become admin. The new attractions page (`/admin/attractions`) needs it.
 - Delete the old Atlas project `woco` once Atlas allows it (see [Open operations tasks](#open-operations-tasks)).
 
 ## Current state
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 68 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
+- **Tests:** 72 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
 - **Lint:** no errors and 12 warnings (see [Phase 5](#phase-5--quality-and-maintainability)).
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -131,6 +131,20 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - **API:** `PUT /api/stories/:id` accepts `countryId` and returns the story with its author, country and comments.
 - **Still open:** stories marked "Friends" are described as visible to followers, but only their author can see them.
 
+### Attractions admin page (15 December 2026)
+
+- **Page:** `/admin/attractions`, for admins only. Others get an "Admins only" message, and the API refuses them too. Admins reach it from the user menu, or from the "Manage attractions" button on any country page, which opens that country.
+- **Editing:** pick a country, then add, edit or delete its attractions: name, category, rating, location, description, map coordinates, opening hours, admission fee and website. Clearing a field removes it; the coordinates are set or cleared as a pair.
+- **Pictures:** up to 20 per attraction, uploaded to Cloudinary or added by an https link, each with an optional caption. The first one is the cover. Photos are shrunk in the browser to at most 2000 px before upload, because Vercel refuses request bodies over 4.5 MB. Removing a picture doesn't delete the file from Cloudinary.
+- **API:**
+  - Attractions are now addressed by their ID, not their position in the list: `PUT` and `DELETE /api/attractions/country/:countryId/attractions/:attractionId`.
+  - Pictures: `POST .../attractions/:attractionId/images` (a file or `{ url }`) and `DELETE .../images/:imageId`.
+  - `GET /api/attractions/admin/country/:countryId` returns the stored, untranslated attractions, plus the categories and whether uploads are set up.
+- **Things to know:**
+  - Attractions are stored in English only; the Arabic site shows the same text. The admin page shows the stored text even when the site is in Arabic.
+  - The country page shows changes straight away, but the server-rendered HTML that search engines read lists the top attractions as they were at the last deploy.
+  - The API tests read the real Cloudinary keys from `config.env`. The upload test removes them first so it can't reach Cloudinary; any new upload test must do the same.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -144,10 +158,7 @@ Each phase is listed in priority order, with a rough size.
 
 ### Phase 3: finish the features (about 1 week)
 
-The API for these already exists, but no page uses it yet. Trips and stories are done (see [Done](#trip-detail-page-15-december-2026)).
-
-1. **Attractions admin (2 days):**
-   - A page, for admins only, to add, edit and delete a country's attractions and their images.
+Done on 15 December 2026: trips, story editing and the attractions admin page (see [Done](#trip-detail-page-15-december-2026)).
 
 ### SEO follow-ups
 

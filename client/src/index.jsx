@@ -2,10 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import i18n from './i18n/config';
+import i18n, { loadLanguage } from './i18n/config';
 import './index.css';
 import App from './App';
-import { reloadOnceForNewVersion } from './utils/lazyWithReload';
+import { reloadOnceForNewVersion, isChunkLoadError } from './utils/lazyWithReload';
 import { urlLanguage, pathFor, preferredLanguage } from './utils/langPath';
 
 // Vite fires this when a page's code or CSS from an older deploy can't be preloaded:
@@ -52,14 +52,26 @@ i18n.on('languageChanged', () => {
   queryClient.invalidateQueries();
 });
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      {/* Under /ar, every link in the app stays in the Arabic version. */}
-      <BrowserRouter basename={pageLanguage === 'ar' ? '/ar' : undefined}>
-        <App />
-      </BrowserRouter>
-    </QueryClientProvider>
-  </React.StrictMode>
-);
+function render() {
+  const root = ReactDOM.createRoot(document.getElementById('root'));
+  root.render(
+    <React.StrictMode>
+      <QueryClientProvider client={queryClient}>
+        {/* Under /ar, every link in the app stays in the Arabic version. */}
+        <BrowserRouter basename={pageLanguage === 'ar' ? '/ar' : undefined}>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </React.StrictMode>
+  );
+}
+
+// Arabic messages are a separate file: load them before the first render so the page
+// doesn't flash English. If that fails (a tab left open across a deploy asks for a file
+// that's gone), reload once; failing that, show the page in English rather than nothing.
+loadLanguage(i18n.language)
+  .catch((err) => {
+    if (isChunkLoadError(err) && reloadOnceForNewVersion()) return new Promise(() => {});
+    console.error('Could not load translations:', err);
+  })
+  .then(render);

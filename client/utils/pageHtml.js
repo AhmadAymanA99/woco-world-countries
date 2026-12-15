@@ -37,6 +37,9 @@ function renderPage(template, { urlPath, lang = 'en', title, description, image 
     html = html.replace(new RegExp(`\\s*<meta ${attr}="${key.replace(/[:]/g, '\\:')}" content="[^"]*"\\s*/?>`), '');
   };
 
+  // Arabic pages preload the Arabic messages file (see arabicMessagesHint in vite.config.mjs).
+  html = html.replace(/\s*<meta name="woco-ar-messages" content="([^"]*)"\s*\/?>/, (_, href) =>
+    lang === 'ar' ? `\n    <link rel="modulepreload" crossorigin href="${href}" />` : '');
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
   setMeta('name', 'description', description);
   setMeta('property', 'og:type', type);

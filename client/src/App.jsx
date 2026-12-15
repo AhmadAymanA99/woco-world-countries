@@ -1,6 +1,5 @@
 import React, { Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { AuthProvider } from './contexts/AuthContext';
@@ -79,14 +78,8 @@ function App() {
           />
           <Navbar />
           <main className="container mx-auto px-4 py-8">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={location.pathname}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-              >
+            {/* A new key per address restarts the fade-in (.page-enter in index.css). */}
+            <div key={location.pathname} className="page-enter">
                 <ErrorBoundary key={location.pathname}>
                 <Suspense fallback={<PageFallback />}>
                 <Routes location={location}>
@@ -178,8 +171,7 @@ function App() {
                 </Routes>
                 </Suspense>
                 </ErrorBoundary>
-              </motion.div>
-            </AnimatePresence>
+            </div>
           </main>
         </div>
       </AuthProvider>

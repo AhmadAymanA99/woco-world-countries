@@ -53,3 +53,21 @@ describe('matchArabicSearch', () => {
     expect(matchArabicSearch('egypt')).toEqual({ names: [], capitals: [] });
   });
 });
+
+describe('renderPage: Arabic messages preload', () => {
+  const { renderPage } = require('../utils/pageHtml');
+  const template = '<html lang="en"><head><title>x</title>\n    <meta name="woco-ar-messages" content="/assets/translation-abc.js">\n  </head><body><div id="root"></div></body></html>';
+  const page = { urlPath: '/countries', title: 'T', description: 'D' };
+
+  it('preloads the Arabic messages on Arabic pages', () => {
+    const html = renderPage(template, { ...page, lang: 'ar' });
+    expect(html).toContain('<link rel="modulepreload" crossorigin href="/assets/translation-abc.js" />');
+    expect(html).not.toContain('woco-ar-messages');
+  });
+
+  it('leaves them out of English pages', () => {
+    const html = renderPage(template, { ...page, lang: 'en' });
+    expect(html).not.toContain('translation-abc.js');
+    expect(html).not.toContain('woco-ar-messages');
+  });
+});

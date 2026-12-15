@@ -12,6 +12,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - The SEO follow-ups shipped: link previews, real 404s and Arabic addresses.
 - Phase 4 was finished: the world map's shapes ship with the app, sign-in moved from `localStorage` to httpOnly cookies, the API's packages are listed apart from the app's, and every long list loads a page at a time (see [Done](#pagination-15-december-2026)).
 - Phase 5 was finished: CI, no lint warnings, shared error handling, the two largest files split, and a tidy repo root (see [Done](#tidy-repo-root-15-december-2026)).
+- The main JavaScript file shrank from 761 kB to 93 kB (see [Done](#main-bundle-size-15-december-2026)).
 
 **Next task:** none planned. Every phase of this roadmap is done. Ask the owner what comes next; the [ideas](#ideas-not-yet-planned) below are candidates.
 
@@ -263,6 +264,17 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - **`export-seed` rewritten:** `npm run export-seed` (in `client/`) writes the database's countries to `seed.js`, keeping their ids. The old version wrote a different file layout and dropped the ids. Checked by seeding an in-memory database from `seed.js` and exporting it again: same 196 countries, ids and data.
 - The repo root now holds only `client/`, `docs/`, `.github/`, `README.md`, `package.json` and the ignored `config.env`.
 
+### Main bundle size (15 December 2026)
+
+Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*.js` was libraries and translations. Measured with source maps, then:
+
+- **Translations:** both languages were in the main file (about 90 kB). A page load only shows one language (switching loads the other address), so English stays in the main file and Arabic is its own file (`translation-*.js`, 48 kB, 12 kB gzipped), loaded by `loadLanguage()` in `src/i18n/config.js` before the first render (`src/index.jsx`). English pages never fetch it. Arabic pages preload it alongside the app: a small Vite plugin (`arabicMessagesHint` in `vite.config.mjs`) writes the file's hashed name into `index.html`, and `renderPage` turns that into `<link rel="modulepreload">` on Arabic pages only. An inline script couldn't do it, because helmet's content security policy blocks inline scripts on server-rendered pages.
+- **`framer-motion` removed** (about 145 kB): it only faded each page in. A CSS animation (`.page-enter` in `src/index.css`) does that now, and is skipped for people who ask for reduced motion. The 0.2 s fade-out of the old page is gone, so the new page appears sooner.
+- **Vendor file:** the libraries every page needs (React, React Router, TanStack Query, i18next, axios, lucide icons, react-hot-toast) go in `vendor-*.js` (464 kB, 152 kB gzipped). It changes only when one of them is upgraded, so after a deploy returning visitors re-download only the app's own code. Libraries used by one page (charts, maps, the editor) stay in that page's file. The list is `codeSplitting.groups` in `vite.config.mjs`.
+- **Result:** the first load of an English page is 557 kB (180 kB gzipped) instead of 761 kB (247 kB gzipped), and after a deploy usually just the 93 kB (28 kB gzipped) `index-*.js`.
+- **Vite's size warning** now comes only from `es6-*.js` (518 kB), the charts library (`recharts`), which only the Analytics and Compare pages load.
+- Tests: `src/i18n/config.test.js` (Arabic loads on demand, once) and the preload in `tests/helpers.test.js`. Checked in a browser on the production build (`vite preview`): English and Arabic pages, in-app navigation, and which files each page downloads.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -304,7 +316,6 @@ Done on 15 December 2026, apart from one owner task:
 Noticed along the way; none is urgent.
 
 - **Attraction content:** no country in `seed.js` has attraction photos or map coordinates, so the map view and photo gallery only show once an admin adds them. After adding some, run `npm run export-seed` so new installs get them too.
-- **Main bundle size:** `build/assets/index-*.js` is about 760 kB (247 kB gzipped) and Vite warns about it. Loading more pages on demand (as the country page already is) would cut first-load time.
 - **Attraction filter:** the chosen category carries over when moving to another country's page.
 
 ## Working notes

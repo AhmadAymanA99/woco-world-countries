@@ -440,7 +440,7 @@
   "createStory.tipText": "يمكنك ربط هذه القصة بزيارة محددة من تاريخ سفرك.",
   "createStory.excerptLabel": "ملخص قصير (اختياري)",
   "createStory.excerptPlaceholder": "ملخص مختصر سيظهر في قوائم القصص...",
-  "createStory.excerptHelper": "{{count}}/300 حرف. إذا تركت فارغاً، سيتم إنشاؤه تلقائياً من المحتوى.",
+  "createStory.excerptHelper": "{{count}}/300 حرف. اتركه فارغًا لاستخدام بداية قصتك.",
   "createStory.tagsLabel": "الوسوم",
   "createStory.tagsPlaceholder": "أضف وسوماً (اضغط Enter)",
   "createStory.addTag": "إضافة",
@@ -745,5 +745,16 @@
   "trips.category.shopping": "التسوق",
   "trips.category.insurance": "التأمين والتأشيرات",
   "trips.category.other": "أخرى",
-  "trips.view": "عرض الرحلة"
+  "trips.view": "عرض الرحلة",
+  "createStory.updated": "تم تحديث القصة",
+  "createStory.saveChanges": "حفظ التغييرات",
+  "createStory.backToStory": "العودة إلى القصة",
+  "createStory.clearCountry": "اختر دولة أخرى",
+  "createStory.removeTag": "إزالة الوسم {{tag}}",
+  "createStory.cannotEdit": "لا يمكنك تعديل هذه القصة",
+  "createStory.cannotEditDesc": "ربما حُذفت، أو كتبها شخص آخر.",
+  "storyDetail.deleteComment": "حذف تعليق {{name}}",
+  "storyDetail.commentDeleteConfirm": "هل تريد حذف هذا التعليق؟",
+  "storyDetail.commentDeleted": "تم حذف التعليق",
+  "storyDetail.commentDeleteError": "فشل حذف التعليق"
 }

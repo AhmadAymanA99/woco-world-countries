@@ -25,7 +25,7 @@ const CompareCountries = lazyWithReload(() => import('./pages/CompareCountries')
 const TravelTimeline = lazyWithReload(() => import('./pages/TravelTimeline'));
 const Analytics = lazyWithReload(() => import('./pages/Analytics'));
 const Stories = lazyWithReload(() => import('./pages/Stories'));
-const CreateStory = lazyWithReload(() => import('./pages/CreateStory'));
+const StoryEditor = lazyWithReload(() => import('./pages/StoryEditor'));
 const StoryDetail = lazyWithReload(() => import('./pages/StoryDetail'));
 const MyTrips = lazyWithReload(() => import('./pages/MyTrips'));
 const TripDetail = lazyWithReload(() => import('./pages/TripDetail'));
@@ -96,9 +96,17 @@ function App() {
                     path="/stories/create" 
                     element={
                       <ProtectedRoute>
-                        <CreateStory />
+                        <StoryEditor />
                       </ProtectedRoute>
                     } 
+                  />
+                  <Route
+                    path="/stories/:id/edit"
+                    element={
+                      <ProtectedRoute>
+                        <StoryEditor />
+                      </ProtectedRoute>
+                    }
                   />
                   <Route path="/stories/:id" element={<StoryDetail />} />
                   <Route path="/collections" element={<Collections />} />

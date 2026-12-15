@@ -114,7 +114,7 @@ describe('stories', () => {
       .set(as(alice.token))
       .send({ views: 999, author: bob.user.id, likes: [{ user: bob.user.id }], title: 'T2' });
     expect(updated.body).toMatchObject({ title: 'T2', views: 0, likes: [] });
-    expect(String(updated.body.author)).toBe(String(alice.user.id));
+    expect(String(updated.body.author._id)).toBe(String(alice.user.id));
 
     const hijack = await request(app).put(`/api/stories/${created.body._id}`).set(as(bob.token)).send({ title: 'x' });
     expect(hijack.status).toBe(403);
@@ -135,6 +135,52 @@ describe('stories', () => {
     expect((await request(app).get(`/api/stories/${body._id}`).set(as(bob.token))).status).toBe(404);
     expect((await request(app).get(`/api/stories/${body._id}`)).status).toBe(404);
     expect((await request(app).get(`/api/stories/${body._id}`).set(as(alice.token))).status).toBe(200);
+  });
+
+  it('lets authors edit the text, summary and country', async () => {
+    const alice = await register('alice');
+    const { body } = await request(app).post('/api/stories').set(as(alice.token)).send({ title: 'T', content: '<p>Old text</p>', countryId: egypt._id });
+    const url = `/api/stories/${body._id}`;
+
+    const edited = await request(app).put(url).set(as(alice.token)).send({ content: '<p>New <b>text</b></p>', countryId: france._id, tags: ['food'] });
+    expect(edited.status).toBe(200);
+    expect(edited.body).toMatchObject({ excerpt: 'New text', tags: ['food'] });
+    expect(edited.body.country).toMatchObject({ code: 'FR', slug: 'france' });
+    expect(edited.body.author.username).toBe(alice.user.username);
+
+    expect(edited.body.excerptIsAuto).toBe(true);
+
+    // Sending back the summary that was made from the text still lets it follow a new text.
+    const resent = await request(app).put(url).set(as(alice.token)).send({ content: '<p>Newer</p>', excerpt: 'New text' });
+    expect(resent.body.excerpt).toBe('Newer');
+
+    const summary = await request(app).put(url).set(as(alice.token)).send({ excerpt: 'My summary' });
+    expect(summary.body).toMatchObject({ excerpt: 'My summary', excerptIsAuto: false });
+    const keeps = await request(app).put(url).set(as(alice.token)).send({ content: '<p>Newest</p>' });
+    expect(keeps.body.excerpt).toBe('My summary');
+    const cleared = await request(app).put(url).set(as(alice.token)).send({ excerpt: '' });
+    expect(cleared.body.excerpt).toBe('Newest');
+
+    const badCountry = await request(app).put(url).set(as(alice.token)).send({ countryId: '0123456789abcdef01234567' });
+    expect(badCountry.status).toBe(404);
+  });
+
+  it('comments can be deleted by their writer and by the story author only', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    const carol = await register('carol');
+    const { body } = await request(app).post('/api/stories').set(as(alice.token)).send({ title: 'T', content: 'x', countryId: egypt._id });
+    const comment = async (who) => (await request(app).post(`/api/stories/${body._id}/comments`).set(as(who.token)).send({ content: 'hi' })).body;
+    const del = (c, who) => request(app).delete(`/api/stories/${body._id}/comments/${c._id}`).set(as(who.token));
+
+    const byBob = await comment(bob);
+    expect((await del(byBob, carol)).status).toBe(403);
+    expect((await del(byBob, bob)).status).toBe(200);
+    expect((await del(await comment(carol), alice)).status).toBe(200);
+    expect((await del(byBob, bob)).status).toBe(404);
+
+    const story = await request(app).get(`/api/stories/${body._id}`);
+    expect(story.body.comments).toHaveLength(0);
   });
 
   it('never double-counts concurrent likes', async () => {

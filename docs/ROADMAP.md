@@ -6,11 +6,11 @@ This file tracks what has changed since the December 2026 review and what is sti
 
 ## Pick up here
 
-Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. The trip detail page shipped that day (see [Done](#trip-detail-page-15-december-2026)).
+Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. The trip detail page and story editing shipped that day (see [Done](#trip-detail-page-15-december-2026)).
 
 **Next task, in priority order** (choose one to start):
 
-1. **Story editing and comment deletion** (Phase 3, 1–2 days), then the **attractions admin page** (2 days).
+1. **Attractions admin page** (Phase 3, 2 days).
 2. **SEO follow-ups:**
    - link previews for stories, profiles and collections;
    - a real 404 status;
@@ -26,7 +26,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 62 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
+- **Tests:** 68 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
 - **Lint:** no errors and 12 warnings (see [Phase 5](#phase-5--quality-and-maintainability)).
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -119,6 +119,18 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
   - Budget amounts are validated, and the dates are also checked when an edit changes only one of them.
 - **Not built:** trip photos, sharing trips with others (the `visibility` field exists but nothing reads it) and a per-stop budget (the API accepts one, the page doesn't show it).
 
+### Story editing and comment deletion (15 December 2026)
+
+- **Editing:** authors get an Edit button on their story, which opens `/stories/:id/edit`. They can change the title, text, country, summary, tags and visibility. The page that writes new stories and the one that edits them are now one component (`StoryEditor.jsx`). Anyone else who opens the edit address is told they can't edit the story.
+- **Summaries:** a summary the author leaves blank is made from the text, and it now follows the text when the story is edited. One the author wrote is kept. The API marks which kind a story has with `excerptIsAuto`. The summary is no longer repeated under the story; it's still used in story lists and as the page's search description.
+- **Comments:** people can delete their own comments, and authors can delete any comment on their story, after a confirmation.
+- **Fixes:**
+  - The heart on a story the reader has liked now shows as filled.
+  - Text typed while a comment is sending is no longer wiped.
+  - A country picked by search on the story editor is now shown as selected.
+- **API:** `PUT /api/stories/:id` accepts `countryId` and returns the story with its author, country and comments.
+- **Still open:** stories marked "Friends" are described as visible to followers, but only their author can see them.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -132,12 +144,9 @@ Each phase is listed in priority order, with a rough size.
 
 ### Phase 3: finish the features (about 1 week)
 
-The API for these already exists, but no page uses it yet. Trips are done (see [Done](#trip-detail-page-15-december-2026)).
+The API for these already exists, but no page uses it yet. Trips and stories are done (see [Done](#trip-detail-page-15-december-2026)).
 
-1. **Stories (1–2 days):**
-   - Authors can edit their own story.
-   - Comment authors and story owners can delete comments.
-2. **Attractions admin (2 days):**
+1. **Attractions admin (2 days):**
    - A page, for admins only, to add, edit and delete a country's attractions and their images.
 
 ### SEO follow-ups

@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { formatDate } from '../utils/format';
 import { SEO } from '../components/SEO';
 import { countryPath } from '../utils/countryPath';
+import { sameUser } from '../utils/sameUser';
 
 const StoryDetail = () => {
     const { id } = useParams();
@@ -21,7 +22,7 @@ const StoryDetail = () => {
     const [showComments, setShowComments] = useState(true);
     const [commentText, setCommentText] = useState("");
 
-    const { data: storyData, isLoading } = useQuery({ queryKey: ["story", id], queryFn: () => storiesAPI.getById(id) });
+    const { data: story, isLoading } = useQuery({ queryKey: ["story", id], queryFn: () => storiesAPI.getById(id).then((r) => r.data) });
 
     const likeMutation = useMutation({ mutationFn: () => storiesAPI.like(id), onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["story", id] });
@@ -29,12 +30,23 @@ const StoryDetail = () => {
         },
         onError: () => toast.error(t("storyDetail.likeError")) });
 
-    const commentMutation = useMutation({ mutationFn: () => storiesAPI.addComment(id, commentText), onSuccess: () => {
+    const commentMutation = useMutation({ mutationFn: (text) => storiesAPI.addComment(id, text), onSuccess: (_res, posted) => {
             queryClient.invalidateQueries({ queryKey: ["story", id] });
-            setCommentText("");
+            // Clear only what was posted: anything typed while it was sending stays.
+            setCommentText((current) => (current === posted ? "" : current));
             toast.success(t("storyDetail.commentAdded"));
         },
         onError: () => toast.error(t("storyDetail.commentError")) });
+
+    const deleteCommentMutation = useMutation({
+        mutationFn: (commentId) => storiesAPI.deleteComment(id, commentId),
+        onSuccess: (_res, commentId) => {
+            queryClient.setQueryData(["story", id], (old) => old && { ...old, comments: old.comments.filter((c) => c._id !== commentId) });
+            queryClient.invalidateQueries({ queryKey: ["stories"] });
+            toast.success(t("storyDetail.commentDeleted"));
+        },
+        onError: () => toast.error(t("storyDetail.commentDeleteError")),
+    });
 
     const deleteMutation = useMutation({ mutationFn: () => storiesAPI.delete(id), onSuccess: () => {
             toast.success(t("storyDetail.deleted"));
@@ -45,7 +57,7 @@ const StoryDetail = () => {
     const handleAddComment = (e) => {
         e.preventDefault();
         if (!commentText.trim()) return;
-        commentMutation.mutate();
+        commentMutation.mutate(commentText);
     };
 
     const handleDelete = () => {
@@ -54,9 +66,10 @@ const StoryDetail = () => {
         }
     };
 
-    const story = storyData?.data;
-    const isAuthor = user && story && story.author?._id === user._id;
-    const isLiked = user && story?.likes?.some((like) => like.user?._id === user._id);
+    const isAuthor = Boolean(user && story && sameUser(story.author, user));
+    const isLiked = Boolean(user && story?.likes?.some((like) => sameUser(like.user, user)));
+    // Comment writers can delete their own comments; story authors can delete any on their story.
+    const canDeleteComment = (comment) => Boolean(user && (isAuthor || sameUser(comment.user, user)));
 
     if (isLoading) {
         return (
@@ -81,14 +94,14 @@ const StoryDetail = () => {
         <div className="max-w-4xl mx-auto space-y-6">
             <SEO
                 title={t('seo.storyDetailTitle', { title: story.title })}
-                description={story.content ? story.content.substring(0, 160) : t('stories.description')}
+                description={story.excerpt ? story.excerpt.slice(0, 160) : t('stories.description')}
                 image={story.coverImage || story.author?.avatar}
                 url={`/stories/${id}`}
             />
             {/* Header */}
             <div className="flex items-center justify-between">
-                <Link to="/stories" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
-                    <ArrowLeft className="h-5 w-5" />
+                <Link to="/stories" aria-label={t("storyDetail.backToStories")} className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
+                    <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
                 </Link>
                 {isAuthor && (
                     <div className="flex items-center gap-2">
@@ -171,11 +184,6 @@ const StoryDetail = () => {
 
                 <div className="prose prose-lg max-w-none" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(story.content, { ADD_ATTR: ["target"] }) }} />
 
-                {story.excerpt && (
-                    <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border-s-4 border-primary-500">
-                        <p className="text-gray-700 dark:text-gray-300 italic">{story.excerpt}</p>
-                    </div>
-                )}
             </article>
 
             {/* Comments Section */}
@@ -212,14 +220,25 @@ const StoryDetail = () => {
                                                 </span>
                                             </div>
                                         )}
-                                        <div className="flex-1">
+                                        <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2 mb-1">
                                                 <Link to={`/u/${comment.user?.username}`} className="font-medium text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400">
                                                     {comment.user?.firstName} {comment.user?.lastName}
                                                 </Link>
                                                 <span className="text-xs text-gray-500 dark:text-gray-400">{formatDate(comment.createdAt)}</span>
+                                                {canDeleteComment(comment) && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => window.confirm(t("storyDetail.commentDeleteConfirm")) && deleteCommentMutation.mutate(comment._id)}
+                                                        disabled={deleteCommentMutation.isPending}
+                                                        aria-label={t("storyDetail.deleteComment", { name: comment.user?.firstName || "" })}
+                                                        className="ms-auto rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30"
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </button>
+                                                )}
                                             </div>
-                                            <p className="text-gray-700 dark:text-gray-300">{comment.content}</p>
+                                            <p className="whitespace-pre-line break-words text-gray-700 dark:text-gray-300">{comment.content}</p>
                                         </div>
                                     </div>
                                 </div>

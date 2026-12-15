@@ -29,6 +29,12 @@ function cleanStoryInput(input) {
   return data;
 }
 
+/** The summary made from a story's text when its author doesn't write one. */
+const autoExcerpt = (content) => htmlToText(content).slice(0, 300);
+
+/** Marks whether the summary was made from the text, so the editor can leave it blank. */
+const withExcerptFlag = (story) => ({ ...story, excerptIsAuto: !story.excerpt || story.excerpt === autoExcerpt(story.content) });
+
 const localizeStoryCountry = (story, lang) => {
   if (story.country) story.country = localizeCountry(story.country, lang);
   return story;
@@ -90,7 +96,7 @@ router.get('/:id', auth.optional, async (req, res) => {
     story.views += 1;
   }
 
-  res.json(localizeStoryCountry(story, req.language));
+  res.json(localizeStoryCountry(withExcerptFlag(story), req.language));
 });
 
 router.post('/', auth, [...storyValidators(), body('countryId').isMongoId()], async (req, res) => {
@@ -117,7 +123,7 @@ router.post('/', auth, [...storyValidators(), body('countryId').isMongoId()], as
   res.status(201).json(story);
 });
 
-router.put('/:id', auth, storyValidators(true), async (req, res) => {
+router.put('/:id', auth, [...storyValidators(true), body('countryId').optional().isMongoId()], async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
 
@@ -125,13 +131,26 @@ router.put('/:id', auth, storyValidators(true), async (req, res) => {
   if (!story) return res.status(404).json({ message: req.t('stories.notFound') });
   if (!isOwner(story, req.user)) return res.status(403).json({ message: req.t('stories.notAuthorized') });
 
-  const data = cleanStoryInput(req.body);
-  Object.assign(story, data);
-  if (data.content !== undefined && data.excerpt === undefined) {
-    story.excerpt = htmlToText(data.content).slice(0, 300);
+  if (req.body.countryId !== undefined) {
+    if (!(await Country.exists({ _id: req.body.countryId }))) {
+      return res.status(404).json({ message: req.t('stories.countryNotFound') });
+    }
+    story.country = req.body.countryId;
   }
+
+  const data = cleanStoryInput(req.body);
+  const oldAuto = autoExcerpt(story.content);
+  const excerpt = data.excerpt !== undefined ? data.excerpt : story.excerpt;
+  Object.assign(story, data);
+  // A summary the author wrote is kept. One that is blank, or was made from the old text, follows the text.
+  story.excerpt = !excerpt || excerpt === oldAuto ? autoExcerpt(story.content) : excerpt;
   await story.save();
-  res.json(story);
+  await story.populate([
+    { path: 'author', select: 'username firstName lastName avatar bio' },
+    { path: 'country', select: 'name code flag continent' },
+    { path: 'comments.user', select: 'username firstName lastName avatar' },
+  ]);
+  res.json(localizeStoryCountry(withExcerptFlag(story.toObject()), req.language));
 });
 
 router.delete('/:id', auth, async (req, res) => {

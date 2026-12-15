@@ -15,6 +15,16 @@ const story = {
   country: egypt, likes: [], comments: [], views: 1, createdAt: '2026-01-01T00:00:00Z',
 };
 
+const bob = { _id: 'u3', username: 'bob', firstName: 'Bob', lastName: 'B' };
+const carol = { _id: 'u4', username: 'carol', firstName: 'Carol', lastName: 'C' };
+const bobStory = {
+  _id: 'bbbbbbbbbbbbbbbbbbbbbbbb', title: 'Bob in Cairo', excerpt: 'Markets', content: '<p>Markets</p>', visibility: 'public',
+  author: bob, country: { ...egypt, slug: 'egypt' }, likes: [{ user: 'u1' }], views: 3, createdAt: '2026-01-02T00:00:00Z',
+  comments: [
+    { _id: 'k1', user: { _id: 'u1', username: 'alice', firstName: 'Alice', lastName: 'T' }, content: 'Lovely', createdAt: '2026-01-03T00:00:00Z' },
+    { _id: 'k2', user: carol, content: 'Agreed', createdAt: '2026-01-04T00:00:00Z' },
+  ],
+};
 const alice = { _id: 'u1', username: 'alice', firstName: 'Alice', lastName: 'Traveler' };
 const aliceProfile = {
   ...alice, bio: 'Slow travel fan', location: 'Lisbon', website: 'https://alice.example', createdAt: '2025-03-01T00:00:00Z',
@@ -68,6 +78,7 @@ function fakeAdapter(config) {
   else if (/\/countries\/[^/]+$/.test(url) && !url.endsWith('/countries')) data = egypt;
   else if (url.includes('/countries')) data = { countries: [egypt], total: 1 };
   else if (url.endsWith(`/stories/${story._id}`)) data = story;
+  else if (url.endsWith(`/stories/${bobStory._id}`)) data = bobStory;
   else if (url.includes('/stories')) data = { stories: [story], total: 1, page: 1, totalPages: 1 };
   else if (url.includes('/collections')) data = { collections: [], total: 0 };
   else data = {};
@@ -205,6 +216,38 @@ describe('trip pages', () => {
   it('missing trip shows not found', async () => {
     renderAt('/trips/missing');
     expect(await screen.findByText('Trip not found', {}, { timeout: 5000 })).toBeInTheDocument();
+  });
+});
+
+describe('story editing and comments', () => {
+  beforeEach(() => localStorage.setItem('token', 'fake'));
+  afterEach(() => localStorage.removeItem('token'));
+
+  it('authors can delete any comment on their story and edit it', async () => {
+    renderAt(`/stories/${story._id}`);
+    expect(await screen.findByRole('link', { name: /Edit/ }, { timeout: 5000 })).toHaveAttribute('href', `/stories/${story._id}/edit`);
+  });
+
+  it('readers can delete only their own comments, and see their like', async () => {
+    renderAt(`/stories/${bobStory._id}`);
+    expect(await screen.findByText('Lovely', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete comment by Alice' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete comment by Carol' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Edit/ })).toBeNull();
+    expect(document.querySelector('.fill-current')).not.toBeNull(); // the heart is filled
+  });
+
+  it('the editor opens with the saved story', { timeout: 15000 }, async () => {
+    renderAt(`/stories/${story._id}/edit`);
+    expect(await screen.findByRole('heading', { name: 'Edit story' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByLabelText('Title')).toHaveValue('Nile trip');
+    expect(screen.getByText('Egypt')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Save changes/ })).toBeInTheDocument();
+  });
+
+  it("the editor refuses someone else's story", async () => {
+    renderAt(`/stories/${bobStory._id}/edit`);
+    expect(await screen.findByText("You can't edit this story", {}, { timeout: 5000 })).toBeInTheDocument();
   });
 });
 

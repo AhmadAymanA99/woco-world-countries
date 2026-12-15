@@ -6,9 +6,13 @@ This file tracks what has changed since the December 2026 review and what is sti
 
 ## Pick up here
 
-Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. That day Phase 3 was finished (trips, story editing, the attractions admin page) the SEO follow-ups shipped (link previews, real 404s and Arabic addresses), the world map's shapes now ship with the app, and sign-in moved from `localStorage` to httpOnly cookies (see [Done](#sign-in-cookies-15-december-2026)).
+Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. That day:
 
-**Next task:** **Phase 4: platform and performance** (see [Phase 4](#phase-4-platform-and-performance-about-1-week)), continuing with splitting the server and client dependencies.
+- Phase 3 was finished: trips, story editing and the attractions admin page.
+- The SEO follow-ups shipped: link previews, real 404s and Arabic addresses.
+- Phase 4 got going: the world map's shapes ship with the app, sign-in moved from `localStorage` to httpOnly cookies, and the API's packages are listed apart from the app's (see [Done](#separate-package-lists-15-december-2026)).
+
+**Next task:** **Phase 4: platform and performance** (see [Phase 4](#phase-4-platform-and-performance-about-1-week)), continuing with pagination.
 
 **Waiting on the owner:**
 
@@ -20,7 +24,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 93 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
+- **Tests:** 96 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
 - **Lint:** no errors and 12 warnings (see [Phase 5](#phase-5--quality-and-maintainability)).
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -180,6 +184,15 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
   - Old `localStorage` tokens are deleted when the app loads; nobody was signed in on the live site yet.
   - API tests sign in with the cookies: `register()` returns `session`, and `as(session)` sends the cookies plus the CSRF header.
 
+### Separate package lists (15 December 2026)
+
+- **Before:** `client/package.json` listed the API's packages and the React app's libraries together under `dependencies`, so running the API meant installing the whole app.
+- **Now:** `dependencies` holds only the 15 packages the API loads. The app's libraries moved to `devDependencies`, next to the build and test tools, because Vite bundles them into `build/` and the server never loads them.
+  - `npm ci --omit=dev` installs only the API: 32 MB and 137 packages, against 334 MB for everything. Checked by running the API from that install alone: sign-up, sign-in, stories, uploads and server-rendered pages all worked.
+  - `tests/dependencies.test.js` fails if a package the API loads is missing from `dependencies`, or if `dependencies` holds anything the API doesn't load. `mongodb-memory-server` is the one exception: the API loads it only on a developer's machine, when no database is set.
+- **Why not two packages:** that would mean moving most files and re-checking the Vercel setup, for little extra gain. Vercel installs everything to build either way, and its function bundler already ships only the files the API loads.
+- **Nothing changes on Vercel:** it still runs `npm install` (which includes `devDependencies`) and `npm run build`.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -205,7 +218,7 @@ Done on 15 December 2026, apart from one owner task:
 
 1. **Bundle the world map:** done on 15 December 2026 (see [Done](#world-map-shapes-15-december-2026)).
 2. **Login token storage:** done on 15 December 2026 (see [Done](#sign-in-cookies-15-december-2026)).
-3. **Split server and client dependencies (1 day):** `client/package.json` holds both the Express API and the React app. Split them into separate packages, or at least separate the lists, so each install is smaller.
+3. **Split server and client dependencies:** done on 15 December 2026 (see [Done](#separate-package-lists-15-december-2026)).
 4. **Pagination (1 day):** stories and collections are paginated. Check the remaining list pages (the countries list, trips and analytics) and add pagination where it's missing.
 
 ### Phase 5: quality and maintainability (ongoing)

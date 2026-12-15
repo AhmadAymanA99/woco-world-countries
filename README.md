@@ -32,7 +32,7 @@ A comprehensive web application for exploring countries, tracking travels, and b
 
 ### 🔐 User Authentication
 - **Secure Registration**: User account creation with validation
-- **Login System**: JWT-based authentication
+- **Login System**: sign-in kept in httpOnly cookies (a 15-minute access token and a refresh token), with CSRF protection
 - **Profile Management**: Update personal information and travel preferences
 - **Protected Routes**: Secure access to user-specific features
 
@@ -76,10 +76,16 @@ cd woco
 ```
 
 ### 2. Install Dependencies
-The frontend (Vite + React) and the API (Express) both live in `client/` and share one `package.json`:
+The frontend (Vite + React) and the API (Express) both live in `client/` and share one `package.json`, with two lists:
+
+- `dependencies`: only what the API needs at runtime.
+- `devDependencies`: everything for building and testing, including the React app's libraries (Vite bundles them into `client/build`).
+
 ```bash
-npm run install:client      # same as: cd client && npm install
+npm run install:client      # same as: cd client && npm install (everything)
 ```
+
+A test (`client/tests/dependencies.test.js`) fails if a package the API loads is missing from `dependencies`, or if `dependencies` holds anything the API doesn't load.
 Requires Node.js 20.19 or newer.
 
 ### 3. Environment Configuration
@@ -126,6 +132,8 @@ npm run build   # outputs client/build
 npm start       # starts the API
 ```
 
+To run only the API somewhere (no build, no tests), install just its packages: `cd client && npm ci --omit=dev`. That is about 32 MB instead of about 330 MB.
+
 ### 6. Tests and Lint
 ```bash
 npm test        # API tests (supertest + in-memory MongoDB) and page render tests
@@ -143,7 +151,9 @@ cd client && npm run make-admin -- someone@example.com
 
 ### Authentication
 - `POST /api/auth/register` - User registration
-- `POST /api/auth/login` - User login
+- `POST /api/auth/login` - User login (sets the sign-in cookies)
+- `POST /api/auth/refresh` - Renew the sign-in cookies
+- `POST /api/auth/logout` - Sign out this device
 - `GET /api/auth/me` - Get current user
 - `PUT /api/auth/profile` - Update user profile
 - `DELETE /api/auth/account` - Delete account and its data

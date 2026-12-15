@@ -546,6 +546,27 @@ describe('pages (link previews and 404s)', () => {
     expect((await request(app).get(`/collections/${col._id}`)).status).toBe(404);
   });
 
+  it('serves Arabic addresses in Arabic, linked to the English version', async () => {
+    const alice = await register('alice');
+    const col = (await request(app).post('/api/collections').set(as(alice.token)).send({ name: 'Nile' })).body;
+    await request(app).post(`/api/collections/${col._id}/countries/${egypt._id}`).set(as(alice.token));
+    const res = await request(app).get(`/ar/collections/${col._id}`);
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('<html lang="ar" dir="rtl">');
+    expect(res.text).toContain('<title>Nile | مجموعات ووكو</title>');
+    expect(meta(res.text, 'description')).toBe('دولة واحدة: مصر.');
+    expect(res.text).toContain(`<link rel="canonical" href="https://woco-world-countries.vercel.app/ar/collections/${col._id}" />`);
+    expect(res.text).toContain(`hreflang="en" href="https://woco-world-countries.vercel.app/collections/${col._id}"`);
+    expect(res.text).toContain('href="/ar/countries/egypt"');
+
+    const missing = await request(app).get('/ar/no/such/page');
+    expect(missing.status).toBe(404);
+    expect(missing.text).toContain('الصفحة غير موجودة');
+    const old = await request(app).get(`/ar/countries/${egypt._id}`);
+    expect(old.headers.location).toBe('/ar/countries/egypt');
+    expect(meta((await request(app).get('/ar/trips')).text, 'robots')).toBe('noindex');
+  });
+
   it('answers 404 for unknown pages, redirects old country IDs, and serves private pages unindexed', async () => {
     const unknown = await request(app).get('/no/such/page');
     expect(unknown.status).toBe(404);
@@ -577,5 +598,14 @@ describe('sitemap', () => {
     expect(locs.filter((u) => /\/countries\/[a-z0-9-]+$/.test(u)).length).toBeGreaterThanOrEqual(190);
     expect(locs.some((u) => u.endsWith('/countries/japan'))).toBe(true);
     expect(locs.some((u) => /\/(login|register|profile|my-world)$/.test(u))).toBe(false);
+  });
+
+  it('lists the Arabic version of each page, linked to the English one', async () => {
+    const res = await request(app).get('/sitemap.xml');
+    const locs = [...res.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(locs).toContain('https://woco-world-countries.vercel.app/ar');
+    expect(locs).toContain('https://woco-world-countries.vercel.app/ar/countries/japan');
+    expect(locs.filter((u) => u.includes('/ar/')).length).toBe(locs.filter((u) => !/\/ar(\/|$)/.test(u)).length - 1);
+    expect(res.text).toContain('<xhtml:link rel="alternate" hreflang="ar" href="https://woco-world-countries.vercel.app/ar/countries/japan"/>');
   });
 });

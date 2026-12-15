@@ -6,15 +6,9 @@ This file tracks what has changed since the December 2026 review and what is sti
 
 ## Pick up here
 
-Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. That day the trip detail page, story editing and the attractions admin page shipped, which finishes Phase 3 (see [Done](#trip-detail-page-15-december-2026)).
+Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. That day Phase 3 was finished (trips, story editing, the attractions admin page) and the SEO follow-ups shipped: link previews, real 404s and Arabic addresses (see [Done](#seo-follow-ups-15-december-2026)).
 
-**Next task, in priority order** (choose one to start):
-
-1. **SEO follow-ups:**
-   - link previews for stories, profiles and collections;
-   - a real 404 status;
-   - Arabic URLs.
-2. **Phase 4: platform and performance** (see [Phase 4](#phase-4-platform-and-performance-about-1-week)), starting with bundling the world map.
+**Next task:** **Phase 4: platform and performance** (see [Phase 4](#phase-4-platform-and-performance-about-1-week)), starting with bundling the world map.
 
 **Waiting on the owner:**
 
@@ -26,7 +20,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 72 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
+- **Tests:** 81 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
 - **Lint:** no errors and 12 warnings (see [Phase 5](#phase-5--quality-and-maintainability)).
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -145,6 +139,18 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
   - The country page shows changes straight away, but the server-rendered HTML that search engines read lists the top attractions as they were at the last deploy.
   - The API tests read the real Cloudinary keys from `config.env`. The upload test removes them first so it can't reach Cloudinary; any new upload test must do the same.
 
+### SEO follow-ups (15 December 2026)
+
+- **Link previews:** `/stories/:id`, `/u/:username` and `/collections/:id` are filled in on the server with their own title, description, image and structured data, so shared links show a real preview. Private or missing ones return 404; a private profile returns a plain, unindexed page.
+- **Real 404s:** unknown addresses and missing countries now return status 404 with a "Page not found" page. Old country-ID links return 301 to the slug. Signed-in pages (`/my-world`, `/trips`, `/admin/attractions`, and so on) return 200 but are marked noindex.
+  - How it works: Vercel serves prerendered files first; every other address now goes to the API (`routes/pages.js`) instead of straight to `index.html`. It fills the app's `index.html` with the page's tags.
+- **Arabic addresses:** every page has an Arabic version under `/ar` (`/ar/countries/japan`, `/ar/stories/...`).
+  - The address now decides the language, not a saved setting. The language button opens the same page in the other language and remembers the choice; a visitor who chose Arabic, or whose browser is Arabic on a first visit, is sent from an English address to its `/ar` version.
+  - Each page lists its English and Arabic versions (hreflang), and the sitemap lists both.
+  - The build prerenders 408 pages: 196 countries and 8 public pages in each language. `/ar` itself is `build/ar/index.html`.
+  - Shared code: `src/utils/langPath.js` (app) and `utils/langPath.js` (server); `utils/pageHtml.js` fills the HTML for both the build and the server.
+- **Small gap:** the app sets `og:locale` to `ar_SA` for Arabic, while the server-rendered HTML says `ar_AR`. Harmless, but worth unifying.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -162,10 +168,9 @@ Done on 15 December 2026: trips, story editing and the attractions admin page (s
 
 ### SEO follow-ups
 
-1. **Link previews for stories, profiles and collections (1 day):** fill in their title, description and image when the page is requested.
-2. **Real 404 status (half a day):** unknown pages and missing countries currently return 200.
-3. **Arabic URLs (2–3 days):** `/ar/...` pages, so the Arabic version can be indexed separately.
-4. **Search Console:** submit `https://woco-world-countries.vercel.app/sitemap.xml`. This needs the owner's Google account.
+Done on 15 December 2026, apart from one owner task:
+
+1. **Search Console:** submit `https://woco-world-countries.vercel.app/sitemap.xml`. This needs the owner's Google account.
 
 ### Phase 4: platform and performance (about 1 week)
 

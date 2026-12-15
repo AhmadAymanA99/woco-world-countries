@@ -1,27 +1,23 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import LanguageDetector from 'i18next-browser-languagedetector';
 
 import enTranslation from '../locales/en/translation.json';
 import arTranslation from '../locales/ar/translation.json';
+import { urlLanguage } from '../utils/langPath';
 
+// The address decides the language: /ar/… is Arabic, everything else English (see utils/langPath.js).
 i18n
-  .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources: {
       en: { translation: enTranslation },
       ar: { translation: arTranslation },
     },
+    lng: typeof window === 'undefined' ? 'en' : urlLanguage(window.location.pathname),
     fallbackLng: 'en',
     useSuspense: false,
     interpolation: {
       escapeValue: false,
-    },
-    detection: {
-      order: ['localStorage', 'navigator'],
-      lookupLocalStorage: 'woco-lang',
-      caches: ['localStorage'],
     },
   });
 

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { pathFor } from '../utils/langPath';
 
 export const SEO = ({
   title,
@@ -65,7 +66,9 @@ export const SEO = ({
       if (element) element.remove();
     };
 
-    const fullUrl = `${baseUrl}${url}`;
+    // Each language has its own address: /countries/japan and /ar/countries/japan.
+    const lang = i18n.language === 'ar' ? 'ar' : 'en';
+    const fullUrl = `${baseUrl}${pathFor(lang, url)}`;
     // A null image (e.g. a story with no cover by an author with no avatar) falls back to the logo.
     const img = image || '/og-image.png';
     const fullImage = img.startsWith('http') ? img : `${baseUrl}${img}`;
@@ -78,11 +81,10 @@ export const SEO = ({
     removeLinkTag('canonical');
     updateLinkTag('canonical', fullUrl);
 
-    // No hreflang: English and Arabic share one URL (the language is a browser setting),
-    // so alternate links would wrongly claim a separate Arabic page.
-    removeLinkTag('alternate', 'en');
-    removeLinkTag('alternate', 'ar');
-    removeLinkTag('alternate', 'x-default');
+    // Point search engines at the other language's version of this page.
+    updateLinkTag('alternate', `${baseUrl}${pathFor('en', url)}`, { hreflang: 'en' });
+    updateLinkTag('alternate', `${baseUrl}${pathFor('ar', url)}`, { hreflang: 'ar' });
+    updateLinkTag('alternate', `${baseUrl}${pathFor('en', url)}`, { hreflang: 'x-default' });
 
     // Open Graph
     updateOGTag('og:type', type);
@@ -101,7 +103,8 @@ export const SEO = ({
     updateMetaTag('twitter:image', fullImage);
 
     // HTML lang attribute
-    document.documentElement.setAttribute('lang', i18n.language === 'ar' ? 'ar' : 'en');
+    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
   }, [resolvedTitle, resolvedDescription, image, type, url, resolvedKeywords, resolvedAuthor, defaultTitle, siteName, baseUrl, i18n.language]);
 
   return null;

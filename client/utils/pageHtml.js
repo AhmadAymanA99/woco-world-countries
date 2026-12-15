@@ -2,6 +2,8 @@
 // tags (Open Graph, Twitter), structured data and optional static content in #root.
 // Used at build time by scripts/prerender.js and at request time by routes/pages.js.
 
+const { pathFor } = require('./langPath');
+
 const SITE = (process.env.SITE_URL || process.env.VITE_APP_URL || 'https://woco-world-countries.vercel.app').replace(/\/$/, '');
 const DEFAULT_IMAGE = `${SITE}/og-image.png`;
 
@@ -17,13 +19,15 @@ const clip = (text, max = 160) => {
 /**
  * @param {string} template the built index.html
  * @param {object} page
- *   urlPath, title, description, image, type ('website' | 'article' | 'profile'),
- *   jsonLd (array), body (HTML for #root), noindex (keeps the page out of search results;
- *   no canonical or og:url is written then)
+ *   urlPath (the page's address without a language prefix), lang ('en' | 'ar'), title,
+ *   description, image, type ('website' | 'article' | 'profile'), jsonLd (array),
+ *   body (HTML for #root), noindex (keeps the page out of search results; no canonical,
+ *   og:url or language alternates are written then)
  */
-function renderPage(template, { urlPath, title, description, image = DEFAULT_IMAGE, type = 'website', jsonLd = [], body = '', noindex = false }) {
-  const url = `${SITE}${urlPath}`;
+function renderPage(template, { urlPath, lang = 'en', title, description, image = DEFAULT_IMAGE, type = 'website', jsonLd = [], body = '', noindex = false }) {
+  const url = `${SITE}${pathFor(lang, urlPath)}`;
   let html = template;
+  html = html.replace(/<html[^>]*>/, lang === 'ar' ? '<html lang="ar" dir="rtl">' : '<html lang="en">');
   const setMeta = (attr, key, value) => {
     const re = new RegExp(`<meta ${attr}="${key.replace(/[:]/g, '\\:')}" content="[^"]*"\\s*/?>`);
     const tag = `<meta ${attr}="${key}" content="${esc(value)}" />`;
@@ -42,6 +46,7 @@ function renderPage(template, { urlPath, title, description, image = DEFAULT_IMA
   setMeta('name', 'twitter:title', title);
   setMeta('name', 'twitter:description', description);
   setMeta('name', 'twitter:image', image);
+  setMeta('property', 'og:locale', lang === 'ar' ? 'ar_AR' : 'en_US');
   html = html.replace(/\s*<link rel="canonical"[^>]*>/, '');
   if (noindex) {
     dropMeta('property', 'og:url');
@@ -50,7 +55,10 @@ function renderPage(template, { urlPath, title, description, image = DEFAULT_IMA
   } else {
     setMeta('property', 'og:url', url);
     setMeta('name', 'twitter:url', url);
-    html = html.replace('</head>', `    <link rel="canonical" href="${url}" />\n  </head>`);
+    const alternates = [['en', 'en'], ['ar', 'ar'], ['x-default', 'en']]
+      .map(([hreflang, l]) => `    <link rel="alternate" hreflang="${hreflang}" href="${SITE}${pathFor(l, urlPath)}" />`)
+      .join('\n');
+    html = html.replace('</head>', `    <link rel="canonical" href="${url}" />\n${alternates}\n  </head>`);
   }
   if (image !== DEFAULT_IMAGE) {
     // Other images are not the 512×512 logo: drop the fixed dimensions.
@@ -63,10 +71,10 @@ function renderPage(template, { urlPath, title, description, image = DEFAULT_IMA
   return html;
 }
 
-const breadcrumb = (items) => ({
+const breadcrumb = (items, lang = 'en') => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
-  itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${p}` })),
+  itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${pathFor(lang, p)}` })),
 });
 
 /** Static summary shown before the app loads, and to crawlers that don't run JavaScript. */

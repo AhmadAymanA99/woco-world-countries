@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
+import { pathFor, LANG_STORAGE_KEY } from '../utils/langPath';
 import { 
   Globe, 
   MapPin, 
@@ -64,6 +65,17 @@ const Navbar = () => {
 
   const isActive = (path) => location.pathname === path;
   const startsWith = (path) => location.pathname.startsWith(path);
+
+  // Each language has its own address (/ar/… for Arabic), so switching opens the same page there.
+  const switchLanguage = () => {
+    const next = i18n.language === 'ar' ? 'en' : 'ar';
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, next);
+    } catch {
+      // storage blocked: the address alone still sets the language
+    }
+    window.location.assign(pathFor(next, location.pathname) + location.search + location.hash);
+  };
 
   // Main navigation items (public)
   const mainNavItems = [
@@ -144,7 +156,7 @@ const Navbar = () => {
               {theme === 'dark' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
             </button>
             <button
-              onClick={() => i18n.changeLanguage(i18n.language === 'ar' ? 'en' : 'ar')}
+              onClick={switchLanguage}
               className={`${iconBtn} text-xs font-bold`}
               aria-label={i18n.language === 'ar' ? t('nav.langEnglish') : t('nav.langArabic')}
             >
@@ -333,7 +345,7 @@ const Navbar = () => {
                   <span>{theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}</span>
                 </button>
                 <button
-                  onClick={() => i18n.changeLanguage(i18n.language === 'ar' ? 'en' : 'ar')}
+                  onClick={switchLanguage}
                   className="w-full px-3 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors font-medium text-center text-sm"
                 >
                   {i18n.language === 'ar' ? t('nav.langEnglish') : t('nav.langArabic')}

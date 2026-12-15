@@ -61,8 +61,10 @@ const httpError = (config, status, data) =>
   Promise.reject(Object.assign(new Error(`HTTP ${status}`), { response: { status, data, headers: {}, config }, config }));
 
 // Fake API: answer by URL so pages render with data instead of network errors.
+const requested = []; // every URL asked for, newest last
 function fakeAdapter(config) {
   const url = config.url;
+  requested.push(url);
   if (url.endsWith('/social/profile/alice')) return Promise.resolve({ data: aliceProfile, status: 200, statusText: 'OK', headers: {}, config });
   if (url.endsWith('/social/profile/secret')) {
     return httpError(config, 403, { profile: { _id: 'u2', username: 'secret', firstName: 'Sam', lastName: 'Hidden', profileVisibility: 'private' } });
@@ -124,6 +126,16 @@ describe('public pages render with the upgraded stack', () => {
   it('countries list', async () => {
     renderAt('/countries');
     expect(await screen.findAllByText(/Egypt/, {}, { timeout: 5000 })).not.toHaveLength(0);
+  });
+
+  it('countries list takes its continent from the address, and the filter changes it', async () => {
+    renderAt('/countries?continent=Europe');
+    const filter = await screen.findByDisplayValue('Europe', {}, { timeout: 5000 });
+    await waitFor(() => expect(requested.some((u) => u.endsWith('/countries/continent/Europe'))).toBe(true));
+    requested.length = 0;
+    fireEvent.change(filter, { target: { value: 'all' } });
+    expect(await screen.findByDisplayValue('All Continents')).toBeInTheDocument();
+    await waitFor(() => expect(requested.some((u) => /\/countries$/.test(u))).toBe(true));
   });
 
   it('login and register forms', async () => {

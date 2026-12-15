@@ -64,7 +64,7 @@ const TravelTimeline = () => {
                                 </div>
 
                                 <div className="space-y-6 ms-8">
-                                    {groupedByYear[year].map((visit, index) => (
+                                    {groupedByYear[year].map((visit) => (
                                         <div key={visit._id} className="relative">
                                             {/* Timeline dot */}
                                             <div className="absolute -start-11 top-6 w-6 h-6 bg-primary-600 dark:bg-primary-500 rounded-full border-4 border-white dark:border-gray-800 shadow-md dark:shadow-gray-900/50"></div>

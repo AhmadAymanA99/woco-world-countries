@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { countriesAPI } from "../utils/api";
@@ -10,72 +10,35 @@ import { localizeName, localizeContinent } from '../utils/format';
 import useDebouncedValue from '../utils/useDebouncedValue';
 import { countryPath } from '../utils/countryPath';
 
-const Countries = () => {
+const formatNumber = (num, lang) => new Intl.NumberFormat(lang === 'ar' ? 'ar-SA' : 'en-US').format(num);
+
+// 1.2B / 34M style, or "1.2 مليار" in Arabic.
+const formatAbbr = (num, t, lang) => {
+    if (lang === 'ar') {
+        const ar = (n) => new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 1 }).format(n);
+        if (num >= 1000000000) return `${ar(num / 1000000000)} ${t('common.billion')}`;
+        if (num >= 1000000) return `${ar(num / 1000000)} ${t('common.million')}`;
+        if (num >= 1000) return `${ar(num / 1000)} ${t('common.thousand')}`;
+        return formatNumber(num, lang);
+    }
+    if (num >= 1e12) return `${(num / 1e12).toFixed(1)}T`;
+    if (num >= 1000000000) return `${(num / 1000000000).toFixed(1)}B`;
+    if (num >= 1000000) return `${Math.round(num / 1000000)}M`;
+    if (num >= 1000) return `${Math.round(num / 1000)}K`;
+    return formatNumber(num, lang);
+};
+
+const SortButton = ({ field, sortBy, sortOrder, onSort, children }) => (
+    <button onClick={() => onSort(field)} className={`flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${sortBy === field ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900" : "text-gray-600 hover:bg-gray-900/5 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white"}`}>
+        <span>{children}</span>
+        {sortBy === field && (sortOrder === "asc" ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />)}
+    </button>
+);
+
+const CountryCard = ({ country }) => {
     const { t, i18n } = useTranslation();
-    const fmtNum = (num) => new Intl.NumberFormat(i18n.language === 'ar' ? 'ar-SA' : 'en-US').format(num);
-
-    const fmtAbbr = (num) => {
-        if (i18n.language === 'ar') {
-            if (num >= 1000000000) return `${new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 1 }).format(num / 1000000000)} ${t('common.billion')}`;
-            if (num >= 1000000) return `${new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 1 }).format(num / 1000000)} ${t('common.million')}`;
-            if (num >= 1000) return `${new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 1 }).format(num / 1000)} ${t('common.thousand')}`;
-            return fmtNum(num);
-        }
-        if (num >= 1e12) return `${(num / 1e12).toFixed(1)}T`;
-        if (num >= 1000000000) return `${(num / 1000000000).toFixed(1)}B`;
-        if (num >= 1000000) return `${Math.round(num / 1000000)}M`;
-        if (num >= 1000) return `${Math.round(num / 1000)}K`;
-        return fmtNum(num);
-    };
-
-    const [searchParams, setSearchParams] = useSearchParams();
-    const continentFromUrl = searchParams.get("continent");
-
-    const [searchTerm, setSearchTerm] = useState(() => searchParams.get("q") || "");
-    const debouncedSearch = useDebouncedValue(searchTerm.trim(), 300);
-    const [selectedContinent, setSelectedContinent] = useState(continentFromUrl || "all");
-    const [sortBy, setSortBy] = useState("name");
-    const [sortOrder, setSortOrder] = useState("asc");
-    const [viewMode, setViewMode] = useState("grid");
-
-    // Sync state with URL parameter
-    useEffect(() => {
-        if (continentFromUrl) {
-            setSelectedContinent(continentFromUrl);
-        } else {
-            setSelectedContinent("all");
-        }
-    }, [continentFromUrl]);
-
-    const { data: continentsData } = useQuery({ queryKey: ["continents"], queryFn: countriesAPI.getContinents });
-
-    const { data: countriesData, isLoading, isError: countriesError, refetch: refetchCountries } = useQuery({ queryKey: ["countries", selectedContinent, sortBy, sortOrder, debouncedSearch], queryFn: () => {
-        if (debouncedSearch) {
-            return countriesAPI.search(debouncedSearch, 50);
-        }
-        if (selectedContinent !== "all") {
-            return countriesAPI.getByContinent(selectedContinent, { sortBy, sortOrder });
-        }
-        return countriesAPI.getAll({ continent: selectedContinent, sortBy, sortOrder });
-    } });
-
-    const handleSort = (field) => {
-        if (sortBy === field) {
-            setSortOrder(sortOrder === "asc" ? "desc" : "asc");
-        } else {
-            setSortBy(field);
-            setSortOrder("asc");
-        }
-    };
-
-    const SortButton = ({ field, children }) => (
-        <button onClick={() => handleSort(field)} className={`flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${sortBy === field ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900" : "text-gray-600 hover:bg-gray-900/5 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white"}`}>
-            <span>{children}</span>
-            {sortBy === field && (sortOrder === "asc" ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />)}
-        </button>
-    );
-
-    const CountryCard = ({ country }) => (
+    const fmtAbbr = (num) => formatAbbr(num, t, i18n.language);
+    return (
         <Link to={countryPath(country)} className="group block">
             <div className="flag-frame aspect-[3/2] shadow-soft transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lift">
                 <img src={country.flag} alt={t('countries.flagAlt', { name: localizeName(country.name) })} loading="lazy" className="h-full w-full object-cover" />
@@ -102,8 +65,12 @@ const Countries = () => {
             </div>
         </Link>
     );
+};
 
-    const CountryListItem = ({ country }) => (
+const CountryListItem = ({ country }) => {
+    const { t, i18n } = useTranslation();
+    const fmtAbbr = (num) => formatAbbr(num, t, i18n.language);
+    return (
         <Link to={countryPath(country)} className="group flex flex-col justify-between gap-3 border-b border-gray-200 px-2 py-3.5 transition-colors hover:bg-white md:flex-row md:items-center dark:border-gray-800 dark:hover:bg-gray-900">
             <div className="flex items-center gap-4 flex-1 min-w-0">
                 <img src={country.flag} alt={t('countries.flagAlt', { name: country.name })} loading="lazy" className="h-8 w-12 shrink-0 rounded-md object-cover ring-1 ring-gray-900/10 dark:ring-white/10" />
@@ -120,6 +87,43 @@ const Countries = () => {
             </div>
         </Link>
     );
+};
+
+const Countries = () => {
+    const { t, i18n } = useTranslation();
+    const fmtNum = (num) => formatNumber(num, i18n.language);
+
+    const [searchParams, setSearchParams] = useSearchParams();
+    const continentFromUrl = searchParams.get("continent");
+
+    const [searchTerm, setSearchTerm] = useState(() => searchParams.get("q") || "");
+    const debouncedSearch = useDebouncedValue(searchTerm.trim(), 300);
+    // The address (?continent=) holds the filter, so links and Back keep it.
+    const selectedContinent = continentFromUrl || "all";
+    const [sortBy, setSortBy] = useState("name");
+    const [sortOrder, setSortOrder] = useState("asc");
+    const [viewMode, setViewMode] = useState("grid");
+
+    const { data: continentsData } = useQuery({ queryKey: ["continents"], queryFn: countriesAPI.getContinents });
+
+    const { data: countriesData, isLoading, isError: countriesError, refetch: refetchCountries } = useQuery({ queryKey: ["countries", selectedContinent, sortBy, sortOrder, debouncedSearch], queryFn: () => {
+        if (debouncedSearch) {
+            return countriesAPI.search(debouncedSearch, 50);
+        }
+        if (selectedContinent !== "all") {
+            return countriesAPI.getByContinent(selectedContinent, { sortBy, sortOrder });
+        }
+        return countriesAPI.getAll({ continent: selectedContinent, sortBy, sortOrder });
+    } });
+
+    const handleSort = (field) => {
+        if (sortBy === field) {
+            setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+        } else {
+            setSortBy(field);
+            setSortOrder("asc");
+        }
+    };
 
     return (
         <div className="space-y-8">
@@ -152,13 +156,12 @@ const Countries = () => {
                             value={selectedContinent}
                             onChange={(e) => {
                                 const value = e.target.value;
-                                setSelectedContinent(value);
-                                if (value === "all") {
-                                    searchParams.delete("continent");
-                                } else {
-                                    searchParams.set("continent", value);
-                                }
-                                setSearchParams(searchParams);
+                                setSearchParams((current) => {
+                                    const next = new URLSearchParams(current);
+                                    if (value === "all") next.delete("continent");
+                                    else next.set("continent", value);
+                                    return next;
+                                });
                             }}
                             className="input-field"
                         >
@@ -173,10 +176,10 @@ const Countries = () => {
 
                     {/* Sort Options */}
                     <div className="flex items-center gap-1 overflow-x-auto">
-                        <SortButton field="name">{t('countries.sortName')}</SortButton>
-                        <SortButton field="continent">{t('countries.sortContinent')}</SortButton>
-                        <SortButton field="population">{t('countries.sortPopulation')}</SortButton>
-                        <SortButton field="gdp">{t('countries.sortGdp')}</SortButton>
+                        <SortButton field="name" sortBy={sortBy} sortOrder={sortOrder} onSort={handleSort}>{t('countries.sortName')}</SortButton>
+                        <SortButton field="continent" sortBy={sortBy} sortOrder={sortOrder} onSort={handleSort}>{t('countries.sortContinent')}</SortButton>
+                        <SortButton field="population" sortBy={sortBy} sortOrder={sortOrder} onSort={handleSort}>{t('countries.sortPopulation')}</SortButton>
+                        <SortButton field="gdp" sortBy={sortBy} sortOrder={sortOrder} onSort={handleSort}>{t('countries.sortGdp')}</SortButton>
                     </div>
 
                     {/* View Mode */}

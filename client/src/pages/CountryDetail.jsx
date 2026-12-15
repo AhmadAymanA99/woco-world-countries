@@ -148,19 +148,14 @@ const CountryDetail = () => {
 
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedAttraction, setSelectedAttraction] = useState(null);
-  const [mapView, setMapView] = useState(false);
-
-  // Show map by default if there are attractions with coordinates
-  useEffect(() => {
-    if (country?.data?.touristAttractions) {
-      const hasAttractionsWithCoords = country.data.touristAttractions.some(
-        a => a.coordinates?.latitude && a.coordinates?.longitude
-      );
-      if (hasAttractionsWithCoords) {
-        setMapView(true);
-      }
-    }
-  }, [country?.data]);
+  // Map or list: the map by default when some attraction has coordinates,
+  // until the visitor picks one. The pick applies to this country only.
+  const [mapPick, setMapPick] = useState({ countryId: null, map: false });
+  const hasAttractionsWithCoords = Boolean(country?.data?.touristAttractions?.some(
+    a => a.coordinates?.latitude && a.coordinates?.longitude
+  ));
+  const mapView = mapPick.countryId === countryId ? mapPick.map : hasAttractionsWithCoords;
+  const setMapView = (map) => setMapPick({ countryId, map });
 
   const [imageErrors, setImageErrors] = useState(new Set());
 

@@ -12,7 +12,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - The SEO follow-ups shipped: link previews, real 404s and Arabic addresses.
 - Phase 4 was finished: the world map's shapes ship with the app, sign-in moved from `localStorage` to httpOnly cookies, the API's packages are listed apart from the app's, and every long list loads a page at a time (see [Done](#pagination-15-december-2026)).
 
-**Next task:** **Phase 5: quality and maintainability** (see [Phase 5](#phase-5-quality-and-maintainability-ongoing)). CI is done; next is clearing the 12 lint warnings.
+**Next task:** **Phase 5: quality and maintainability** (see [Phase 5](#phase-5-quality-and-maintainability-ongoing)). CI and the lint warnings are done; next is shared error handling in the API routes.
 
 **Waiting on the owner:**
 
@@ -25,7 +25,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
 - **Tests:** 100 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
-- **Lint:** no errors and 12 warnings (see [Phase 5](#phase-5--quality-and-maintainability)).
+- **Lint:** no errors and no warnings; `npm run lint` fails on any warning (`--max-warnings 0`), so CI keeps it that way.
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
 ## Done
@@ -213,10 +213,21 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 ### CI (15 December 2026)
 
 - **What:** `.github/workflows/ci.yml` runs on every push to `main`, on pull requests, and by hand (Actions tab, "Run workflow"). Two jobs, on Ubuntu 24.04 with the Node version from `client/package.json`:
-  - **Lint, test and build:** `npm ci`, `npm run lint`, `npm test`, `npm run build`. The in-memory MongoDB download is cached between runs. Lint warnings don't fail the run; errors do.
+  - **Lint, test and build:** `npm ci`, `npm run lint`, `npm test`, `npm run build`. The in-memory MongoDB download is cached between runs. Lint fails on any warning or error.
   - **API runs from a production install:** `npm ci --omit=dev`, then `scripts/smoke-api.js` starts the API on the seed data and checks `/api/health`, two country endpoints and the sitemap.
 - **Status:** shown by the badge at the top of the README and next to each commit on GitHub.
 - **Limit:** Vercel still deploys `main` straight away, so CI reports problems rather than stopping them. To make production wait for CI, the owner can turn on Vercel's Deployment Checks (project settings, choosing the two CI jobs); until then, a red run means fix forward or roll back in Vercel.
+
+### Lint warnings (15 December 2026)
+
+- **Before:** 12 warnings, with two React hooks rules turned down to warnings so they wouldn't fail the build.
+- **Fixed:**
+  - Countries page: the continent filter is read straight from the address (`?continent=`) instead of copied into state by an effect. Changing it keeps the other parts of the address. The sort buttons, country cards and list rows moved out of the page component, so they're no longer recreated on every render, which also stopped every card being rebuilt on each keystroke in search.
+  - Country page: map or list view is worked out from the data (map when an attraction has coordinates) unless the visitor picks one; the pick applies to that country only.
+  - Network banner: the "dismissed" flag resets during render when the server is back, instead of in an effect.
+  - Unused variables in CompareCountries, TravelTimeline, Register and `utils/localizeCountry.js`.
+- **Now:** the two React hooks rules are back at their recommended level, and `npm run lint` runs with `--max-warnings 0`, so CI fails on any new warning.
+- **Test:** the Countries render test checks that the continent comes from the address and that the filter changes it.
 
 ## Open operations tasks
 
@@ -249,7 +260,7 @@ Done on 15 December 2026, apart from one owner task:
 ### Phase 5: quality and maintainability (ongoing)
 
 1. **CI:** done on 15 December 2026 (see [Done](#ci-15-december-2026)).
-2. **Lint warnings (half a day):** clear the 12 remaining warnings. Most are React hooks rules (`set-state-in-effect`, `static-components`), which are set to warn rather than fail.
+2. **Lint warnings:** done on 15 December 2026 (see [Done](#lint-warnings-15-december-2026)).
 3. **Shared error handling (1 day):** add an `asyncHandler` wrapper and shared validation rules, replacing the repeated try/catch blocks in the routes.
 4. **Split large files (1–2 days):**
    - `src/pages/CountryDetail.jsx` (1,034 lines): split into section components.

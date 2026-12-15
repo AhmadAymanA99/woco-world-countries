@@ -179,7 +179,7 @@ const CompareCountries = () => {
 
           {selectedCountries.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              {selectedCountries.map((country, index) => (
+              {selectedCountries.map((country) => (
                 <div
                   key={country._id}
                   className="flex items-center gap-2 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg px-3 py-2"
@@ -221,7 +221,7 @@ const CompareCountries = () => {
               <thead>
                 <tr className="border-b">
                   <th className="text-start p-3">{t('compare.property')}</th>
-                  {comparisonData.data.map((country, index) => (
+                  {comparisonData.data.map((country) => (
                     <th key={country._id} className="text-start p-3">
                       <div className="flex items-center gap-2">
                         <img src={country.flag} alt={country.name} className="w-6 h-4 object-cover rounded-sm" />

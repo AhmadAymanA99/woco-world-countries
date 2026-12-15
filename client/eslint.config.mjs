@@ -21,9 +21,6 @@ export default [
       // JSX identifiers count as used (no eslint-plugin-react needed for this).
       'no-unused-vars': ['warn', { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^_', caughtErrors: 'none' }],
       'react-refresh/only-export-components': 'off',
-      // React Compiler advisories on pre-existing code; tracked as warnings for now.
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/static-components': 'warn',
     },
   },
   {

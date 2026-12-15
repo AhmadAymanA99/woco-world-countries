@@ -1019,11 +1019,6 @@ function localizeCountry(country, lang) {
   const countryJson = loadArabicData();
   const countryName = country.name;
 
-  const localize = (value, map) => {
-    if (!value) return value;
-    return map[value] || value;
-  };
-
   const localizeArray = (arr, map) => {
     if (!arr || !Array.isArray(arr)) return arr;
     return arr.map(item => map[item] || item);

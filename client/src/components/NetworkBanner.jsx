@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { WifiOff, ServerOff, X } from 'lucide-react';
 import { useNetworkStatus } from '../contexts/NetworkStatusContext';
@@ -8,11 +8,9 @@ const NetworkBanner = () => {
   const { isOnline, isBackendOnline } = useNetworkStatus();
   const [dismissed, setDismissed] = useState(false);
 
-  useEffect(() => {
-    if (isOnline && isBackendOnline) {
-      setDismissed(false);
-    }
-  }, [isOnline, isBackendOnline]);
+  // Once the server is back, forget the dismissal so the next outage shows again.
+  // (Adjusting state during render, not in an effect: React re-renders at once.)
+  if (dismissed && isOnline && isBackendOnline) setDismissed(false);
 
   const showOffline = !isOnline;
   const showBackendDown = isOnline && !isBackendOnline && !dismissed;

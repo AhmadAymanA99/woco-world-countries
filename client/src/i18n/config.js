@@ -31,6 +31,9 @@ export async function loadLanguage(lang) {
   if (!loaders[lang] || i18n.hasResourceBundle(lang, 'translation')) return;
   const { default: messages } = await loaders[lang]();
   i18n.addResourceBundle(lang, 'translation', messages);
+  // i18next started before these messages existed, so it settled on English as the
+  // resolved language, and i18n.dir() (the page's text direction) said 'ltr'. Resolve again.
+  if (i18n.language === lang) await i18n.changeLanguage(lang);
 }
 
 export default i18n;

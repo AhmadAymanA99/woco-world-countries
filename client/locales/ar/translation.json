@@ -2,14 +2,10 @@
   "auth": {
     "registerSuccess": "تم تسجيل المستخدم بنجاح",
     "emailOrUsernameExists": "المستخدم بهذا البريد الإلكتروني أو اسم المستخدم موجود بالفعل",
-    "serverErrorRegistration": "خطأ في الخادم أثناء التسجيل",
     "invalidCredentials": "بيانات الدخول غير صحيحة",
     "loginSuccess": "تم تسجيل الدخول بنجاح",
-    "serverErrorLogin": "خطأ في الخادم أثناء تسجيل الدخول",
-    "serverError": "خطأ في الخادم",
     "usernameTaken": "اسم المستخدم مستخدم بالفعل",
     "profileUpdated": "تم تحديث الملف الشخصي بنجاح",
-    "serverErrorDeletion": "خطأ في الخادم أثناء حذف الحساب",
     "accountDeleted": "تم حذف الحساب وجميع البيانات المرتبطة بنجاح",
     "sessionExpired": "انتهت جلستك. يُرجى تسجيل الدخول مرة أخرى.",
     "loggedOut": "تم تسجيل الخروج"
@@ -21,7 +17,6 @@
     "someCountriesNotFound": "بعض الدول غير موجودة"
   },
   "users": {
-    "serverError": "خطأ في الخادم",
     "countryNotFound": "الدولة غير موجودة",
     "visitedAdded": "تمت إضافة الدولة إلى قائمة الزيارة",
     "visitUpdated": "تم تحديث سجل الزيارة",
@@ -48,28 +43,26 @@
     "commentDeleted": "تم حذف التعليق"
   },
   "trips": {
-    "serverError": "خطأ في الخادم",
     "notFound": "الرحلة غير موجودة",
     "deleted": "تم حذف الرحلة",
     "countryNotFound": "الدولة غير موجودة",
-    "countryAlreadyAdded": "هذه الدولة موجودة بالفعل في الرحلة"
+    "countryAlreadyAdded": "هذه الدولة موجودة بالفعل في الرحلة",
+    "endBeforeStart": "يجب أن يكون تاريخ النهاية بعد تاريخ البداية",
+    "tooManyCountries": "يمكن أن تضم الرحلة {{max}} دولة كحد أقصى"
   },
   "collections": {
-    "serverError": "خطأ في الخادم",
     "notFound": "المجموعة غير موجودة",
     "notAuthorized": "غير مصرح",
     "deleted": "تم حذف المجموعة",
-    "countryNotFound": "الدولة غير موجودة"
+    "countryNotFound": "الدولة غير موجودة",
+    "tooManyCountries": "يمكن أن تضم المجموعة {{max}} دولة كحد أقصى."
   },
   "social": {
     "userNotFound": "المستخدم غير موجود",
-    "serverError": "خطأ في الخادم",
     "cannotFollowSelf": "لا يمكن متابعة نفسك",
     "profilePrivate": "هذا الملف الشخصي خاص"
   },
-  "analytics": {
-    "serverError": "خطأ في الخادم"
-  },
+  "analytics": {},
   "attractions": {
     "countryNotFound": "الدولة غير موجودة",
     "serverError": "خطأ في الخادم",
@@ -114,6 +107,7 @@
     "tooManyRequests": "طلبات كثيرة جداً، يرجى المحاولة لاحقاً",
     "fileTooLarge": "الملف كبير جداً (الحد الأقصى 5 ميجابايت)",
     "uploadsUnavailable": "رفع الصور غير مُفعّل على هذا الخادم",
-    "databaseUnavailable": "قاعدة البيانات غير متاحة حالياً. يرجى المحاولة لاحقاً."
+    "databaseUnavailable": "قاعدة البيانات غير متاحة حالياً. يرجى المحاولة لاحقاً.",
+    "alreadyExists": "هذا موجود بالفعل."
   }
 }

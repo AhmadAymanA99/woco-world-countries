@@ -144,6 +144,11 @@ async function connectDB() {
       return false;
     }
   }
+  // Mongoose builds each model's indexes (unique usernames and emails, session
+  // expiry...) in the background and drops any failure silently; say so instead.
+  for (const name of mongoose.modelNames()) {
+    mongoose.model(name).init().catch((err) => console.error(`Index build failed for ${name}:`, err.message));
+  }
   try {
     await seedIfEmpty();
   } catch (seedErr) {
@@ -221,8 +226,17 @@ app.use((err, req, res, next) => {
   if (err.name === 'CastError') {
     return res.status(400).json({ message: req.t('validation.invalidId') });
   }
+  // Mongoose schema checks (required, enum, maxlength...) the route didn't catch first.
+  if (err.name === 'ValidationError' && err.errors) {
+    const errors = Object.values(err.errors).map((e) => ({ path: e.path, msg: e.message }));
+    return res.status(400).json({ message: errors[0]?.msg || err.message, errors });
+  }
+  // Unique index clash, e.g. two sign-ups racing for the same username.
+  if (err.code === 11000) {
+    return res.status(409).json({ message: req.t('server.alreadyExists') });
+  }
   const status = err.status || err.statusCode || 500;
-  if (status >= 500) console.error(err);
+  if (status >= 500) console.error(`${req.method} ${req.originalUrl} failed:`, err);
   res.status(status).json({
     message: status >= 500 ? req.t('server.somethingWentWrong') : err.message,
     ...(process.env.NODE_ENV === 'development' && status >= 500 ? { error: err.message } : {}),

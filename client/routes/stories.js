@@ -1,5 +1,6 @@
 const express = require('express');
-const { body, validationResult } = require('express-validator');
+const { body } = require('express-validator');
+const { rejectInvalid } = require('../middleware/validate');
 const Story = require('../models/Story');
 const Country = require('../models/Country');
 const auth = require('../middleware/auth');
@@ -93,10 +94,7 @@ router.get('/:id', auth.optional, async (req, res) => {
   res.json(localizeStoryCountry(withExcerptFlag(story), req.language));
 });
 
-router.post('/', auth, [...storyValidators(), body('countryId').isMongoId()], async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
-
+router.post('/', auth, [...storyValidators(), body('countryId').isMongoId()], rejectInvalid, async (req, res) => {
   const country = await Country.exists({ _id: req.body.countryId });
   if (!country) return res.status(404).json({ message: req.t('stories.countryNotFound') });
 
@@ -117,10 +115,7 @@ router.post('/', auth, [...storyValidators(), body('countryId').isMongoId()], as
   res.status(201).json(story);
 });
 
-router.put('/:id', auth, [...storyValidators(true), body('countryId').optional().isMongoId()], async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
-
+router.put('/:id', auth, [...storyValidators(true), body('countryId').optional().isMongoId()], rejectInvalid, async (req, res) => {
   const story = await Story.findById(req.params.id);
   if (!story) return res.status(404).json({ message: req.t('stories.notFound') });
   if (!isOwner(story, req.user)) return res.status(403).json({ message: req.t('stories.notAuthorized') });
@@ -174,10 +169,7 @@ router.post('/:id/like', auth, async (req, res) => {
   res.json({ liked: true, likesCount: liked.likes.length });
 });
 
-router.post('/:id/comments', auth, [body('content').isString().trim().isLength({ min: 1, max: 1000 })], async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
-
+router.post('/:id/comments', auth, [body('content').isString().trim().isLength({ min: 1, max: 1000 })], rejectInvalid, async (req, res) => {
   const story = await Story.findById(req.params.id);
   if (!story || (!(story.visibility === 'public' && story.isPublished) && !isOwner(story, req.user))) {
     return res.status(404).json({ message: req.t('stories.notFound') });

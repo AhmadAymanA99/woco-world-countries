@@ -558,6 +558,62 @@ describe('paging', () => {
   });
 });
 
+describe('error handling', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('answers a crash with a generic message and logs which request failed', async () => {
+    const alice = await register('alice');
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(mongoose.model('Trip'), 'countDocuments').mockRejectedValueOnce(new Error('database exploded'));
+    const res = await request(app).get('/api/trips').set(as(alice.session));
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ message: 'Something went wrong!' });
+    expect(log).toHaveBeenCalledWith('GET /api/trips failed:', expect.objectContaining({ message: 'database exploded' }));
+  });
+
+  it('answers a malformed id with 400, not a crash', async () => {
+    const alice = await register('alice');
+    const res = await request(app).get('/api/collections/not-an-id').set(as(alice.session));
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/invalid/i);
+  });
+
+  it('answers broken rules with 400 and the failing fields, in the request\'s language', async () => {
+    const res = await request(app).post('/api/auth/register').set('Accept-Language', 'ar')
+      .send({ username: 'ab', email: 'nope', password: '1', firstName: 'A', lastName: 'B' });
+    expect(res.status).toBe(400);
+    expect(res.body.errors.map((e) => e.path)).toEqual(['username', 'email', 'password']);
+    expect(res.body.errors[1].msg).not.toMatch(/[a-z]{4}/i); // Arabic, not the English default
+  });
+
+  it('answers values the database schema refuses with 400', async () => {
+    const alice = await register('alice');
+    const res = await request(app).put('/api/auth/profile').set(as(alice.session)).send({ preferences: { travelStyle: 'teleport' } });
+    expect(res.status).toBe(400);
+    expect(res.body.errors[0].path).toBe('preferences.travelStyle');
+  });
+
+  it('answers a duplicate the database catches with 409', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    // Skip the route's own "username taken" check, as when two requests race.
+    const User = mongoose.model('User');
+    const findOne = User.findOne.bind(User);
+    vi.spyOn(User, 'findOne').mockImplementation((filter, ...rest) => (filter?.username ? Promise.resolve(null) : findOne(filter, ...rest)));
+    const res = await request(app).put('/api/auth/profile').set(as(alice.session)).send({ username: bob.user.username });
+    expect(res.status).toBe(409);
+    expect(res.body.message).toBe('That already exists.');
+  });
+
+  it('gives trip date errors in the request\'s language', async () => {
+    const alice = await register('alice');
+    const res = await request(app).post('/api/trips').set(as(alice.session)).set('Accept-Language', 'ar')
+      .send({ title: 'T', startDate: '2026-02-01', endDate: '2026-01-01' });
+    expect(res.status).toBe(400);
+    expect(res.body.errors[0].msg).toBe('يجب أن يكون تاريخ النهاية بعد تاريخ البداية');
+  });
+});
+
 describe('analytics', () => {
   it('computes stats from visits', async () => {
     const alice = await register('alice');

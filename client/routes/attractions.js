@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const { body, validationResult } = require('express-validator');
+const { body } = require('express-validator');
+const { rejectInvalid } = require('../middleware/validate');
 const Country = require('../models/Country');
 const auth = require('../middleware/auth');
 const upload = require('../middleware/upload');
@@ -33,13 +34,6 @@ const attractionValidators = (optional = false) => [
     return true;
   }),
 ];
-
-const invalid = (req, res) => {
-  const errors = validationResult(req);
-  if (errors.isEmpty()) return false;
-  res.status(400).json({ errors: errors.array() });
-  return true;
-};
 
 /**
  * Apply the fields present in `input` to an attraction. An empty value clears an optional field,
@@ -95,8 +89,7 @@ router.get('/admin/country/:countryId', auth, auth.admin, async (req, res) => {
 });
 
 // Add an attraction
-router.post('/country/:countryId', auth, auth.admin, attractionValidators(), async (req, res) => {
-  if (invalid(req, res)) return;
+router.post('/country/:countryId', auth, auth.admin, attractionValidators(), rejectInvalid, async (req, res) => {
   const { country } = await load(req, res);
   if (!country) return;
 
@@ -109,8 +102,7 @@ router.post('/country/:countryId', auth, auth.admin, attractionValidators(), asy
 });
 
 // Update an attraction
-router.put('/country/:countryId/attractions/:attractionId', auth, auth.admin, attractionValidators(true), async (req, res) => {
-  if (invalid(req, res)) return;
+router.put('/country/:countryId/attractions/:attractionId', auth, auth.admin, attractionValidators(true), rejectInvalid, async (req, res) => {
   const { country, attraction } = await load(req, res);
   if (!attraction) return;
 
@@ -137,8 +129,8 @@ router.post(
   upload.single('image'),
   body('url').optional().isURL({ protocols: ['https'], require_protocol: true }),
   body('caption').optional().isString().isLength({ max: 300 }),
+  rejectInvalid,
   async (req, res) => {
-    if (invalid(req, res)) return;
     if (!req.file && !req.body.url) return res.status(400).json({ message: req.t('attractions.noImage') });
     if (req.file && !isCloudinaryConfigured()) {
       return res.status(503).json({ message: req.t('server.uploadsUnavailable') });

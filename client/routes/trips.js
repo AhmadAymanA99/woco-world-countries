@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const { body, validationResult } = require('express-validator');
+const { body } = require('express-validator');
+const { rejectInvalid } = require('../middleware/validate');
 const Trip = require('../models/Trip');
 const Country = require('../models/Country');
 const auth = require('../middleware/auth');
@@ -69,7 +70,7 @@ const tripValidators = (optional = false) => {
     body('budget.breakdown.*.notes').optional().isString().isLength({ max: 500 }),
     body('endDate').optional().custom((end, { req }) => {
       if (req.body.startDate && new Date(end) < new Date(req.body.startDate)) {
-        throw new Error('End date must be after start date');
+        throw new Error(req.t('trips.endBeforeStart'));
       }
       return true;
     }),
@@ -78,105 +79,70 @@ const tripValidators = (optional = false) => {
 
 // Get user's trips
 router.get('/', auth, async (req, res) => {
-  try {
-    const paging = pageParams(req.query, { def: 12 });
-    const query = { user: req.user._id };
-    if (req.query.status) query.status = String(req.query.status);
+  const paging = pageParams(req.query, { def: 12 });
+  const query = { user: req.user._id };
+  if (req.query.status) query.status = String(req.query.status);
 
-    const [trips, total] = await Promise.all([
-      Trip.find(query)
-        .populate('countries.country', COUNTRY_FIELDS)
-        .sort({ startDate: -1, _id: -1 })
-        .skip(paging.skip)
-        .limit(paging.limit),
-      Trip.countDocuments(query),
-    ]);
+  const [trips, total] = await Promise.all([
+    Trip.find(query)
+      .populate('countries.country', COUNTRY_FIELDS)
+      .sort({ startDate: -1, _id: -1 })
+      .skip(paging.skip)
+      .limit(paging.limit),
+    Trip.countDocuments(query),
+  ]);
 
-    res.json({ trips: trips.map((trip) => tripJSON(trip, req.language)), ...pageInfo(total, paging) });
-  } catch (error) {
-    console.error('Get trips error:', error);
-    res.status(500).json({ message: req.t('trips.serverError') });
-  }
+  res.json({ trips: trips.map((trip) => tripJSON(trip, req.language)), ...pageInfo(total, paging) });
 });
 
 // Get single trip
 router.get('/:id', auth, async (req, res) => {
-  try {
-    const trip = await findOwnTrip(req);
-    if (!trip) {
-      return res.status(404).json({ message: req.t('trips.notFound') });
-    }
-
-    await send(req, res, trip);
-  } catch (error) {
-    console.error('Get trip error:', error);
-    res.status(500).json({ message: req.t('trips.serverError') });
+  const trip = await findOwnTrip(req);
+  if (!trip) {
+    return res.status(404).json({ message: req.t('trips.notFound') });
   }
+
+  await send(req, res, trip);
 });
 
 // Create trip
-router.post('/', auth, tripValidators(), async (req, res) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
-    }
+router.post('/', auth, tripValidators(), rejectInvalid, async (req, res) => {
+  const trip = new Trip({
+    status: 'planned',
+    visibility: 'private',
+    ...cleanTripInput(req.body),
+    user: req.user._id
+  });
 
-    const trip = new Trip({
-      status: 'planned',
-      visibility: 'private',
-      ...cleanTripInput(req.body),
-      user: req.user._id
-    });
-
-    await trip.save();
-    await send(req, res, trip, 201);
-  } catch (error) {
-    console.error('Create trip error:', error);
-    res.status(500).json({ message: req.t('trips.serverError') });
-  }
+  await trip.save();
+  await send(req, res, trip, 201);
 });
 
 // Update trip
-router.put('/:id', auth, tripValidators(true), async (req, res) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
-    }
-
-    const trip = await findOwnTrip(req);
-    if (!trip) {
-      return res.status(404).json({ message: req.t('trips.notFound') });
-    }
-
-    Object.assign(trip, cleanTripInput(req.body));
-    // Checked here too, because an edit may change only one of the two dates.
-    if (trip.endDate < trip.startDate) {
-      return fail(res)([{ path: 'endDate', msg: 'End date must be after start date' }]);
-    }
-    await trip.save();
-    await send(req, res, trip);
-  } catch (error) {
-    console.error('Update trip error:', error);
-    res.status(500).json({ message: req.t('trips.serverError') });
+router.put('/:id', auth, tripValidators(true), rejectInvalid, async (req, res) => {
+  const trip = await findOwnTrip(req);
+  if (!trip) {
+    return res.status(404).json({ message: req.t('trips.notFound') });
   }
+
+  Object.assign(trip, cleanTripInput(req.body));
+  // Checked here too, because an edit may change only one of the two dates.
+  if (trip.endDate < trip.startDate) {
+    return fail(res)([{ path: 'endDate', msg: req.t('trips.endBeforeStart') }]);
+  }
+  await trip.save();
+  await send(req, res, trip);
 });
 
 // Delete trip
 router.delete('/:id', auth, async (req, res) => {
-  try {
-    const trip = await findOwnTrip(req);
-    if (!trip) {
-      return res.status(404).json({ message: req.t('trips.notFound') });
-    }
-
-    await trip.deleteOne();
-    res.json({ message: req.t('trips.deleted') });
-  } catch (error) {
-    console.error('Delete trip error:', error);
-    res.status(500).json({ message: req.t('trips.serverError') });
+  const trip = await findOwnTrip(req);
+  if (!trip) {
+    return res.status(404).json({ message: req.t('trips.notFound') });
   }
+
+  await trip.deleteOne();
+  res.json({ message: req.t('trips.deleted') });
 });
 
 const stopValidators = [
@@ -198,78 +164,57 @@ function cleanStopInput(input) {
 const badStopDates = (stop) => stop.startDate && stop.endDate && new Date(stop.endDate) < new Date(stop.startDate);
 
 // Add country to trip
-router.post('/:id/countries', auth, [body('countryId').isMongoId(), ...stopValidators], async (req, res) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) return fail(res)(errors.array());
-
-    const trip = await findOwnTrip(req);
-    if (!trip) {
-      return res.status(404).json({ message: req.t('trips.notFound') });
-    }
-
-    const country = await Country.findById(req.body.countryId);
-    if (!country) {
-      return res.status(404).json({ message: req.t('trips.countryNotFound') });
-    }
-    if (trip.countries.some((stop) => String(stop.country) === String(country._id))) {
-      return res.status(409).json({ message: req.t('trips.countryAlreadyAdded') });
-    }
-    if (trip.countries.length >= 50) {
-      return fail(res)([{ path: 'countries', msg: 'A trip can have at most 50 countries' }]);
-    }
-
-    const stop = cleanStopInput(req.body);
-    if (badStopDates(stop)) return fail(res)([{ path: 'endDate', msg: 'End date must be after start date' }]);
-    trip.countries.push({ country: country._id, ...stop });
-
-    await trip.save();
-    await send(req, res, trip);
-  } catch (error) {
-    console.error('Add country to trip error:', error);
-    res.status(500).json({ message: req.t('trips.serverError') });
+router.post('/:id/countries', auth, [body('countryId').isMongoId(), ...stopValidators], rejectInvalid, async (req, res) => {
+  const trip = await findOwnTrip(req);
+  if (!trip) {
+    return res.status(404).json({ message: req.t('trips.notFound') });
   }
+
+  const country = await Country.findById(req.body.countryId);
+  if (!country) {
+    return res.status(404).json({ message: req.t('trips.countryNotFound') });
+  }
+  if (trip.countries.some((stop) => String(stop.country) === String(country._id))) {
+    return res.status(409).json({ message: req.t('trips.countryAlreadyAdded') });
+  }
+  if (trip.countries.length >= 50) {
+    return fail(res)([{ path: 'countries', msg: req.t('trips.tooManyCountries', { max: 50 }) }]);
+  }
+
+  const stop = cleanStopInput(req.body);
+  if (badStopDates(stop)) return fail(res)([{ path: 'endDate', msg: req.t('trips.endBeforeStart') }]);
+  trip.countries.push({ country: country._id, ...stop });
+
+  await trip.save();
+  await send(req, res, trip);
 });
 
 // Update a country stop: its dates, notes and budget
-router.put('/:id/countries/:stopId', auth, stopValidators, async (req, res) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) return fail(res)(errors.array());
-
-    const trip = await findOwnTrip(req);
-    const stop = trip && mongoose.isValidObjectId(req.params.stopId) && trip.countries.id(req.params.stopId);
-    if (!stop) {
-      return res.status(404).json({ message: req.t('trips.notFound') });
-    }
-
-    stop.set(cleanStopInput(req.body));
-    if (badStopDates(stop)) return fail(res)([{ path: 'endDate', msg: 'End date must be after start date' }]);
-
-    await trip.save();
-    await send(req, res, trip);
-  } catch (error) {
-    console.error('Update trip country error:', error);
-    res.status(500).json({ message: req.t('trips.serverError') });
+router.put('/:id/countries/:stopId', auth, stopValidators, rejectInvalid, async (req, res) => {
+  const trip = await findOwnTrip(req);
+  const stop = trip && mongoose.isValidObjectId(req.params.stopId) && trip.countries.id(req.params.stopId);
+  if (!stop) {
+    return res.status(404).json({ message: req.t('trips.notFound') });
   }
+
+  stop.set(cleanStopInput(req.body));
+  if (badStopDates(stop)) return fail(res)([{ path: 'endDate', msg: req.t('trips.endBeforeStart') }]);
+
+  await trip.save();
+  await send(req, res, trip);
 });
 
 // Remove a country stop from a trip
 router.delete('/:id/countries/:stopId', auth, async (req, res) => {
-  try {
-    const trip = await findOwnTrip(req);
-    const stop = trip && mongoose.isValidObjectId(req.params.stopId) && trip.countries.id(req.params.stopId);
-    if (!stop) {
-      return res.status(404).json({ message: req.t('trips.notFound') });
-    }
-
-    stop.deleteOne();
-    await trip.save();
-    await send(req, res, trip);
-  } catch (error) {
-    console.error('Remove trip country error:', error);
-    res.status(500).json({ message: req.t('trips.serverError') });
+  const trip = await findOwnTrip(req);
+  const stop = trip && mongoose.isValidObjectId(req.params.stopId) && trip.countries.id(req.params.stopId);
+  if (!stop) {
+    return res.status(404).json({ message: req.t('trips.notFound') });
   }
+
+  stop.deleteOne();
+  await trip.save();
+  await send(req, res, trip);
 });
 
 module.exports = router;

@@ -12,7 +12,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - The SEO follow-ups shipped: link previews, real 404s and Arabic addresses.
 - Phase 4 was finished: the world map's shapes ship with the app, sign-in moved from `localStorage` to httpOnly cookies, the API's packages are listed apart from the app's, and every long list loads a page at a time (see [Done](#pagination-15-december-2026)).
 
-**Next task:** **Phase 5: quality and maintainability** (see [Phase 5](#phase-5-quality-and-maintainability-ongoing)). CI and the lint warnings are done; next is shared error handling in the API routes.
+**Next task:** **Phase 5: quality and maintainability** (see [Phase 5](#phase-5-quality-and-maintainability-ongoing)). CI, the lint warnings and shared error handling are done; next is splitting the large files.
 
 **Waiting on the owner:**
 
@@ -24,7 +24,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 100 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
+- **Tests:** 107 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
 - **Lint:** no errors and no warnings; `npm run lint` fails on any warning (`--max-warnings 0`), so CI keeps it that way.
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -229,6 +229,20 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - **Now:** the two React hooks rules are back at their recommended level, and `npm run lint` runs with `--max-warnings 0`, so CI fails on any new warning.
 - **Test:** the Countries render test checks that the continent comes from the address and that the filter changes it.
 
+### Shared error handling (15 December 2026)
+
+- **Before:** 43 route handlers each wrapped their body in `try/catch`, logged the error and sent their own "server error" message; validation was checked at the top of 17 handlers in five slightly different ways.
+- **Errors:** the routes now let errors through to the one error handler in `server.js`; Express 5 forwards rejected promises from async handlers on its own, so no `asyncHandler` wrapper is needed. The handler:
+  - logs which request failed (`GET /api/trips failed: ...`) and answers 500 with a generic message;
+  - answers a malformed id (`CastError`) with 400 instead of 500;
+  - answers values the database schema refuses (`ValidationError`) with 400 and the fields;
+  - answers a unique-index clash (code 11000, e.g. two sign-ups racing for one username) with 409.
+  - Three `try/catch` blocks stay because they do something specific: the two Cloudinary uploads (502 with an upload message) and decoding page addresses.
+- **Validation:** `middleware/validate.js` has `rejectInvalid`, placed after a route's rules (`router.post('/', auth, rules, rejectInvalid, handler)`), and `say(key)` for a rule's message in the request's language. The two visit rule lists in `routes/users.js` became one `visitValidators(isUpdate)`.
+- **Messages fixed on the way:** a full collection said "server error"; it now says it holds at most 300 countries. Trip date and country-limit errors were English only; they now follow the request's language. Unused per-route "server error" messages were removed.
+- **Index failures:** Mongoose builds indexes (unique usernames and emails, session expiry) in the background and hides failures. The server now logs `Index build failed for <Model>`. This surfaced locally: MongoDB refuses to build indexes with under 500 MB of free disk.
+- **To check (owner):** that the live database has the unique indexes on `users` (`username_1`, `email_1`) and the expiry index on `sessions`, in Atlas → Collections → Indexes.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -261,7 +275,7 @@ Done on 15 December 2026, apart from one owner task:
 
 1. **CI:** done on 15 December 2026 (see [Done](#ci-15-december-2026)).
 2. **Lint warnings:** done on 15 December 2026 (see [Done](#lint-warnings-15-december-2026)).
-3. **Shared error handling (1 day):** add an `asyncHandler` wrapper and shared validation rules, replacing the repeated try/catch blocks in the routes.
+3. **Shared error handling:** done on 15 December 2026 (see [Done](#shared-error-handling-15-december-2026)).
 4. **Split large files (1–2 days):**
    - `src/pages/CountryDetail.jsx` (1,034 lines): split into section components.
    - `utils/localizeCountry.js` (1,126 lines): move its data into JSON.

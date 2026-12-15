@@ -2,14 +2,10 @@
   "auth": {
     "registerSuccess": "User registered successfully",
     "emailOrUsernameExists": "User with this email or username already exists",
-    "serverErrorRegistration": "Server error during registration",
     "invalidCredentials": "Invalid credentials",
     "loginSuccess": "Login successful",
-    "serverErrorLogin": "Server error during login",
-    "serverError": "Server error",
     "usernameTaken": "Username already taken",
     "profileUpdated": "Profile updated successfully",
-    "serverErrorDeletion": "Server error during account deletion",
     "accountDeleted": "Account and all associated data deleted successfully",
     "sessionExpired": "Your session has ended. Please log in again.",
     "loggedOut": "Logged out"
@@ -21,7 +17,6 @@
     "someCountriesNotFound": "Some countries not found"
   },
   "users": {
-    "serverError": "Server error",
     "countryNotFound": "Country not found",
     "visitedAdded": "Country added to visited list",
     "visitUpdated": "Visit record updated",
@@ -48,28 +43,26 @@
     "commentDeleted": "Comment deleted"
   },
   "trips": {
-    "serverError": "Server error",
     "notFound": "Trip not found",
     "deleted": "Trip deleted",
     "countryNotFound": "Country not found",
-    "countryAlreadyAdded": "This country is already in the trip"
+    "countryAlreadyAdded": "This country is already in the trip",
+    "endBeforeStart": "End date must be after start date",
+    "tooManyCountries": "A trip can have at most {{max}} countries"
   },
   "collections": {
-    "serverError": "Server error",
     "notFound": "Collection not found",
     "notAuthorized": "Not authorized",
     "deleted": "Collection deleted",
-    "countryNotFound": "Country not found"
+    "countryNotFound": "Country not found",
+    "tooManyCountries": "A collection can hold at most {{max}} countries."
   },
   "social": {
     "userNotFound": "User not found",
-    "serverError": "Server error",
     "cannotFollowSelf": "Cannot follow yourself",
     "profilePrivate": "This profile is private"
   },
-  "analytics": {
-    "serverError": "Server error"
-  },
+  "analytics": {},
   "attractions": {
     "countryNotFound": "Country not found",
     "serverError": "Server error",
@@ -114,6 +107,7 @@
     "tooManyRequests": "Too many requests, please try again later",
     "fileTooLarge": "File is too large (max 5 MB)",
     "uploadsUnavailable": "Image uploads are not configured on this server",
-    "databaseUnavailable": "Database is not available right now. Please try again later."
+    "databaseUnavailable": "Database is not available right now. Please try again later.",
+    "alreadyExists": "That already exists."
   }
 }

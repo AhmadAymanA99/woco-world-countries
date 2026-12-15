@@ -1,6 +1,7 @@
 import axios from 'axios';
 import i18n from '../i18n/config';
 import { updateNetworkStatus } from './networkStatus';
+import { installSessionHandling } from './session';
 
 axios.defaults.headers.common['Accept-Language'] = i18n.language;
 i18n.on('languageChanged', (lng) => {
@@ -8,6 +9,10 @@ i18n.on('languageChanged', (lng) => {
 });
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+
+// Sign-in is by cookie, so the API must be on the app's own site (the default:
+// same origin). See src/utils/session.js.
+axios.defaults.withCredentials = true;
 
 const getApiUrl = (endpoint) => {
   if (!API_BASE_URL) return `/api${endpoint}`;
@@ -17,6 +22,8 @@ const getApiUrl = (endpoint) => {
   }
   return `${baseUrl}${endpoint}`;
 };
+
+installSessionHandling(axios, getApiUrl('/auth/refresh'));
 
 // Countries API
 export const countriesAPI = {
@@ -53,15 +60,10 @@ export const usersAPI = {
 export const authAPI = {
   login: (credentials) => axios.post(getApiUrl('/auth/login'), credentials),
   register: (userData) => axios.post(getApiUrl('/auth/register'), userData),
+  logout: () => axios.post(getApiUrl('/auth/logout'), null, { skipSessionRefresh: true }),
   getMe: () => axios.get(getApiUrl('/auth/me')),
   updateProfile: (profileData) => axios.put(getApiUrl('/auth/profile'), profileData),
-  deleteAccount: () => axios.delete(getApiUrl('/auth/account')),
-  addAuthHeader: (token) => {
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-  },
-  removeAuthHeader: () => {
-    delete axios.defaults.headers.common['Authorization'];
-  }
+  deleteAccount: () => axios.delete(getApiUrl('/auth/account'))
 };
 
 // Stories API

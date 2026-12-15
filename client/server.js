@@ -38,7 +38,7 @@ app.use(
     origin: (origin, cb) => cb(null, !origin || allowedOrigins.has(origin)),
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Accept-Language'],
+    allowedHeaders: ['Content-Type', 'Accept-Language', 'X-CSRF-Token'],
   })
 );
 
@@ -75,6 +75,9 @@ const authLimiter = rateLimit({
   skip: skipInTests,
 });
 app.use(['/api/auth/login', '/api/auth/register'], authLimiter);
+
+// ——— CSRF (sign-in is by cookie; see utils/session.js) ———
+app.use('/api', require('./utils/session').csrfProtection(allowedOrigins));
 
 // ——— HEALTH (no DB required) ———
 app.get('/', (req, res) => {

@@ -829,5 +829,6 @@
   "admin.categories.other": "أخرى",
   "notFound.title": "الصفحة غير موجودة",
   "notFound.description": "هذه الصفحة غير موجودة، أو تم نقلها.",
-  "notFound.explore": "استكشف الدول"
+  "notFound.explore": "استكشف الدول",
+  "auth.sessionExpired": "انتهت جلستك. يُرجى تسجيل الدخول مرة أخرى."
 }

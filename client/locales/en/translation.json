@@ -10,7 +10,9 @@
     "usernameTaken": "Username already taken",
     "profileUpdated": "Profile updated successfully",
     "serverErrorDeletion": "Server error during account deletion",
-    "accountDeleted": "Account and all associated data deleted successfully"
+    "accountDeleted": "Account and all associated data deleted successfully",
+    "sessionExpired": "Your session has ended. Please log in again.",
+    "loggedOut": "Logged out"
   },
   "countries": {
     "serverError": "Server error",
@@ -85,7 +87,8 @@
   "middleware": {
     "noToken": "No token, authorization denied",
     "tokenInvalid": "Token is not valid",
-    "adminOnly": "Admin access required"
+    "adminOnly": "Admin access required",
+    "csrfFailed": "This request could not be verified. Reload the page and try again."
   },
   "validation": {
     "countryIdRequired": "Valid country ID is required",

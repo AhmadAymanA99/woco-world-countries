@@ -49,6 +49,9 @@ const med = {
 };
 
 let me = alice; // who /auth/me says is signed in
+// The app treats the readable CSRF cookie as "signed in" (the real sign-in cookies are httpOnly).
+const signIn = () => { document.cookie = 'woco_csrf=fake; path=/'; };
+const signOut = () => { document.cookie = 'woco_csrf=; path=/; max-age=0'; };
 const pyramids = {
   _id: 'a1', name: 'Pyramids of Giza', category: 'historical', rating: 5, location: 'Giza',
   coordinates: { latitude: 29.97, longitude: 31.13 }, images: [{ _id: 'i1', url: 'https://example.com/p.jpg', caption: 'Dawn' }],
@@ -166,7 +169,7 @@ describe('social pages', () => {
 });
 
 describe('collections pages', () => {
-  afterEach(() => localStorage.removeItem('token'));
+  afterEach(() => signOut());
 
   it('anonymous visitors can explore public collections', async () => {
     renderAt('/collections');
@@ -183,7 +186,7 @@ describe('collections pages', () => {
   });
 
   it('owners get edit, delete and add-country tools', async () => {
-    localStorage.setItem('token', 'fake');
+    signIn();
     renderAt('/collections/c1');
     expect(await screen.findByRole('button', { name: /edit/i }, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /delete/i })).toBeInTheDocument();
@@ -198,8 +201,8 @@ describe('collections pages', () => {
 });
 
 describe('trip pages', () => {
-  beforeEach(() => localStorage.setItem('token', 'fake'));
-  afterEach(() => localStorage.removeItem('token'));
+  beforeEach(() => signIn());
+  afterEach(() => signOut());
 
   it('my trips links each trip to its page', async () => {
     renderAt('/trips');
@@ -229,8 +232,8 @@ describe('trip pages', () => {
 });
 
 describe('story editing and comments', () => {
-  beforeEach(() => localStorage.setItem('token', 'fake'));
-  afterEach(() => localStorage.removeItem('token'));
+  beforeEach(() => signIn());
+  afterEach(() => signOut());
 
   it('authors can delete any comment on their story and edit it', async () => {
     renderAt(`/stories/${story._id}`);
@@ -261,9 +264,9 @@ describe('story editing and comments', () => {
 });
 
 describe('attractions admin', () => {
-  beforeEach(() => localStorage.setItem('token', 'fake'));
+  beforeEach(() => signIn());
   afterEach(() => {
-    localStorage.removeItem('token');
+    signOut();
     me = alice;
   });
 

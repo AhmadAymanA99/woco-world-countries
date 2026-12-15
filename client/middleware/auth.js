@@ -1,7 +1,9 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { ACCESS_COOKIE, readCookies } = require('../utils/session');
 
-const readToken = (req) => req.header('Authorization')?.replace('Bearer ', '') || null;
+// The short-lived access token from the httpOnly cookie (see utils/session.js).
+const readToken = (req) => readCookies(req)[ACCESS_COOKIE] || null;
 
 async function resolveUser(token) {
   const decoded = jwt.verify(token, process.env.JWT_SECRET);

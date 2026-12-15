@@ -819,5 +819,6 @@
   "admin.categories.other": "Other",
   "notFound.title": "Page not found",
   "notFound.description": "This page doesn't exist, or it has moved.",
-  "notFound.explore": "Explore countries"
+  "notFound.explore": "Explore countries",
+  "auth.sessionExpired": "Your session has ended. Please log in again."
 }

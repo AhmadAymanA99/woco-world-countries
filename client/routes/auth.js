@@ -1,6 +1,5 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const { body, validationResult } = require('express-validator');
 const User = require('../models/User');
 const Trip = require('../models/Trip');
@@ -9,6 +8,7 @@ const Story = require('../models/Story');
 const Follow = require('../models/Follow');
 const auth = require('../middleware/auth');
 const { pick } = require('../utils/helpers');
+const { startSession, refreshSession, endSession, endAllSessions, clearCookies } = require('../utils/session');
 
 const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
 
@@ -24,8 +24,6 @@ const publicUser = (user) => ({
   role: user.role,
   createdAt: user.createdAt
 });
-
-const signToken = (user) => jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
 const router = express.Router();
 
@@ -71,10 +69,10 @@ router.post('/register', [
     });
 
     await user.save();
+    await startSession(req, res, user);
 
     res.status(201).json({
       message: req.t('auth.registerSuccess'),
-      token: signToken(user),
       user: publicUser(user)
     });
   } catch (error) {
@@ -110,15 +108,42 @@ router.post('/login', [
     // Update last login
     user.lastLogin = new Date();
     await user.save();
+    await startSession(req, res, user);
 
     res.json({
       message: req.t('auth.loginSuccess'),
-      token: signToken(user),
       user: publicUser(user)
     });
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ message: req.t('auth.serverErrorLogin') });
+  }
+});
+
+// Swap the refresh cookie for a new access cookie (and a new refresh cookie).
+router.post('/refresh', async (req, res) => {
+  try {
+    const userId = await refreshSession(req, res);
+    const user = userId && await User.findById(userId).select('isActive');
+    if (!user || user.isActive === false) {
+      if (userId) await endSession(req, res);
+      return res.status(401).json({ message: req.t('auth.sessionExpired') });
+    }
+    res.json({ ok: true });
+  } catch (error) {
+    console.error('Refresh error:', error);
+    res.status(500).json({ message: req.t('auth.serverError') });
+  }
+});
+
+// Sign out this device.
+router.post('/logout', async (req, res) => {
+  try {
+    await endSession(req, res);
+    res.json({ message: req.t('auth.loggedOut') });
+  } catch (error) {
+    console.error('Logout error:', error);
+    res.status(500).json({ message: req.t('auth.serverError') });
   }
 });
 
@@ -234,8 +259,10 @@ router.delete('/account', auth, async (req, res) => {
       ]
     });
 
-    // Finally, delete the user
+    // Finally, delete the user and sign out every device
     await User.findByIdAndDelete(userId);
+    await endAllSessions(userId);
+    clearCookies(req, res);
 
     res.json({
       message: req.t('auth.accountDeleted')

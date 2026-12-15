@@ -6,9 +6,9 @@ This file tracks what has changed since the December 2026 review and what is sti
 
 ## Pick up here
 
-Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. That day Phase 3 was finished (trips, story editing, the attractions admin page) the SEO follow-ups shipped (link previews, real 404s and Arabic addresses), and the world map's shapes now ship with the app (see [Done](#world-map-shapes-15-december-2026)).
+Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. That day Phase 3 was finished (trips, story editing, the attractions admin page) the SEO follow-ups shipped (link previews, real 404s and Arabic addresses), the world map's shapes now ship with the app, and sign-in moved from `localStorage` to httpOnly cookies (see [Done](#sign-in-cookies-15-december-2026)).
 
-**Next task:** **Phase 4: platform and performance** (see [Phase 4](#phase-4-platform-and-performance-about-1-week)), continuing with login token storage.
+**Next task:** **Phase 4: platform and performance** (see [Phase 4](#phase-4-platform-and-performance-about-1-week)), continuing with splitting the server and client dependencies.
 
 **Waiting on the owner:**
 
@@ -20,7 +20,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 84 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
+- **Tests:** 93 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
 - **Lint:** no errors and 12 warnings (see [Phase 5](#phase-5--quality-and-maintainability)).
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -162,6 +162,24 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - **Also:** popups on outlines no longer build HTML from country names, and the outline layer redraws when visits change.
 - **Note:** France's overseas regions (French Guiana, Martinique, Réunion and so on) are part of France's outline, so they turn green with it.
 
+### Sign-in cookies (15 December 2026)
+
+- **Before:** sign-in was a 7-day token kept in `localStorage` and sent as an `Authorization` header, so any injected script could read it and use it elsewhere.
+- **Now:** sign-in lives in three cookies, set by the server (`utils/session.js`):
+  - `woco_access`: a 15-minute token. httpOnly, sent to `/api` only, `SameSite=Lax`.
+  - `woco_refresh`: a random token, stored hashed in the new `Session` collection. httpOnly, sent only to `/api/auth`, `SameSite=Strict`. A session lasts 30 days from the last refresh.
+  - `woco_csrf`: the only one the app can read. It copies it into the `X-CSRF-Token` header on every change request, and its presence tells the app someone is signed in.
+  - Cookies are marked `Secure` on HTTPS (the live site), not on local `http://`.
+- **New endpoints:** `POST /api/auth/refresh` and `POST /api/auth/logout`. Sign-up and sign-in set the cookies and no longer return a token; no response contains one. `Authorization: Bearer` is no longer accepted.
+- **Refresh:** when the access cookie runs out, a request gets 401; the app refreshes once (shared by requests that fail together) and repeats them (`src/utils/session.js`). Each refresh replaces the refresh token. A replaced token used again within a minute still works (two tabs refreshing together); after that it counts as stolen and ends that sign-in on every tab.
+- **CSRF:** every change request to `/api` that carries the sign-in cookies must send the matching `X-CSRF-Token`. Change requests from another site's page (by their `Origin` header) are refused, which also blocks signing someone in to an account of the attacker's choosing.
+- **Sign-out:** ends the session on the server and clears the cookies. Other open tabs notice on their next request and show "Your session has ended". Deleting the account ends every session.
+- **Things to know:**
+  - The API must stay on the app's own site (same origin, as now). A separate API domain (`VITE_API_URL`) would need the CSRF token passed another way.
+  - An access token stays valid for up to 15 minutes after sign-out. It can't be read by scripts, so this only matters if a device is compromised.
+  - Old `localStorage` tokens are deleted when the app loads; nobody was signed in on the live site yet.
+  - API tests sign in with the cookies: `register()` returns `session`, and `as(session)` sends the cookies plus the CSRF header.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -186,9 +204,7 @@ Done on 15 December 2026, apart from one owner task:
 ### Phase 4: platform and performance (about 1 week)
 
 1. **Bundle the world map:** done on 15 December 2026 (see [Done](#world-map-shapes-15-december-2026)).
-2. **Login token storage (2 days):**
-   - **Problem:** the token is kept in `localStorage`, where any injected script can read it.
-   - **Fix:** move it to an httpOnly cookie, with CSRF protection and a refresh token.
+2. **Login token storage:** done on 15 December 2026 (see [Done](#sign-in-cookies-15-december-2026)).
 3. **Split server and client dependencies (1 day):** `client/package.json` holds both the Express API and the React app. Split them into separate packages, or at least separate the lists, so each install is smaller.
 4. **Pagination (1 day):** stories and collections are paginated. Check the remaining list pages (the countries list, trips and analytics) and add pagination where it's missing.
 

@@ -12,7 +12,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - The SEO follow-ups shipped: link previews, real 404s and Arabic addresses.
 - Phase 4 was finished: the world map's shapes ship with the app, sign-in moved from `localStorage` to httpOnly cookies, the API's packages are listed apart from the app's, and every long list loads a page at a time (see [Done](#pagination-15-december-2026)).
 
-**Next task:** **Phase 5: quality and maintainability** (see [Phase 5](#phase-5-quality-and-maintainability-ongoing)). CI, the lint warnings and shared error handling are done; next is splitting the large files.
+**Next task:** **Phase 5: quality and maintainability** (see [Phase 5](#phase-5-quality-and-maintainability-ongoing)). CI, the lint warnings, shared error handling and splitting the large files are done; next is tidying the repo root (item 5).
 
 **Waiting on the owner:**
 
@@ -243,6 +243,17 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - **Index failures:** Mongoose builds indexes (unique usernames and emails, session expiry) in the background and hides failures. The server now logs `Index build failed for <Model>`. This surfaced locally: MongoDB refuses to build indexes with under 500 MB of free disk.
 - **To check (owner):** that the live database has the unique indexes on `users` (`username_1`, `email_1`) and the expiry index on `sessions`, in Atlas → Collections → Indexes.
 
+### Split large files (15 December 2026)
+
+- **`utils/localizeCountry.js`** (1,124 → 150 lines): the eleven English → Arabic lookup tables (continents, climates, governments, religions, tradition and attraction categories, languages, currencies, time zones, border codes, capitals) moved to `data/ar/terms.json`, next to `data/ar/countries.json`. To translate a new value, add it there. Checked by snapshotting `localizeCountry` for all 196 countries in both languages, plus Arabic searches, before and after: the output is identical.
+- **`src/pages/CountryDetail.jsx`** (1,088 → 147 lines): the page keeps loading the country, the wishlist and visited state, and the layout. The sections moved to `src/components/country/`:
+  - `CountryHero.jsx`: flag, name, chips, the signed-in buttons and the key-facts strip.
+  - `CountryFacts.jsx`: anthem, geography and population, economy, religions, traditions and additional information, sharing small `FactRow` and `ShareBar` pieces instead of repeating the markup.
+  - `AttractionsSection.jsx` (filter, map or list, cards), `AttractionModal.jsx` (details, photos, small map) and `AddVisitModal.jsx` (the "mark as visited" form with its own save call).
+  - `ImageWithErrorHandling.jsx`.
+- **Small behaviour changes:** when an attraction card's first photo fails, the next one now shows (before, the card could go blank). The visit form starts empty each time it opens.
+- Checked in a browser on the in-memory database, English and Arabic: every section, map and list, the category filter, the details modal (with a broken photo left out), the wishlist button and saving a visit. No seed attraction has photos or coordinates, so the check added two to the API response.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -276,9 +287,7 @@ Done on 15 December 2026, apart from one owner task:
 1. **CI:** done on 15 December 2026 (see [Done](#ci-15-december-2026)).
 2. **Lint warnings:** done on 15 December 2026 (see [Done](#lint-warnings-15-december-2026)).
 3. **Shared error handling:** done on 15 December 2026 (see [Done](#shared-error-handling-15-december-2026)).
-4. **Split large files (1–2 days):**
-   - `src/pages/CountryDetail.jsx` (1,034 lines): split into section components.
-   - `utils/localizeCountry.js` (1,126 lines): move its data into JSON.
+4. **Split large files:** done on 15 December 2026 (see [Done](#split-large-files-15-december-2026)).
 5. **Tidy the repo root (half a day):**
    - Move the translation scripts (`check*`, `compare*`, `extract*`, `update*`, `testLocalization.js`) into `scripts/`.
    - Delete `fix_countries.js`, `reseed.js` and `start-servers.ps1` if they are no longer used.

@@ -1,184 +1,99 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer, Marker, Popup, GeoJSON } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { countryPath } from '../utils/countryPath';
+import { loadWorldShapes, shapeCode } from '../utils/worldShapes';
 
-// Fix for default marker icons in react-leaflet
+// Leaflet looks for its default marker images next to its CSS, which a bundler
+// moves; point it at the copies Vite ships instead.
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
 });
 
-// Component to fetch and display country boundaries
-const CountryBoundaries = ({ visitedCountryCodes, visitedCountries }) => {
+const visitedStyle = { fillColor: '#10b981', fillOpacity: 0.6, color: '#059669', weight: 2, opacity: 0.8 };
+const otherStyle = { fillColor: '#e5e7eb', fillOpacity: 0.2, color: '#9ca3af', weight: 1, opacity: 0.4 };
+
+// Popup for a visited country's outline, built as DOM nodes so names are never
+// read as HTML.
+const visitPopup = (visit, visitedLabel) => {
+  const box = document.createElement('div');
+  box.style.textAlign = 'center';
+  const name = visit.country?.name || '';
+  if (visit.country?.flag) {
+    const img = document.createElement('img');
+    img.src = visit.country.flag;
+    img.alt = name;
+    img.style.cssText = 'width:32px;height:24px;object-fit:cover;border-radius:4px;margin:0 auto 8px;display:block;';
+    box.appendChild(img);
+  }
+  const title = document.createElement('div');
+  title.style.cssText = 'font-weight:600;color:#059669;margin-bottom:4px;';
+  title.textContent = name;
+  box.appendChild(title);
+  if (visit.visitDate) {
+    const date = document.createElement('div');
+    date.style.cssText = 'font-size:12px;color:#6b7280;';
+    date.textContent = `${visitedLabel}${new Date(visit.visitDate).toLocaleDateString()}`;
+    box.appendChild(date);
+  }
+  return box;
+};
+
+// Country outlines, with visited countries filled in green.
+const CountryBoundaries = ({ visitedCountries }) => {
   const { t } = useTranslation();
-  const [countryGeoJson, setCountryGeoJson] = React.useState(null);
+  const [shapes, setShapes] = useState(null);
 
   useEffect(() => {
-    // Fetch world countries GeoJSON (simplified boundaries)
-    // Using a public GeoJSON service for country boundaries
-    const fetchCountries = async () => {
-      try {
-        // Try multiple GeoJSON sources with different property names
-        const sources = [
-          'https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson',
-          'https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson',
-          'https://raw.githubusercontent.com/lukes/ISO-3166-Countries-with-Regional-Codes/master/all/all.geojson'
-        ];
-        
-        for (const url of sources) {
-          try {
-            const response = await fetch(url);
-            if (response.ok) {
-              const data = await response.json();
-              setCountryGeoJson(data);
-              return; // Successfully loaded
-            }
-          } catch (err) {
-            continue; // Try next source
-          }
-        }
-        console.warn('Could not load country boundaries from any source, using markers only');
-      } catch (error) {
-        console.warn('Error loading country boundaries:', error);
-      }
-    };
+    let active = true;
+    loadWorldShapes()
+      .then((data) => { if (active) setShapes(data); })
+      .catch((error) => console.warn('Could not load country outlines; showing markers only.', error));
+    return () => { active = false; };
+  }, []);
 
-    if (visitedCountryCodes.length > 0 || visitedCountries.length > 0) {
-      fetchCountries();
+  // Visits by ISO code, e.g. { JP: visit }.
+  const visitsByCode = useMemo(() => {
+    const byCode = new Map();
+    for (const visit of visitedCountries) {
+      const code = visit.country?.code?.toUpperCase();
+      if (code && !byCode.has(code)) byCode.set(code, visit);
     }
-  }, [visitedCountryCodes, visitedCountries.length]);
+    return byCode;
+  }, [visitedCountries]);
 
-  if (!countryGeoJson) return null;
+  if (!shapes) return null;
 
-  // Helper function to extract country code from feature properties
-  const getCountryCodeFromFeature = (feature) => {
-    const props = feature.properties || {};
-    // Try various property name variations (case-insensitive)
-    const possibleCodes = [
-      props.iso_a2, props.ISO_A2, props.iso_a2_eh, props.ISO_A2_EH,
-      props.iso2, props.ISO2, props.iso, props.ISO,
-      props.ADM0_A3, props.adm0_a3, props.iso_3166_1_alpha_2,
-      props.ISO_3166_1_alpha_2, props.ISO3166_1_alpha_2,
-      props.ISO_A3, props.iso_a3
-    ].filter(Boolean);
-    
-    return possibleCodes[0]?.toUpperCase() || '';
-  };
+  const visitedLabel = t('worldMap.visitedLabel');
+  const style = (feature) => (visitsByCode.has(shapeCode(feature)) ? visitedStyle : otherStyle);
 
-  // Helper function to get country name from feature
-  const getCountryNameFromFeature = (feature) => {
-    const props = feature.properties || {};
-    return props.name || props.NAME || props.NAME_EN || props.ADMIN || props.name_long || '';
-  };
-
-  // Style function for countries
-  const getCountryStyle = (feature) => {
-    const countryCode = getCountryCodeFromFeature(feature);
-    const countryName = getCountryNameFromFeature(feature);
-    
-    // Match by code first (case-insensitive)
-    let isVisited = visitedCountryCodes.some(vc => 
-      vc && countryCode && vc.toUpperCase() === countryCode.toUpperCase()
-    );
-    
-    // Fallback: match by country name (case-insensitive)
-    if (!isVisited && countryName) {
-      isVisited = visitedCountries.some(v => {
-        const dbName = v.country?.name || '';
-        return dbName && countryName && dbName.toLowerCase() === countryName.toLowerCase();
-      });
-    }
-    
-    return {
-      fillColor: isVisited ? '#10b981' : '#e5e7eb', // Green for visited, gray for not visited
-      fillOpacity: isVisited ? 0.6 : 0.2,
-      color: isVisited ? '#059669' : '#9ca3af',
-      weight: isVisited ? 2 : 1,
-      opacity: isVisited ? 0.8 : 0.4
-    };
-  };
-
-  // Handle click on country
   const onEachCountry = (feature, layer) => {
-    const countryCode = getCountryCodeFromFeature(feature);
-    const countryName = getCountryNameFromFeature(feature);
-    
-    // Try to find visited country by code first
-    let visitedCountry = visitedCountries.find(v => 
-      v.country?.code && v.country.code.toUpperCase() === countryCode
-    );
-    
-    // Fallback: match by country name
-    if (!visitedCountry) {
-      visitedCountry = visitedCountries.find(v => {
-        const dbName = v.country?.name || '';
-        return dbName.toLowerCase() === countryName.toLowerCase();
-      });
-    }
-    
-    if (visitedCountry) {
-      const displayName = visitedCountry.country?.name || countryName;
-      const popupContent = `
-        <div style="text-align: center;">
-          ${visitedCountry.country?.flag ? `
-            <img 
-              src="${visitedCountry.country.flag}" 
-              alt="${displayName}" 
-              style="width: 32px; height: 24px; object-fit: cover; border-radius: 4px; margin-bottom: 8px;"
-            />
-          ` : ''}
-          <div style="font-weight: 600; color: #059669; margin-bottom: 4px;">
-            ${displayName}
-          </div>
-          ${visitedCountry.visitDate ? `
-            <div style="font-size: 12px; color: #6b7280;">
-              ${t('worldMap.visitedLabel')}${new Date(visitedCountry.visitDate).toLocaleDateString()}
-            </div>
-          ` : ''}
-        </div>
-      `;
-      layer.bindPopup(popupContent);
-      
-      // Add hover effect for visited countries
-      layer.on({
-        mouseover: (e) => {
-          const layer = e.target;
-          layer.setStyle({
-            weight: 3,
-            fillOpacity: 0.8
-          });
-        },
-        mouseout: (e) => {
-          const layer = e.target;
-          const code = getCountryCodeFromFeature(feature);
-          const name = getCountryNameFromFeature(feature);
-          let isVisited = visitedCountryCodes.includes(code);
-          if (!isVisited) {
-            isVisited = visitedCountries.some(v => {
-              const dbName = v.country?.name || '';
-              return dbName.toLowerCase() === name.toLowerCase();
-            });
-          }
-          layer.setStyle({
-            weight: isVisited ? 2 : 1,
-            fillOpacity: isVisited ? 0.6 : 0.2
-          });
-        }
-      });
-    }
+    const visit = visitsByCode.get(shapeCode(feature));
+    if (!visit) return;
+    layer.bindPopup(() => visitPopup(visit, visitedLabel));
+    layer.on({
+      mouseover: (e) => e.target.setStyle({ weight: 3, fillOpacity: 0.8 }),
+      mouseout: (e) => e.target.setStyle(visitedStyle),
+    });
   };
 
   return (
     <GeoJSON
-      data={countryGeoJson}
-      style={getCountryStyle}
+      // Leaflet styles the layer once; a new key redraws it when visits or the
+      // language (popup text) change.
+      key={`${[...visitsByCode.keys()].sort().join(',')}|${visitedLabel}`}
+      data={shapes}
+      style={style}
       onEachFeature={onEachCountry}
     />
   );
@@ -188,11 +103,6 @@ const WorldMap = ({ visitedCountries = [], height = '600px' }) => {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const hasData = visitedCountries && visitedCountries.length > 0;
-
-  // Get country codes for visited countries (ensure uppercase for matching)
-  const visitedCountryCodes = visitedCountries
-    .map(v => v.country?.code?.toUpperCase())
-    .filter(Boolean);
 
   const getMapCenter = () => {
     if (!hasData) return [20, 0];
@@ -239,8 +149,7 @@ const WorldMap = ({ visitedCountries = [], height = '600px' }) => {
         />
         
         {/* Country boundaries layer */}
-        <CountryBoundaries 
-          visitedCountryCodes={visitedCountryCodes}
+        <CountryBoundaries
           visitedCountries={visitedCountries}
         />
 

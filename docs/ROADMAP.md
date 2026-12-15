@@ -6,9 +6,9 @@ This file tracks what has changed since the December 2026 review and what is sti
 
 ## Pick up here
 
-Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. That day Phase 3 was finished (trips, story editing, the attractions admin page) and the SEO follow-ups shipped: link previews, real 404s and Arabic addresses (see [Done](#seo-follow-ups-15-december-2026)).
+Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. That day Phase 3 was finished (trips, story editing, the attractions admin page) the SEO follow-ups shipped (link previews, real 404s and Arabic addresses), and the world map's shapes now ship with the app (see [Done](#world-map-shapes-15-december-2026)).
 
-**Next task:** **Phase 4: platform and performance** (see [Phase 4](#phase-4-platform-and-performance-about-1-week)), starting with bundling the world map.
+**Next task:** **Phase 4: platform and performance** (see [Phase 4](#phase-4-platform-and-performance-about-1-week)), continuing with login token storage.
 
 **Waiting on the owner:**
 
@@ -20,7 +20,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 81 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
+- **Tests:** 84 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
 - **Lint:** no errors and 12 warnings (see [Phase 5](#phase-5--quality-and-maintainability)).
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -151,6 +151,16 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
   - Shared code: `src/utils/langPath.js` (app) and `utils/langPath.js` (server); `utils/pageHtml.js` fills the HTML for both the build and the server.
 - **Small gap:** the app sets `og:locale` to `ar_SA` for Arabic, while the server-rendered HTML says `ar_AR`. Harmless, but worth unifying.
 
+### World map shapes (15 December 2026)
+
+- **Before:** the map on My World and Analytics downloaded country outlines from three GitHub addresses, and its pin images from a CDN. The outlines had names but no codes, so 41 of the app's 196 countries never turned green after a visit (Tanzania, DR Congo, Singapore, the Bahamas and others).
+- **Now:** the outlines ship with the app as `src/assets/world-countries.geo.json`: 265 kB, or 87 kB compressed, against about 100 kB compressed before. It covers every country in the app, and visited countries are matched by their two-letter code.
+  - Source: Natural Earth's 1:50m countries (public domain), cut down with mapshaper. The exact command is at the top of `src/utils/worldShapes.js`.
+  - The file gets a hashed name at build time, so browsers keep it cached until it changes, and it's downloaded once per visit however often the map is opened.
+  - A test checks that every country in `seed.js` has an outline; add the country to the file if it ever fails.
+- **Also:** popups on outlines no longer build HTML from country names, and the outline layer redraws when visits change.
+- **Note:** France's overseas regions (French Guiana, Martinique, Réunion and so on) are part of France's outline, so they turn green with it.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -174,7 +184,7 @@ Done on 15 December 2026, apart from one owner task:
 
 ### Phase 4: platform and performance (about 1 week)
 
-1. **Bundle the world map (half a day):** `WorldMap.jsx` downloads GeoJSON from three raw GitHub URLs on every visit. Ship one simplified file with the app instead.
+1. **Bundle the world map:** done on 15 December 2026 (see [Done](#world-map-shapes-15-december-2026)).
 2. **Login token storage (2 days):**
    - **Problem:** the token is kept in `localStorage`, where any injected script can read it.
    - **Fix:** move it to an httpOnly cookie, with CSRF protection and a refresh token.

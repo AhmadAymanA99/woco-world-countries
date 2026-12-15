@@ -279,6 +279,7 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 
 | Task | Who | Notes |
 |---|---|---|
+| Remove `NODE_ENV` from the Vercel project's environment variables, then redeploy | Owner's go-ahead, then Claude (`vercel env rm NODE_ENV --project woco-world-countries`) | Set for all environments 416 days ago, almost certainly to `development` (as in `config.env`). Found on 15 December 2026: live builds ship React's development build (the live `vendor-*.js` is 678 kB against 464 kB locally), and `server.js` adds internal error messages to 500 responses when `NODE_ENV=development`. Vercel sets `production` itself once the variable is gone. |
 | Register on the live site and make that account admin | Owner, then `npm run make-admin -- <email>` | The new database has no users yet. |
 | Delete the old Atlas project `woco` | Owner or Claude | Its Cluster0 is queued for deletion but blocked until Atlas reopens the Bahrain region. Atlas won't delete the project while that cluster is in it. |
 

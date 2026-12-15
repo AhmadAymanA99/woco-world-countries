@@ -1,14 +1,39 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const { body, validationResult } = require('express-validator');
 const Trip = require('../models/Trip');
 const Country = require('../models/Country');
 const auth = require('../middleware/auth');
 const { pick } = require('../utils/helpers');
+const { localizeCountry } = require('../utils/localizeCountry');
 
 const router = express.Router();
 
 const STATUSES = ['planned', 'in-progress', 'completed', 'cancelled'];
 const VISIBILITIES = ['public', 'private', 'friends'];
+const COUNTRY_FIELDS = 'name code flag continent capital';
+
+/** A trip as JSON, with each country localized and given its URL slug. */
+function tripJSON(trip, lang) {
+  const data = trip.toObject();
+  data.countries = (data.countries || [])
+    .filter((stop) => stop.country) // a country that no longer exists
+    .map((stop) => ({ ...stop, country: localizeCountry(stop.country, lang) }));
+  return data;
+}
+
+/** The signed-in user's trip, or null. Malformed IDs count as not found. */
+function findOwnTrip(req) {
+  if (!mongoose.isValidObjectId(req.params.id)) return null;
+  return Trip.findOne({ _id: req.params.id, user: req.user._id });
+}
+
+const send = async (req, res, trip, status = 200) => {
+  await trip.populate('countries.country', COUNTRY_FIELDS);
+  res.status(status).json(tripJSON(trip, req.language));
+};
+
+const fail = (res) => (errors) => res.status(400).json({ errors });
 
 /** Only the fields a user may set on their trip. */
 function cleanTripInput(input) {
@@ -36,7 +61,12 @@ const tripValidators = (optional = false) => {
     body('visibility').optional().isIn(VISIBILITIES),
     body('countries').optional().isArray({ max: 50 }),
     body('countries.*.country').optional().isMongoId(),
-    body('budget.total').optional().isFloat({ min: 0 }),
+    body('budget.total').optional({ values: 'null' }).isFloat({ min: 0, max: 1e9 }),
+    body('budget.currency').optional().isString().isLength({ min: 3, max: 3 }),
+    body('budget.breakdown').optional().isArray({ max: 30 }),
+    body('budget.breakdown.*.category').optional().isString().isLength({ max: 50 }),
+    body('budget.breakdown.*.amount').optional().isFloat({ min: 0, max: 1e9 }),
+    body('budget.breakdown.*.notes').optional().isString().isLength({ max: 500 }),
     body('endDate').optional().custom((end, { req }) => {
       if (req.body.startDate && new Date(end) < new Date(req.body.startDate)) {
         throw new Error('End date must be after start date');
@@ -54,10 +84,10 @@ router.get('/', auth, async (req, res) => {
     if (status) query.status = status;
 
     const trips = await Trip.find(query)
-      .populate('countries.country', 'name code flag')
+      .populate('countries.country', COUNTRY_FIELDS)
       .sort({ startDate: -1 });
 
-    res.json(trips);
+    res.json(trips.map((trip) => tripJSON(trip, req.language)));
   } catch (error) {
     console.error('Get trips error:', error);
     res.status(500).json({ message: req.t('trips.serverError') });
@@ -67,16 +97,12 @@ router.get('/', auth, async (req, res) => {
 // Get single trip
 router.get('/:id', auth, async (req, res) => {
   try {
-    const trip = await Trip.findOne({ 
-      _id: req.params.id,
-      user: req.user._id 
-    }).populate('countries.country', 'name code flag continent capital');
-
+    const trip = await findOwnTrip(req);
     if (!trip) {
       return res.status(404).json({ message: req.t('trips.notFound') });
     }
 
-    res.json(trip);
+    await send(req, res, trip);
   } catch (error) {
     console.error('Get trip error:', error);
     res.status(500).json({ message: req.t('trips.serverError') });
@@ -99,9 +125,7 @@ router.post('/', auth, tripValidators(), async (req, res) => {
     });
 
     await trip.save();
-    await trip.populate('countries.country', 'name code flag');
-
-    res.status(201).json(trip);
+    await send(req, res, trip, 201);
   } catch (error) {
     console.error('Create trip error:', error);
     res.status(500).json({ message: req.t('trips.serverError') });
@@ -116,20 +140,18 @@ router.put('/:id', auth, tripValidators(true), async (req, res) => {
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const trip = await Trip.findOne({ 
-      _id: req.params.id,
-      user: req.user._id 
-    });
-
+    const trip = await findOwnTrip(req);
     if (!trip) {
       return res.status(404).json({ message: req.t('trips.notFound') });
     }
 
     Object.assign(trip, cleanTripInput(req.body));
+    // Checked here too, because an edit may change only one of the two dates.
+    if (trip.endDate < trip.startDate) {
+      return fail(res)([{ path: 'endDate', msg: 'End date must be after start date' }]);
+    }
     await trip.save();
-    await trip.populate('countries.country', 'name code flag');
-
-    res.json(trip);
+    await send(req, res, trip);
   } catch (error) {
     console.error('Update trip error:', error);
     res.status(500).json({ message: req.t('trips.serverError') });
@@ -139,11 +161,7 @@ router.put('/:id', auth, tripValidators(true), async (req, res) => {
 // Delete trip
 router.delete('/:id', auth, async (req, res) => {
   try {
-    const trip = await Trip.findOne({ 
-      _id: req.params.id,
-      user: req.user._id 
-    });
-
+    const trip = await findOwnTrip(req);
     if (!trip) {
       return res.status(404).json({ message: req.t('trips.notFound') });
     }
@@ -156,25 +174,31 @@ router.delete('/:id', auth, async (req, res) => {
   }
 });
 
-// Add country to trip
-router.post('/:id/countries', auth, [
-  body('countryId').isMongoId(),
-  body('startDate').optional().isISO8601(),
-  body('endDate').optional().isISO8601(),
+const stopValidators = [
+  body('startDate').optional({ values: 'falsy' }).isISO8601(),
+  body('endDate').optional({ values: 'falsy' }).isISO8601(),
   body('notes').optional().isString().isLength({ max: 2000 }),
-  body('budget').optional().isFloat({ min: 0 })
-], async (req, res) => {
+  body('budget').optional({ values: 'null' }).isFloat({ min: 0, max: 1e9 }),
+];
+
+/** The fields of a stop that a user may set; an empty date or budget clears it. */
+function cleanStopInput(input) {
+  const data = pick(input, ['startDate', 'endDate', 'notes', 'budget']);
+  for (const key of ['startDate', 'endDate', 'budget']) {
+    if (data[key] === '' || data[key] === null) data[key] = undefined;
+  }
+  return data;
+}
+
+const badStopDates = (stop) => stop.startDate && stop.endDate && new Date(stop.endDate) < new Date(stop.startDate);
+
+// Add country to trip
+router.post('/:id/countries', auth, [body('countryId').isMongoId(), ...stopValidators], async (req, res) => {
   try {
     const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
-    }
+    if (!errors.isEmpty()) return fail(res)(errors.array());
 
-    const trip = await Trip.findOne({ 
-      _id: req.params.id,
-      user: req.user._id 
-    });
-
+    const trip = await findOwnTrip(req);
     if (!trip) {
       return res.status(404).json({ message: req.t('trips.notFound') });
     }
@@ -183,25 +207,64 @@ router.post('/:id/countries', auth, [
     if (!country) {
       return res.status(404).json({ message: req.t('trips.countryNotFound') });
     }
+    if (trip.countries.some((stop) => String(stop.country) === String(country._id))) {
+      return res.status(409).json({ message: req.t('trips.countryAlreadyAdded') });
+    }
+    if (trip.countries.length >= 50) {
+      return fail(res)([{ path: 'countries', msg: 'A trip can have at most 50 countries' }]);
+    }
 
-    trip.countries.push({
-      country: req.body.countryId,
-      startDate: req.body.startDate,
-      endDate: req.body.endDate,
-      notes: req.body.notes,
-      budget: req.body.budget,
-      currency: req.body.currency || 'USD'
-    });
+    const stop = cleanStopInput(req.body);
+    if (badStopDates(stop)) return fail(res)([{ path: 'endDate', msg: 'End date must be after start date' }]);
+    trip.countries.push({ country: country._id, ...stop });
 
     await trip.save();
-    await trip.populate('countries.country', 'name code flag');
-
-    res.json(trip);
+    await send(req, res, trip);
   } catch (error) {
     console.error('Add country to trip error:', error);
     res.status(500).json({ message: req.t('trips.serverError') });
   }
 });
 
-module.exports = router;
+// Update a country stop: its dates, notes and budget
+router.put('/:id/countries/:stopId', auth, stopValidators, async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return fail(res)(errors.array());
 
+    const trip = await findOwnTrip(req);
+    const stop = trip && mongoose.isValidObjectId(req.params.stopId) && trip.countries.id(req.params.stopId);
+    if (!stop) {
+      return res.status(404).json({ message: req.t('trips.notFound') });
+    }
+
+    stop.set(cleanStopInput(req.body));
+    if (badStopDates(stop)) return fail(res)([{ path: 'endDate', msg: 'End date must be after start date' }]);
+
+    await trip.save();
+    await send(req, res, trip);
+  } catch (error) {
+    console.error('Update trip country error:', error);
+    res.status(500).json({ message: req.t('trips.serverError') });
+  }
+});
+
+// Remove a country stop from a trip
+router.delete('/:id/countries/:stopId', auth, async (req, res) => {
+  try {
+    const trip = await findOwnTrip(req);
+    const stop = trip && mongoose.isValidObjectId(req.params.stopId) && trip.countries.id(req.params.stopId);
+    if (!stop) {
+      return res.status(404).json({ message: req.t('trips.notFound') });
+    }
+
+    stop.deleteOne();
+    await trip.save();
+    await send(req, res, trip);
+  } catch (error) {
+    console.error('Remove trip country error:', error);
+    res.status(500).json({ message: req.t('trips.serverError') });
+  }
+});
+
+module.exports = router;

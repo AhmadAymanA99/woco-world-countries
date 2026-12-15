@@ -49,7 +49,8 @@
     "serverError": "خطأ في الخادم",
     "notFound": "الرحلة غير موجودة",
     "deleted": "تم حذف الرحلة",
-    "countryNotFound": "الدولة غير موجودة"
+    "countryNotFound": "الدولة غير موجودة",
+    "countryAlreadyAdded": "هذه الدولة موجودة بالفعل في الرحلة"
   },
   "collections": {
     "serverError": "خطأ في الخادم",

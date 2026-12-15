@@ -49,7 +49,8 @@
     "serverError": "Server error",
     "notFound": "Trip not found",
     "deleted": "Trip deleted",
-    "countryNotFound": "Country not found"
+    "countryNotFound": "Country not found",
+    "countryAlreadyAdded": "This country is already in the trip"
   },
   "collections": {
     "serverError": "Server error",

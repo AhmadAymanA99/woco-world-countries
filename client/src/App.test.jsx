@@ -28,6 +28,16 @@ const islands = {
   user: alice, countries: [{ ...egypt, capital: 'Cairo', continent: 'Africa' }],
 };
 
+const med = {
+  _id: 't1', title: 'Mediterranean summer', description: 'Slow ferries', status: 'planned',
+  startDate: '2026-05-01T00:00:00.000Z', endDate: '2026-05-20T00:00:00.000Z',
+  countries: [
+    { _id: 's2', country: { ...egypt, _id: 'fr', name: 'France', slug: 'france', flag: 'https://flagcdn.com/fr.svg' } },
+    { _id: 's1', country: { ...egypt, slug: 'egypt' }, startDate: '2026-05-01T00:00:00.000Z', endDate: '2026-05-08T00:00:00.000Z', notes: 'Pyramids at dawn' },
+  ],
+  budget: { total: 3000, currency: 'USD', breakdown: [{ _id: 'b1', category: 'flights', amount: 900 }, { _id: 'b2', category: 'food', amount: 400 }] },
+};
+
 const httpError = (config, status, data) =>
   Promise.reject(Object.assign(new Error(`HTTP ${status}`), { response: { status, data, headers: {}, config }, config }));
 
@@ -46,6 +56,9 @@ function fakeAdapter(config) {
   const ok = (data) => Promise.resolve({ data, status: 200, statusText: 'OK', headers: {}, config });
   if (url.endsWith('/auth/me')) return ok(alice);
   if (url.endsWith('/collections/c1')) return ok(islands);
+  if (url.endsWith('/trips/t1')) return ok(med);
+  if (url.endsWith('/trips/missing')) return httpError(config, 404, { message: 'Trip not found' });
+  if (/\/trips$/.test(url)) return ok([med]);
   if (url.endsWith('/collections/missing')) return httpError(config, 404, { message: 'not found' });
   if (url.endsWith('/collections/my-collections')) return ok([islands]);
   if (/\/collections$/.test(url)) return ok({ collections: [islands], total: 1, page: 1, limit: 12 });
@@ -161,6 +174,37 @@ describe('collections pages', () => {
   it('missing collection shows not found', async () => {
     renderAt('/collections/missing');
     expect(await screen.findByText('Collection not found', {}, { timeout: 5000 })).toBeInTheDocument();
+  });
+});
+
+describe('trip pages', () => {
+  beforeEach(() => localStorage.setItem('token', 'fake'));
+  afterEach(() => localStorage.removeItem('token'));
+
+  it('my trips links each trip to its page', async () => {
+    renderAt('/trips');
+    const link = await screen.findByRole('link', { name: /Mediterranean summer/ }, { timeout: 5000 });
+    expect(link).toHaveAttribute('href', '/trips/t1');
+    expect(screen.getByText('20 days')).toBeInTheDocument();
+  });
+
+  it('detail page shows the itinerary in date order and the budget', async () => {
+    renderAt('/trips/t1');
+    expect(await screen.findByRole('heading', { name: 'Mediterranean summer' }, { timeout: 5000 })).toBeInTheDocument();
+    const stops = screen.getAllByRole('link', { name: /^(Egypt|France)$/ }).map((a) => a.textContent);
+    expect(stops).toEqual(['Egypt', 'France']); // the dated stop comes first
+    expect(screen.getByText('Pyramids at dawn')).toBeInTheDocument();
+    expect(screen.getByText('Dates not set')).toBeInTheDocument();
+    expect(screen.getByText('$1,700 left')).toBeInTheDocument();
+    expect(screen.getByText('Flights')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Edit trip/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Remove France from this trip/ })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: /Add a country/ })).toBeInTheDocument();
+  });
+
+  it('missing trip shows not found', async () => {
+    renderAt('/trips/missing');
+    expect(await screen.findByText('Trip not found', {}, { timeout: 5000 })).toBeInTheDocument();
   });
 });
 

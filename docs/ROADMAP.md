@@ -1,21 +1,20 @@
 # WoCo roadmap
 
-Last updated: 14 December 2026.
+Last updated: 15 December 2026.
 
 This file tracks what has changed since the December 2026 review and what is still planned. The live site is https://woco-world-countries.vercel.app.
 
 ## Pick up here
 
-Work stopped on 14 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished.
+Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. The trip detail page shipped that day (see [Done](#trip-detail-page-15-december-2026)).
 
 **Next task, in priority order** (choose one to start):
 
-1. **Trip detail page** (Phase 3, 2–3 days). This is the agreed next feature: details, editing, countries and budget. Build it in the new design (see [Working notes](#working-notes)).
+1. **Story editing and comment deletion** (Phase 3, 1–2 days), then the **attractions admin page** (2 days).
 2. **SEO follow-ups:**
    - link previews for stories, profiles and collections;
    - a real 404 status;
    - Arabic URLs.
-3. **Story editing and comment deletion,** then the **attractions admin page** (Phase 3).
 
 **Waiting on the owner:**
 
@@ -25,11 +24,11 @@ Work stopped on 14 December 2026, with everything committed and pushed to `main`
 
 ## Current state
 
-- **Live site:** working. Countries, sign-up, sign-in, profiles, social and collections all run against a MongoDB Atlas database.
+- **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 56 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
+- **Tests:** 62 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
 - **Lint:** no errors and 12 warnings (see [Phase 5](#phase-5--quality-and-maintainability)).
-- **Design:** travel-editorial redesign is live on every page. Home, Countries and the country page were redesigned by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
+- **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
 ## Done
 
@@ -106,6 +105,20 @@ Work stopped on 14 December 2026, with everything committed and pushed to `main`
   - Every country page and public page is served as real HTML, with its own title, description, canonical URL, link-preview image and structured data.
   - `/sitemap.xml` lists all countries plus public stories and collections.
 
+### Trip detail page (15 December 2026)
+
+- **Page:** `/trips/:id`, private to the trip's owner, in the country-page style: a hero with status, dates and length, and a row of key facts (duration, countries, budget, and how soon it starts or which day it is).
+- **Editing:** title, description, dates and status.
+- **Itinerary:** countries are added by search and listed in date order, numbered on a timeline. Each stop can have its own dates and notes, and can be removed.
+- **Budget:** a total and currency, split into categories (flights, accommodation, food and so on), with what is left or how far over budget it is.
+- **My Trips:** cards now link to the trip page and show the status, length and flags. A new trip opens its page straight away.
+- **API:**
+  - New routes to edit and remove a stop: `PUT` and `DELETE /api/trips/:id/countries/:stopId`.
+  - A country can only be added to a trip once (409).
+  - Countries in trip responses carry their slug and Arabic name.
+  - Budget amounts are validated, and the dates are also checked when an edit changes only one of them.
+- **Not built:** trip photos, sharing trips with others (the `visibility` field exists but nothing reads it) and a per-stop budget (the API accepts one, the page doesn't show it).
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -119,18 +132,12 @@ Each phase is listed in priority order, with a rough size.
 
 ### Phase 3: finish the features (about 1 week)
 
-The API for these already exists, but no page uses it yet.
+The API for these already exists, but no page uses it yet. Trips are done (see [Done](#trip-detail-page-15-december-2026)).
 
-1. **Trips (2–3 days):**
-   - A trip detail page.
-   - Editing a trip's dates, notes and status.
-   - Adding and removing countries.
-   - Tracking a budget.
-   - Today trips can only be created and deleted.
-2. **Stories (1–2 days):**
+1. **Stories (1–2 days):**
    - Authors can edit their own story.
    - Comment authors and story owners can delete comments.
-3. **Attractions admin (2 days):**
+2. **Attractions admin (2 days):**
    - A page, for admins only, to add, edit and delete a country's attractions and their images.
 
 ### SEO follow-ups

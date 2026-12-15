@@ -61,3 +61,13 @@ export const formatDateShort = (date) => {
   const locale = i18n.language === 'ar' ? 'ar-SA' : 'en-US';
   return new Date(date).toLocaleDateString(locale, { month: 'short', year: 'numeric' });
 };
+
+/** 1250 + "EUR" -> "€1,250" (whole units; trips budget in round numbers). */
+export const formatMoney = (amount, currency = 'USD') => {
+  const locale = i18n.language === 'ar' ? 'ar-SA' : 'en-US';
+  try {
+    return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount || 0);
+  } catch {
+    return `${fmtNum(Math.round(amount || 0))} ${currency}`; // unknown currency code
+  }
+};

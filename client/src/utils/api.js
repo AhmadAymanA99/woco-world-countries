@@ -83,7 +83,9 @@ export const tripsAPI = {
   create: (data) => axios.post(getApiUrl('/trips'), data),
   update: (id, data) => axios.put(getApiUrl(`/trips/${id}`), data),
   delete: (id) => axios.delete(getApiUrl(`/trips/${id}`)),
-  addCountry: (id, data) => axios.post(getApiUrl(`/trips/${id}/countries`), data)
+  addCountry: (id, data) => axios.post(getApiUrl(`/trips/${id}/countries`), data),
+  updateCountry: (id, stopId, data) => axios.put(getApiUrl(`/trips/${id}/countries/${stopId}`), data),
+  removeCountry: (id, stopId) => axios.delete(getApiUrl(`/trips/${id}/countries/${stopId}`))
 };
 
 // Collections API

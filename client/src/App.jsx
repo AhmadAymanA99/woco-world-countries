@@ -28,6 +28,7 @@ const Stories = lazyWithReload(() => import('./pages/Stories'));
 const CreateStory = lazyWithReload(() => import('./pages/CreateStory'));
 const StoryDetail = lazyWithReload(() => import('./pages/StoryDetail'));
 const MyTrips = lazyWithReload(() => import('./pages/MyTrips'));
+const TripDetail = lazyWithReload(() => import('./pages/TripDetail'));
 const Collections = lazyWithReload(() => import('./pages/Collections'));
 const CollectionDetail = lazyWithReload(() => import('./pages/CollectionDetail'));
 const Community = lazyWithReload(() => import('./pages/Community'));
@@ -137,6 +138,14 @@ function App() {
                         <MyTrips />
                       </ProtectedRoute>
                     } 
+                  />
+                  <Route
+                    path="/trips/:id"
+                    element={
+                      <ProtectedRoute>
+                        <TripDetail />
+                      </ProtectedRoute>
+                    }
                   />
                   <Route 
                     path="/profile" 

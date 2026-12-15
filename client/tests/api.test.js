@@ -182,6 +182,73 @@ describe('ownership (mass assignment)', () => {
   });
 });
 
+describe('trips', () => {
+  const newTrip = (token) =>
+    request(app).post('/api/trips').set(as(token)).send({ title: 'Med', startDate: '2026-05-01', endDate: '2026-05-20' });
+
+  it('adds, edits and removes countries, with slugs and Arabic names', async () => {
+    const alice = await register('alice');
+    const trip = (await newTrip(alice.token)).body;
+    const url = `/api/trips/${trip._id}/countries`;
+
+    const added = await request(app).post(url).set(as(alice.token)).send({ countryId: egypt._id, startDate: '2026-05-01', notes: 'Pyramids' });
+    expect(added.status).toBe(200);
+    expect(added.body.countries).toHaveLength(1);
+    expect(added.body.countries[0].country.slug).toBe('egypt');
+
+    const dupe = await request(app).post(url).set(as(alice.token)).send({ countryId: egypt._id });
+    expect(dupe.status).toBe(409);
+
+    const stopId = added.body.countries[0]._id;
+    const edited = await request(app).put(`${url}/${stopId}`).set(as(alice.token)).send({ budget: 800, notes: 'Nile cruise', startDate: '' });
+    expect(edited.status).toBe(200);
+    expect(edited.body.countries[0]).toMatchObject({ budget: 800, notes: 'Nile cruise' });
+    expect(edited.body.countries[0].startDate).toBeUndefined();
+
+    const badDates = await request(app).put(`${url}/${stopId}`).set(as(alice.token)).send({ startDate: '2026-05-10', endDate: '2026-05-02' });
+    expect(badDates.status).toBe(400);
+
+    await request(app).post(url).set(as(alice.token)).send({ countryId: france._id });
+    const arabic = await request(app).get(`/api/trips/${trip._id}`).set(as(alice.token)).set('Accept-Language', 'ar');
+    expect(arabic.body.countries.map((s) => s.country.name)).toContain('مصر');
+
+    const removed = await request(app).delete(`${url}/${stopId}`).set(as(alice.token));
+    expect(removed.status).toBe(200);
+    expect(removed.body.countries.map((s) => s.country.code)).toEqual(['FR']);
+  });
+
+  it('saves a budget and checks dates on partial edits', async () => {
+    const alice = await register('alice');
+    const trip = (await newTrip(alice.token)).body;
+    const url = `/api/trips/${trip._id}`;
+
+    const budget = { total: 3000, currency: 'EUR', breakdown: [{ category: 'flights', amount: 900 }, { category: 'food', amount: 400 }] };
+    const saved = await request(app).put(url).set(as(alice.token)).send({ budget, status: 'in-progress' });
+    expect(saved.status).toBe(200);
+    expect(saved.body.status).toBe('in-progress');
+    expect(saved.body.budget).toMatchObject({ total: 3000, currency: 'EUR' });
+    expect(saved.body.budget.breakdown.map((b) => b.amount)).toEqual([900, 400]);
+
+    const negative = await request(app).put(url).set(as(alice.token)).send({ budget: { breakdown: [{ category: 'food', amount: -5 }] } });
+    expect(negative.status).toBe(400);
+
+    // Only the end date changes, and it falls before the saved start date.
+    const early = await request(app).put(url).set(as(alice.token)).send({ endDate: '2026-04-01' });
+    expect(early.status).toBe(400);
+  });
+
+  it('keeps trips private to their owner', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    const trip = (await newTrip(alice.token)).body;
+
+    expect((await request(app).get(`/api/trips/${trip._id}`).set(as(bob.token))).status).toBe(404);
+    expect((await request(app).put(`/api/trips/${trip._id}`).set(as(bob.token)).send({ title: 'Mine' })).status).toBe(404);
+    expect((await request(app).post(`/api/trips/${trip._id}/countries`).set(as(bob.token)).send({ countryId: egypt._id })).status).toBe(404);
+    expect((await request(app).get('/api/trips/not-an-id').set(as(alice.token))).status).toBe(404);
+  });
+});
+
 describe('collections', () => {
   it('dedupes countries, pages public lists, and hides private ones', async () => {
     const alice = await register('alice');

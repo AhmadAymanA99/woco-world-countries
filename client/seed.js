@@ -2782,9 +2782,19 @@ const allCountries = [
         "description": "Prehistoric cave paintings",
         "location": "Somaliland",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Laas_Geel.jpg",
+            "credit": "Abdullah Geelah, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Laas_Geel.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f5455b"
+        "_id": "68fd1a82346f095400f5455b",
+        "coordinates": {
+          "latitude": 9.78091,
+          "longitude": 44.44364
+        }
       }
     ],
     "capital": "Mogadishu",
@@ -2973,7 +2983,13 @@ const allCountries = [
         "description": "Wildlife sanctuary",
         "location": "Western Area",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Tacugama-Chimpanzee.JPG",
+            "credit": "Christian Trede, Attribution",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tacugama-Chimpanzee.JPG"
+          }
+        ],
         "rating": 4,
         "_id": "68fd1a82346f095400f54556"
       }
@@ -3153,7 +3169,13 @@ const allCountries = [
         "description": "Biodiversity reserve",
         "location": "São Tomé Island",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Pico_C%C3%A3o_Grande.jpg/1280px-Pico_C%C3%A3o_Grande.jpg",
+            "credit": "Philippe Bourachot, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pico_C%C3%A3o_Grande.jpg"
+          }
+        ],
         "rating": 4,
         "_id": "68fd1a82346f095400f54545"
       }
@@ -5935,9 +5957,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Bridgetown",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Bridgetown_aerial.JPG/1280px-Bridgetown_aerial.JPG",
+            "credit": "P.Lechien, CC0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bridgetown_aerial.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c95d2"
+        "_id": "68fd1c0340d28bb3585c95d2",
+        "coordinates": {
+          "latitude": 13.0969,
+          "longitude": -59.6131
+        }
       }
     ],
     "capital": "Bridgetown",
@@ -6790,9 +6822,19 @@ const allCountries = [
         "description": "Famous beach",
         "location": "Harbour Island",
         "category": "beach",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Bahamas_1989_%28342%29_Eleuthera_Harbour_Island_%2824320422055%29.jpg/1280px-Bahamas_1989_%28342%29_Eleuthera_Harbour_Island_%2824320422055%29.jpg",
+            "credit": "Rüdiger Stehn from Kiel, Deutschland, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bahamas_1989_(342)_Eleuthera_Harbour_Island_(24320422055).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c0340d28bb3585c95cd"
+        "_id": "68fd1c0340d28bb3585c95cd",
+        "coordinates": {
+          "latitude": 25.5,
+          "longitude": -76.63333
+        }
       }
     ],
     "capital": "Nassau",
@@ -11332,9 +11374,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Sana'a",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/San%27a03_flickr.jpg",
+            "credit": "ai@ce, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:San%27a03_flickr.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e050311bc"
+        "_id": "68fd1b0885cd5a0e050311bc",
+        "coordinates": {
+          "latitude": 15.5,
+          "longitude": 44.3
+        }
       }
     ],
     "capital": "Sana'a",
@@ -13656,7 +13708,13 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Kraków",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Krak%C3%B3w_Cloth_Hall%2C_3_Main_Market_Square%2C_Old_Town%2C_Krak%C3%B3w%2C_Poland.jpg/1280px-Krak%C3%B3w_Cloth_Hall%2C_3_Main_Market_Square%2C_Old_Town%2C_Krak%C3%B3w%2C_Poland.jpg",
+            "credit": "Igor123121, CC BY 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Krak%C3%B3w_Cloth_Hall,_3_Main_Market_Square,_Old_Town,_Krak%C3%B3w,_Poland.jpg"
+          }
+        ],
         "rating": 5,
         "_id": "68fd1ba77e1cf8338c17ff77",
         "coordinates": {
@@ -13865,9 +13923,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Amsterdam",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Imagen_de_los_canales_conc%C3%A9ntricos_en_%C3%81msterdam.png/960px-Imagen_de_los_canales_conc%C3%A9ntricos_en_%C3%81msterdam.png",
+            "credit": "Andrés Barrios, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Imagen_de_los_canales_conc%C3%A9ntricos_en_%C3%81msterdam.png"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17ff67"
+        "_id": "68fd1ba77e1cf8338c17ff67",
+        "coordinates": {
+          "latitude": 52.365,
+          "longitude": 4.88778
+        }
       }
     ],
     "capital": "Amsterdam",
@@ -16768,7 +16836,13 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Central Slovakia",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/SK_BS_Trinity_Square.PNG",
+            "credit": "Richard Managr, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:SK_BS_Trinity_Square.PNG"
+          }
+        ],
         "rating": 4,
         "_id": "68fd1ba77e1cf8338c17ff91",
         "coordinates": {
@@ -18222,7 +18296,13 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Phoenix Islands",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Rotjan_-_Enderbury_Day_1_-_2nd_half_%2862%29.JPG/1280px-Rotjan_-_Enderbury_Day_1_-_2nd_half_%2862%29.JPG",
+            "credit": "Dr. Randi Rotjan, New England Aquarium, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rotjan_-_Enderbury_Day_1_-_2nd_half_(62).JPG"
+          }
+        ],
         "rating": 4,
         "_id": "68fd1c70a669a65c2fdd5c46",
         "coordinates": {
@@ -18781,7 +18861,13 @@ const allCountries = [
         "description": "Polynesian kingdom",
         "location": "South Pacific",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Tonga_ESA363260.jpg/1280px-Tonga_ESA363260.jpg",
+            "credit": "European Space Agency, CC BY-SA 3.0 igo",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tonga_ESA363260.jpg"
+          }
+        ],
         "rating": 4,
         "_id": "68fd1c70a669a65c2fdd5c74",
         "coordinates": {

@@ -633,7 +633,6 @@
   "collections.explore": "Explore",
   "collections.mine": "My collections",
   "collections.by": "by {{name}}",
-  "collections.loadMore": "Load more",
   "collections.noPublic": "No public collections yet.",
   "collections.loginToCreate": "Log in to create your own collections.",
   "collections.notFound": "Collection not found",
@@ -820,5 +819,8 @@
   "notFound.title": "Page not found",
   "notFound.description": "This page doesn't exist, or it has moved.",
   "notFound.explore": "Explore countries",
-  "auth.sessionExpired": "Your session has ended. Please log in again."
+  "auth.sessionExpired": "Your session has ended. Please log in again.",
+  "common.loadMore": "Load more",
+  "common.loadingMore": "Loading…",
+  "common.shownOf": "Showing {{shown}} of {{total}}"
 }

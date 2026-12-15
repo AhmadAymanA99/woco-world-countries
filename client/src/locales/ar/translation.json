@@ -623,7 +623,6 @@
   "collections.explore": "استكشف",
   "collections.mine": "مجموعاتي",
   "collections.by": "بواسطة {{name}}",
-  "collections.loadMore": "عرض المزيد",
   "collections.noPublic": "لا توجد مجموعات عامة بعد.",
   "collections.loginToCreate": "سجّل الدخول لإنشاء مجموعاتك الخاصة.",
   "collections.notFound": "المجموعة غير موجودة",
@@ -830,5 +829,8 @@
   "notFound.title": "الصفحة غير موجودة",
   "notFound.description": "هذه الصفحة غير موجودة، أو تم نقلها.",
   "notFound.explore": "استكشف الدول",
-  "auth.sessionExpired": "انتهت جلستك. يُرجى تسجيل الدخول مرة أخرى."
+  "auth.sessionExpired": "انتهت جلستك. يُرجى تسجيل الدخول مرة أخرى.",
+  "common.loadMore": "تحميل المزيد",
+  "common.loadingMore": "جارٍ التحميل…",
+  "common.shownOf": "عرض {{shown}} من {{total}}"
 }

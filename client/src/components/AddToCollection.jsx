@@ -15,8 +15,9 @@ const AddToCollection = ({ country }) => {
   const rootRef = useRef(null);
 
   const { data: mine = [], isLoading } = useQuery({
-    queryKey: ['collections', 'mine'],
-    queryFn: () => collectionsAPI.getMyCollections().then((r) => r.data),
+    // Every collection in brief (name and country ids), so the count is right.
+    queryKey: ['collections', 'summary'],
+    queryFn: () => collectionsAPI.getMySummary().then((r) => r.data),
   });
 
   const contains = (c) => (c.countries || []).some((x) => String(x._id || x) === String(country._id));

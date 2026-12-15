@@ -4,7 +4,7 @@ const Collection = require('../models/Collection');
 const Country = require('../models/Country');
 const auth = require('../middleware/auth');
 const { localizeCountry } = require('../utils/localizeCountry');
-const { pick, intParam } = require('../utils/helpers');
+const { pick, pageParams, pageInfo } = require('../utils/helpers');
 
 const CATEGORIES = ['custom', 'islands', 'landlocked', 'coastal', 'mountains', 'deserts', 'cities', 'heritage', 'adventure', 'other'];
 const EDITABLE_FIELDS = ['name', 'description', 'countries', 'category', 'visibility', 'coverImage'];
@@ -38,8 +38,7 @@ const router = express.Router();
 // Get public collections
 router.get('/', async (req, res) => {
   try {
-    const page = intParam(req.query.page, { def: 1 });
-    const limit = intParam(req.query.limit, { def: 20, max: 50 });
+    const paging = pageParams(req.query);
     const { category, user } = req.query;
 
     const query = { visibility: 'public' };
@@ -50,29 +49,52 @@ router.get('/', async (req, res) => {
       Collection.find(query)
         .populate('user', 'username firstName lastName avatar')
         .populate('countries', 'name code flag')
-        .sort({ createdAt: -1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(paging.skip)
+        .limit(paging.limit)
         .lean(),
       Collection.countDocuments(query)
     ]);
 
-    res.json({ collections: collections.map((c) => localizeCollection(c, req.language)), total, page, limit });
+    res.json({ collections: collections.map((c) => localizeCollection(c, req.language)), ...pageInfo(total, paging) });
   } catch (error) {
     console.error('Get collections error:', error);
     res.status(500).json({ message: req.t('collections.serverError') });
   }
 });
 
-// Get user's collections
+// Get user's collections, a page at a time
 router.get('/my-collections', auth, async (req, res) => {
   try {
+    const paging = pageParams(req.query);
+    const query = { user: req.user._id };
+    const [collections, total] = await Promise.all([
+      Collection.find(query)
+        .populate('countries', 'name code flag')
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(paging.skip)
+        .limit(paging.limit)
+        .lean(),
+      Collection.countDocuments(query)
+    ]);
+
+    res.json({ collections: collections.map((c) => localizeCollection(c, req.language)), ...pageInfo(total, paging) });
+  } catch (error) {
+    console.error('Get my collections error:', error);
+    res.status(500).json({ message: req.t('collections.serverError') });
+  }
+});
+
+// All of the user's collections in brief (name and country ids), for the
+// "add to collection" menu, which needs every one to show what a country is in.
+router.get('/my-collections/summary', auth, async (req, res) => {
+  try {
     const collections = await Collection.find({ user: req.user._id })
-      .populate('countries', 'name code flag')
-      .sort({ createdAt: -1 })
+      .select('name countries')
+      .sort({ createdAt: -1, _id: -1 })
       .lean();
 
-    res.json(collections.map((c) => localizeCollection(c, req.language)));
+    res.json(collections);
   } catch (error) {
     console.error('Get my collections error:', error);
     res.status(500).json({ message: req.t('collections.serverError') });

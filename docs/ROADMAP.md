@@ -10,9 +10,9 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 
 - Phase 3 was finished: trips, story editing and the attractions admin page.
 - The SEO follow-ups shipped: link previews, real 404s and Arabic addresses.
-- Phase 4 got going: the world map's shapes ship with the app, sign-in moved from `localStorage` to httpOnly cookies, and the API's packages are listed apart from the app's (see [Done](#separate-package-lists-15-december-2026)).
+- Phase 4 was finished: the world map's shapes ship with the app, sign-in moved from `localStorage` to httpOnly cookies, the API's packages are listed apart from the app's, and every long list loads a page at a time (see [Done](#pagination-15-december-2026)).
 
-**Next task:** **Phase 4: platform and performance** (see [Phase 4](#phase-4-platform-and-performance-about-1-week)), continuing with pagination.
+**Next task:** **Phase 5: quality and maintainability** (see [Phase 5](#phase-5-quality-and-maintainability-ongoing)), starting with CI: a GitHub Action that runs lint, tests and the build on every push.
 
 **Waiting on the owner:**
 
@@ -24,7 +24,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 96 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
+- **Tests:** 100 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
 - **Lint:** no errors and 12 warnings (see [Phase 5](#phase-5--quality-and-maintainability)).
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -193,6 +193,23 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - **Why not two packages:** that would mean moving most files and re-checking the Vercel setup, for little extra gain. Vercel installs everything to build either way, and its function bundler already ships only the files the API loads.
 - **Nothing changes on Vercel:** it still runs `npm install` (which includes `devDependencies`) and `npm run build`.
 
+### Pagination (15 December 2026)
+
+- **Before:** several lists stopped short or had no limit. The Stories page showed only the newest 12, with no way to see more. Profile tabs stopped at 24 stories and 50 collections, and followers and following at 100. My Trips and My Collections loaded everything at once.
+- **Now:** each of these loads a page at a time, with a "Load more" button and "Showing 12 of 30" under the list:
+  - Stories page and profile stories (12 and 20 per page).
+  - Collections: Explore, My Collections and the profile tab (12 or 20).
+  - My Trips (12).
+  - Followers and following on profiles (30).
+- **API:** `GET /api/trips`, `/api/collections/my-collections` and `/api/social/followers|following/:userId` now take `?page=&limit=` and return `{ trips | collections | users, total, page, limit, totalPages }`, like stories and collections already did; those two gained `limit` and `totalPages`. Helpers `pageParams` and `pageInfo` live in `utils/helpers.js`. Each sort ends with `_id`, so items with the same date never repeat or go missing between pages.
+- **The "add to collection" menu** on country pages uses a new `GET /api/collections/my-collections/summary`: every collection, but only its name and country ids, so "In 3 collections" stays right however many there are.
+- **App:** `src/hooks/usePagedList.js` (wraps TanStack Query's infinite query and drops repeats) and `src/components/LoadMore.jsx`.
+- **Left unpaged on purpose:**
+  - The countries list: 196 countries, 44 kB (8 kB compressed), and flags load lazily; paging would make browsing and sorting worse.
+  - Visited countries, the wishlist and analytics: at most 196 entries each.
+  - The leaderboard and recommendations already show a fixed top few.
+  - Story comments come with the story; worth paging if stories start getting hundreds.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -219,7 +236,7 @@ Done on 15 December 2026, apart from one owner task:
 1. **Bundle the world map:** done on 15 December 2026 (see [Done](#world-map-shapes-15-december-2026)).
 2. **Login token storage:** done on 15 December 2026 (see [Done](#sign-in-cookies-15-december-2026)).
 3. **Split server and client dependencies:** done on 15 December 2026 (see [Done](#separate-package-lists-15-december-2026)).
-4. **Pagination (1 day):** stories and collections are paginated. Check the remaining list pages (the countries list, trips and analytics) and add pagination where it's missing.
+4. **Pagination:** done on 15 December 2026 (see [Done](#pagination-15-december-2026)).
 
 ### Phase 5: quality and maintainability (ongoing)
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { usePagedList } from '../hooks/usePagedList';
 import { useTranslation } from 'react-i18next';
 import { Lock, MapPin, Link as LinkIcon, CalendarDays, UserX, Pencil, Heart, MessageCircle, Layers } from 'lucide-react';
 import { socialAPI, storiesAPI, collectionsAPI } from '../utils/api';
@@ -10,6 +11,7 @@ import UserAvatar from '../components/UserAvatar';
 import UserListItem from '../components/UserListItem';
 import FollowButton from '../components/FollowButton';
 import ErrorDisplay from '../components/ErrorDisplay';
+import LoadMore from '../components/LoadMore';
 import Skeleton from '../components/Skeleton';
 import { countryPath } from '../utils/countryPath';
 
@@ -55,91 +57,104 @@ const VisitedTab = ({ visits }) => {
 
 const StoriesTab = ({ userId }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['stories', { author: userId }],
-    queryFn: () => storiesAPI.getAll({ author: userId, limit: 24 }),
+  const list = usePagedList({
+    queryKey: ['stories', 'feed', { author: userId }],
+    fetchPage: (paging) => storiesAPI.getAll({ ...paging, author: userId }),
+    itemsKey: 'stories',
   });
-  if (isLoading) return <ListSkeleton />;
-  if (isError) return <ErrorDisplay onRetry={refetch} />;
-  const stories = data?.data?.stories || [];
+  if (list.isLoading) return <ListSkeleton />;
+  if (list.isError) return <ErrorDisplay onRetry={list.refetch} />;
+  const stories = list.items;
   if (!stories.length) return <EmptyState>{t('userProfile.noStories')}</EmptyState>;
   return (
-    <ul className="divide-y divide-gray-200 dark:divide-gray-700">
-      {stories.map((story) => (
-        <li key={story._id} className="py-4">
-          <Link to={`/stories/${story._id}`} className="group block">
-            <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-1">
-              {story.country?.flag && <img src={story.country.flag} alt="" className="h-4 w-6 rounded-xs object-cover" />}
-              <span>{story.country?.name}</span>
-              <span aria-hidden="true">·</span>
-              <span>{formatDate(story.createdAt)}</span>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 group-hover:text-primary-600 dark:group-hover:text-primary-400">
-              {story.title}
-            </h3>
-            {story.excerpt && <p className="text-gray-600 dark:text-gray-400 line-clamp-2 mt-1">{story.excerpt}</p>}
-            <div className="flex gap-4 mt-2 text-sm text-gray-500 dark:text-gray-400">
-              <span className="flex items-center gap-1"><Heart className="h-4 w-4" />{story.likes?.length || 0}</span>
-              <span className="flex items-center gap-1"><MessageCircle className="h-4 w-4" />{story.comments?.length || 0}</span>
-            </div>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+        {stories.map((story) => (
+          <li key={story._id} className="py-4">
+            <Link to={`/stories/${story._id}`} className="group block">
+              <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-1">
+                {story.country?.flag && <img src={story.country.flag} alt="" className="h-4 w-6 rounded-xs object-cover" />}
+                <span>{story.country?.name}</span>
+                <span aria-hidden="true">·</span>
+                <span>{formatDate(story.createdAt)}</span>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 group-hover:text-primary-600 dark:group-hover:text-primary-400">
+                {story.title}
+              </h3>
+              {story.excerpt && <p className="text-gray-600 dark:text-gray-400 line-clamp-2 mt-1">{story.excerpt}</p>}
+              <div className="flex gap-4 mt-2 text-sm text-gray-500 dark:text-gray-400">
+                <span className="flex items-center gap-1"><Heart className="h-4 w-4" />{story.likes?.length || 0}</span>
+                <span className="flex items-center gap-1"><MessageCircle className="h-4 w-4" />{story.comments?.length || 0}</span>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <LoadMore list={list} />
+    </>
   );
 };
 
 const CollectionsTab = ({ userId }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['collections', { user: userId }],
-    queryFn: () => collectionsAPI.getAll({ user: userId, limit: 50 }),
+  const list = usePagedList({
+    queryKey: ['collections', 'public', { user: userId }],
+    fetchPage: (paging) => collectionsAPI.getAll({ ...paging, user: userId }),
+    itemsKey: 'collections',
   });
-  if (isLoading) return <ListSkeleton />;
-  if (isError) return <ErrorDisplay onRetry={refetch} />;
-  const collections = data?.data?.collections || [];
+  if (list.isLoading) return <ListSkeleton />;
+  if (list.isError) return <ErrorDisplay onRetry={list.refetch} />;
+  const collections = list.items;
   if (!collections.length) return <EmptyState>{t('userProfile.noCollections')}</EmptyState>;
   return (
-    <ul className="grid sm:grid-cols-2 gap-4">
-      {collections.map((c) => (
-        <li key={c._id} className="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-          <h3 className="font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-            <Layers className="h-4 w-4 text-primary-600 dark:text-primary-400" />
-            {c.name}
-          </h3>
-          {c.description && <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">{c.description}</p>}
-          <div className="flex flex-wrap gap-1 mt-3">
-            {(c.countries || []).slice(0, 12).map((country) => (
-              <img key={country._id} src={country.flag} alt={country.name} title={country.name} className="h-4 w-6 rounded-xs object-cover border" />
-            ))}
-            {c.countries?.length > 12 && (
-              <span className="text-xs text-gray-500 dark:text-gray-400">+{c.countries.length - 12}</span>
-            )}
-          </div>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="grid sm:grid-cols-2 gap-4">
+        {collections.map((c) => (
+          <li key={c._id} className="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+            <h3 className="font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+              <Layers className="h-4 w-4 text-primary-600 dark:text-primary-400" />
+              {c.name}
+            </h3>
+            {c.description && <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">{c.description}</p>}
+            <div className="flex flex-wrap gap-1 mt-3">
+              {(c.countries || []).slice(0, 12).map((country) => (
+                <img key={country._id} src={country.flag} alt={country.name} title={country.name} className="h-4 w-6 rounded-xs object-cover border" />
+              ))}
+              {c.countries?.length > 12 && (
+                <span className="text-xs text-gray-500 dark:text-gray-400">+{c.countries.length - 12}</span>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <LoadMore list={list} />
+    </>
   );
 };
 
 const PeopleTab = ({ userId, kind }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isError, refetch } = useQuery({
+  const list = usePagedList({
     queryKey: [kind, userId],
-    queryFn: () => (kind === 'followers' ? socialAPI.getFollowers(userId) : socialAPI.getFollowing(userId)),
+    fetchPage: (paging) => (kind === 'followers' ? socialAPI.getFollowers(userId, paging) : socialAPI.getFollowing(userId, paging)),
+    itemsKey: 'users',
+    pageSize: 30,
   });
-  if (isLoading) return <ListSkeleton />;
-  if (isError) return <ErrorDisplay onRetry={refetch} />;
-  const people = data?.data || [];
+  if (list.isLoading) return <ListSkeleton />;
+  if (list.isError) return <ErrorDisplay onRetry={list.refetch} />;
+  const people = list.items;
   if (!people.length) {
     return <EmptyState>{kind === 'followers' ? t('userProfile.noFollowers') : t('userProfile.noFollowing')}</EmptyState>;
   }
   return (
-    <ul className="divide-y divide-gray-200 dark:divide-gray-700">
-      {people.map((person) => (
-        <UserListItem key={person._id} user={person} />
-      ))}
-    </ul>
+    <>
+      <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+        {people.map((person) => (
+          <UserListItem key={person._id} user={person} />
+        ))}
+      </ul>
+      <LoadMore list={list} />
+    </>
   );
 };
 

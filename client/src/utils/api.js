@@ -93,7 +93,8 @@ export const tripsAPI = {
 // Collections API
 export const collectionsAPI = {
   getAll: (params = {}) => axios.get(getApiUrl('/collections'), { params }),
-  getMyCollections: () => axios.get(getApiUrl('/collections/my-collections')),
+  getMyCollections: (params = {}) => axios.get(getApiUrl('/collections/my-collections'), { params }),
+  getMySummary: () => axios.get(getApiUrl('/collections/my-collections/summary')),
   getById: (id) => axios.get(getApiUrl(`/collections/${id}`)),
   create: (data) => axios.post(getApiUrl('/collections'), data),
   update: (id, data) => axios.put(getApiUrl(`/collections/${id}`), data),
@@ -107,8 +108,8 @@ export const socialAPI = {
   getProfile: (username) => axios.get(getApiUrl(`/social/profile/${username}`)),
   follow: (userId) => axios.post(getApiUrl(`/social/follow/${userId}`)),
   checkFollow: (userId) => axios.get(getApiUrl(`/social/follow/${userId}`)),
-  getFollowers: (userId) => axios.get(getApiUrl(`/social/followers/${userId}`)),
-  getFollowing: (userId) => axios.get(getApiUrl(`/social/following/${userId}`)),
+  getFollowers: (userId, params = {}) => axios.get(getApiUrl(`/social/followers/${userId}`), { params }),
+  getFollowing: (userId, params = {}) => axios.get(getApiUrl(`/social/following/${userId}`), { params }),
   getLeaderboard: (type, limit = 10) => axios.get(getApiUrl(`/social/leaderboard/${type}`), { params: { limit } }),
   getRecommendations: (type) => axios.get(getApiUrl(`/social/recommendations/${type}`))
 };

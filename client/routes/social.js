@@ -7,7 +7,7 @@ const auth = require('../middleware/auth');
 const mongoose = require('mongoose');
 const Country = require('../models/Country');
 const { localizeCountry } = require('../utils/localizeCountry');
-const { intParam } = require('../utils/helpers');
+const { intParam, pageParams, pageInfo } = require('../utils/helpers');
 
 const router = express.Router();
 
@@ -165,12 +165,18 @@ router.get('/follow/:userId', auth, async (req, res) => {
 router.get('/followers/:userId', auth.optional, async (req, res) => {
   try {
     if (!(await guardProfile(req, res, req.params.userId))) return;
-    const followers = await Follow.find({ following: req.params.userId })
-      .populate('follower', 'username firstName lastName avatar')
-      .sort({ createdAt: -1 })
-      .limit(100);
+    const paging = pageParams(req.query, { def: 30, max: 100 });
+    const query = { following: req.params.userId };
+    const [followers, total] = await Promise.all([
+      Follow.find(query)
+        .populate('follower', 'username firstName lastName avatar')
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(paging.skip)
+        .limit(paging.limit),
+      Follow.countDocuments(query),
+    ]);
 
-    res.json(followers.map(f => f.follower).filter(Boolean));
+    res.json({ users: followers.map((f) => f.follower).filter(Boolean), ...pageInfo(total, paging) });
   } catch (error) {
     console.error('Get followers error:', error);
     res.status(500).json({ message: req.t('social.serverError') });
@@ -181,12 +187,18 @@ router.get('/followers/:userId', auth.optional, async (req, res) => {
 router.get('/following/:userId', auth.optional, async (req, res) => {
   try {
     if (!(await guardProfile(req, res, req.params.userId))) return;
-    const following = await Follow.find({ follower: req.params.userId })
-      .populate('following', 'username firstName lastName avatar')
-      .sort({ createdAt: -1 })
-      .limit(100);
+    const paging = pageParams(req.query, { def: 30, max: 100 });
+    const query = { follower: req.params.userId };
+    const [following, total] = await Promise.all([
+      Follow.find(query)
+        .populate('following', 'username firstName lastName avatar')
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(paging.skip)
+        .limit(paging.limit),
+      Follow.countDocuments(query),
+    ]);
 
-    res.json(following.map(f => f.following).filter(Boolean));
+    res.json({ users: following.map((f) => f.following).filter(Boolean), ...pageInfo(total, paging) });
   } catch (error) {
     console.error('Get following error:', error);
     res.status(500).json({ message: req.t('social.serverError') });

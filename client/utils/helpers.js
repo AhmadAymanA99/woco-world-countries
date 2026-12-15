@@ -25,6 +25,16 @@ function intParam(value, { def, min = 1, max = Number.MAX_SAFE_INTEGER }) {
   return Math.min(Math.max(n, min), max);
 }
 
+/** Page and size from ?page=&limit=, plus how many items to skip. */
+function pageParams(query, { def = 20, max = 50 } = {}) {
+  const page = intParam(query.page, { def: 1 });
+  const limit = intParam(query.limit, { def, max });
+  return { page, limit, skip: (page - 1) * limit };
+}
+
+/** The paging fields every paged list returns next to its items. */
+const pageInfo = (total, { page, limit }) => ({ total, page, limit, totalPages: Math.ceil(total / limit) });
+
 const STORY_HTML_OPTIONS = {
   allowedTags: [
     'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'blockquote', 'pre', 'code',
@@ -81,4 +91,4 @@ function uploadImage(buffer, folder) {
   });
 }
 
-module.exports = { pick, escapeRegex, intParam, sanitizeHtml, htmlToText, uploadImage, isCloudinaryConfigured };
+module.exports = { pick, escapeRegex, intParam, pageParams, pageInfo, sanitizeHtml, htmlToText, uploadImage, isCloudinaryConfigured };

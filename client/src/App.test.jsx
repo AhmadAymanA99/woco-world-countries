@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import axios from 'axios';
@@ -80,10 +80,11 @@ function fakeAdapter(config) {
   if (url.endsWith('/collections/c1')) return ok(islands);
   if (url.endsWith('/trips/t1')) return ok(med);
   if (url.endsWith('/trips/missing')) return httpError(config, 404, { message: 'Trip not found' });
-  if (/\/trips$/.test(url)) return ok([med]);
+  if (/\/trips$/.test(url)) return ok({ trips: [med], total: 1, page: 1, limit: 12, totalPages: 1 });
   if (url.endsWith('/collections/missing')) return httpError(config, 404, { message: 'not found' });
-  if (url.endsWith('/collections/my-collections')) return ok([islands]);
-  if (/\/collections$/.test(url)) return ok({ collections: [islands], total: 1, page: 1, limit: 12 });
+  if (url.endsWith('/collections/my-collections')) return ok({ collections: [islands], total: 1, page: 1, limit: 12, totalPages: 1 });
+  if (url.endsWith('/collections/my-collections/summary')) return ok([{ _id: islands._id, name: islands.name, countries: [egypt._id] }]);
+  if (/\/collections$/.test(url)) return ok({ collections: [islands], total: 1, page: 1, limit: 12, totalPages: 1 });
   let data;
   if (url.endsWith('/countries/meta/continents')) data = ['Africa', 'Europe'];
   else if (url.includes('/countries/search/')) data = { countries: [egypt], total: 1 };
@@ -91,8 +92,13 @@ function fakeAdapter(config) {
   else if (url.includes('/countries')) data = { countries: [egypt], total: 1 };
   else if (url.endsWith(`/stories/${story._id}`)) data = story;
   else if (url.endsWith(`/stories/${bobStory._id}`)) data = bobStory;
+  else if (/\/stories$/.test(url) && !config.params?.author) {
+    // Two pages: the Nile trip, then Bob's story.
+    const page = config.params?.page || 1;
+    data = { stories: [page === 1 ? story : bobStory], total: 2, page, limit: config.params?.limit, totalPages: 2 };
+  }
   else if (url.includes('/stories')) data = { stories: [story], total: 1, page: 1, totalPages: 1 };
-  else if (url.includes('/collections')) data = { collections: [], total: 0 };
+  else if (url.includes('/collections')) data = { collections: [], total: 0, page: 1, limit: 20, totalPages: 0 };
   else data = {};
   return Promise.resolve({ data, status: 200, statusText: 'OK', headers: {}, config });
 }
@@ -127,9 +133,14 @@ describe('public pages render with the upgraded stack', () => {
     await waitFor(() => expect(screen.getAllByLabelText(/password/i).length).toBeGreaterThan(0), { timeout: 5000 });
   });
 
-  it('stories list', async () => {
+  it('stories list loads more stories on request', async () => {
     renderAt('/stories');
     expect(await screen.findByText('Nile trip', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByText('Showing 1 of 2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(await screen.findByText('Bob in Cairo', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByText('Nile trip')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
   });
 
   it('story detail strips dangerous HTML', async () => {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { Plus, X, Globe, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -9,6 +9,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { SEO } from '../components/SEO';
 import CollectionForm from '../components/CollectionForm';
 import ErrorDisplay from '../components/ErrorDisplay';
+import LoadMore from '../components/LoadMore';
+import { usePagedList } from '../hooks/usePagedList';
 import { SkeletonCard } from '../components/Skeleton';
 
 const PAGE_SIZE = 12;
@@ -78,50 +80,38 @@ const Empty = ({ children }) => (
 
 const ExploreTab = () => {
   const { t } = useTranslation();
-  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: ['collections', 'public'],
-    queryFn: ({ pageParam }) => collectionsAPI.getAll({ page: pageParam, limit: PAGE_SIZE }).then((r) => r.data),
-    initialPageParam: 1,
-    getNextPageParam: (last) => (last.page * last.limit < last.total ? last.page + 1 : undefined),
-  });
+  const list = usePagedList({ queryKey: ['collections', 'public'], fetchPage: collectionsAPI.getAll, itemsKey: 'collections', pageSize: PAGE_SIZE });
 
-  if (isLoading) return <LoadingGrid />;
-  if (isError) return <ErrorDisplay onRetry={refetch} />;
-  const collections = data.pages.flatMap((p) => p.collections);
-  if (!collections.length) {
+  if (list.isLoading) return <LoadingGrid />;
+  if (list.isError) return <ErrorDisplay onRetry={list.refetch} />;
+  if (!list.items.length) {
     return <Empty><p className="text-gray-600 dark:text-gray-400">{t('collections.noPublic')}</p></Empty>;
   }
   return (
-    <div className="space-y-6">
+    <div>
       <Grid>
-        {collections.map((c) => <CollectionCard key={c._id} collection={c} showOwner />)}
+        {list.items.map((c) => <CollectionCard key={c._id} collection={c} showOwner />)}
       </Grid>
-      {hasNextPage && (
-        <div className="text-center">
-          <button type="button" onClick={() => fetchNextPage()} disabled={isFetchingNextPage} className="btn-outline">
-            {t('collections.loadMore')}
-          </button>
-        </div>
-      )}
+      <LoadMore list={list} />
     </div>
   );
 };
 
 const MineTab = () => {
   const { t } = useTranslation();
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['collections', 'mine'],
-    queryFn: () => collectionsAPI.getMyCollections().then((r) => r.data),
-  });
-  if (isLoading) return <LoadingGrid />;
-  if (isError) return <ErrorDisplay onRetry={refetch} />;
-  if (!data.length) {
+  const list = usePagedList({ queryKey: ['collections', 'mine'], fetchPage: collectionsAPI.getMyCollections, itemsKey: 'collections', pageSize: PAGE_SIZE });
+  if (list.isLoading) return <LoadingGrid />;
+  if (list.isError) return <ErrorDisplay onRetry={list.refetch} />;
+  if (!list.items.length) {
     return <Empty><p className="text-gray-600 dark:text-gray-400">{t('collections.noCollections')}</p></Empty>;
   }
   return (
-    <Grid>
-      {data.map((c) => <CollectionCard key={c._id} collection={c} />)}
-    </Grid>
+    <div>
+      <Grid>
+        {list.items.map((c) => <CollectionCard key={c._id} collection={c} />)}
+      </Grid>
+      <LoadMore list={list} />
+    </div>
   );
 };
 

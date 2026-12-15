@@ -4,7 +4,7 @@ const { body, validationResult } = require('express-validator');
 const Trip = require('../models/Trip');
 const Country = require('../models/Country');
 const auth = require('../middleware/auth');
-const { pick } = require('../utils/helpers');
+const { pick, pageParams, pageInfo } = require('../utils/helpers');
 const { localizeCountry } = require('../utils/localizeCountry');
 
 const router = express.Router();
@@ -79,15 +79,20 @@ const tripValidators = (optional = false) => {
 // Get user's trips
 router.get('/', auth, async (req, res) => {
   try {
-    const { status } = req.query;
-    let query = { user: req.user._id };
-    if (status) query.status = status;
+    const paging = pageParams(req.query, { def: 12 });
+    const query = { user: req.user._id };
+    if (req.query.status) query.status = String(req.query.status);
 
-    const trips = await Trip.find(query)
-      .populate('countries.country', COUNTRY_FIELDS)
-      .sort({ startDate: -1 });
+    const [trips, total] = await Promise.all([
+      Trip.find(query)
+        .populate('countries.country', COUNTRY_FIELDS)
+        .sort({ startDate: -1, _id: -1 })
+        .skip(paging.skip)
+        .limit(paging.limit),
+      Trip.countDocuments(query),
+    ]);
 
-    res.json(trips.map((trip) => tripJSON(trip, req.language)));
+    res.json({ trips: trips.map((trip) => tripJSON(trip, req.language)), ...pageInfo(total, paging) });
   } catch (error) {
     console.error('Get trips error:', error);
     res.status(500).json({ message: req.t('trips.serverError') });

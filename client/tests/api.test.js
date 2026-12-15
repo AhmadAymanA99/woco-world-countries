@@ -480,11 +480,81 @@ describe('collections', () => {
     expect(list.body.collections.map((c) => c._id)).not.toContain(priv.body._id);
     expect((await request(app).get(`/api/collections/${priv.body._id}`).set(as(alice.session))).status).toBe(200);
     const mine = await request(app).get('/api/collections/my-collections').set(as(alice.session));
-    expect(mine.body.map((c) => c.name)).toEqual(expect.arrayContaining(['Dupes', 'Secret']));
+    expect(mine.body.collections.map((c) => c.name)).toEqual(expect.arrayContaining(['Dupes', 'Secret']));
 
     const page = await request(app).get('/api/collections?limit=1&page=1');
     expect(page.body).toMatchObject({ page: 1, limit: 1 });
     expect(page.body.collections).toHaveLength(1);
+  });
+});
+
+describe('paging', () => {
+  // Fetches every page of a list and returns the items, checking the paging fields.
+  async function allPages(url, session, key, limit) {
+    const items = [];
+    let total;
+    for (let page = 1; ; page += 1) {
+      const res = await request(app).get(`${url}${url.includes('?') ? '&' : '?'}page=${page}&limit=${limit}`).set(session ? as(session) : {});
+      expect(res.status).toBe(200);
+      total = res.body.total;
+      expect(res.body).toMatchObject({ page, limit, totalPages: Math.ceil(total / limit) });
+      expect(res.body[key].length).toBeLessThanOrEqual(limit);
+      items.push(...res.body[key]);
+      if (page >= res.body.totalPages) break;
+    }
+    expect(items).toHaveLength(total);
+    expect(new Set(items.map((i) => String(i._id))).size).toBe(total); // no repeats across pages
+    return items;
+  }
+
+  it('pages trips, newest first, and only the owner\'s', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    for (const month of ['01', '03', '02']) {
+      await request(app).post('/api/trips').set(as(alice.session)).send({ title: `T${month}`, startDate: `2026-${month}-01`, endDate: `2026-${month}-10` });
+    }
+    await request(app).post('/api/trips').set(as(bob.session)).send({ title: 'Bob', startDate: '2026-01-01', endDate: '2026-01-02' });
+    const trips = await allPages('/api/trips', alice.session, 'trips', 2);
+    expect(trips.map((t) => t.title)).toEqual(['T03', 'T02', 'T01']);
+    const planned = await request(app).get('/api/trips?status=planned&limit=50').set(as(alice.session));
+    expect(planned.body.total).toBe(3);
+  });
+
+  it('pages my collections, and the menu summary lists them all in brief', async () => {
+    const alice = await register('alice');
+    for (const name of ['A', 'B', 'C']) {
+      await request(app).post('/api/collections').set(as(alice.session)).send({ name, countries: [egypt._id] });
+    }
+    const mine = await allPages('/api/collections/my-collections', alice.session, 'collections', 2);
+    expect(mine.map((c) => c.name)).toEqual(['C', 'B', 'A']);
+    const summary = await request(app).get('/api/collections/my-collections/summary').set(as(alice.session));
+    expect(summary.body.map((c) => c.name)).toEqual(['C', 'B', 'A']);
+    expect(summary.body[0]).toEqual({ _id: expect.any(String), name: 'C', countries: [String(egypt._id)] });
+    expect((await request(app).get('/api/collections/my-collections/summary')).status).toBe(401);
+  });
+
+  it('pages followers and following', async () => {
+    const alice = await register('alice');
+    const fans = [];
+    for (const name of ['f1', 'f2', 'f3']) {
+      const fan = await register(name);
+      fans.push(fan);
+      await request(app).post(`/api/social/follow/${alice.user.id}`).set(as(fan.session));
+      await request(app).post(`/api/social/follow/${fan.user.id}`).set(as(alice.session));
+    }
+    const followers = await allPages(`/api/social/followers/${alice.user.id}`, null, 'users', 2);
+    expect(followers.map((u) => u.username).sort()).toEqual(fans.map((f) => f.user.username).sort());
+    const following = await allPages(`/api/social/following/${alice.user.id}`, null, 'users', 2);
+    expect(following).toHaveLength(3);
+  });
+
+  it('pages stories with the same fields', async () => {
+    const alice = await register('alice');
+    for (const title of ['S1', 'S2', 'S3']) {
+      await request(app).post('/api/stories').set(as(alice.session)).send({ title, content: '<p>x</p>', countryId: egypt._id, visibility: 'public' });
+    }
+    const stories = await allPages(`/api/stories?author=${alice.user.id}`, null, 'stories', 2);
+    expect(stories.map((st) => st.title)).toEqual(['S3', 'S2', 'S1']);
   });
 });
 

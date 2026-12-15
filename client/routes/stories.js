@@ -4,7 +4,7 @@ const Story = require('../models/Story');
 const Country = require('../models/Country');
 const auth = require('../middleware/auth');
 const { localizeCountry } = require('../utils/localizeCountry');
-const { pick, intParam, sanitizeHtml, htmlToText } = require('../utils/helpers');
+const { pick, pageParams, pageInfo, sanitizeHtml, htmlToText } = require('../utils/helpers');
 
 const router = express.Router();
 
@@ -52,8 +52,7 @@ const storyValidators = (optional = false) => {
 
 // Public, published stories
 router.get('/', async (req, res) => {
-  const page = intParam(req.query.page, { def: 1 });
-  const limit = intParam(req.query.limit, { def: 20, max: 50 });
+  const paging = pageParams(req.query);
   const query = { visibility: 'public', isPublished: true };
   if (req.query.country) query.country = String(req.query.country);
   if (req.query.author) query.author = String(req.query.author);
@@ -63,19 +62,14 @@ router.get('/', async (req, res) => {
       .select('-content -comments.content -comments.user')
       .populate('author', 'username firstName lastName avatar')
       .populate('country', 'name code flag')
-      .sort({ createdAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(paging.skip)
+      .limit(paging.limit)
       .lean(),
     Story.countDocuments(query),
   ]);
 
-  res.json({
-    stories: stories.map((s) => localizeStoryCountry(s, req.language)),
-    total,
-    page,
-    totalPages: Math.ceil(total / limit),
-  });
+  res.json({ stories: stories.map((s) => localizeStoryCountry(s, req.language)), ...pageInfo(total, paging) });
 });
 
 // Single story; private/draft stories are only visible to their author

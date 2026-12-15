@@ -82,7 +82,11 @@ const countrySchema = new mongoose.Schema({
     },
     images: [{
       url: String,
-      caption: String
+      caption: String,
+      // For photos under a license that requires attribution (e.g. Wikimedia Commons):
+      // "Author, CC BY-SA 4.0" and the page with the full license details.
+      credit: String,
+      sourceUrl: String
     }],
     imageUrl: String, // Keep for backward compatibility
     rating: {

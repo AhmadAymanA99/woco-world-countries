@@ -406,6 +406,7 @@
   "countryDetail.listView": "List",
   "countryDetail.moreImages": "+{{count}} more",
   "countryDetail.viewPhotos": "View {{count}} photos",
+  "countryDetail.photoCredit": "Photo: {{credit}}",
   "countryDetail.location": "Location",
   "countryDetail.openInGoogleMaps": "Open in Google Maps",
   "countryDetail.category": "Category",

@@ -64,9 +64,19 @@ const allCountries = [
         "description": "UNESCO World Heritage mountain",
         "location": "Southwest Mauritius",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Le_Morne_Peninsula_in_Mauritius_%2853697779236%29.jpg/1280px-Le_Morne_Peninsula_in_Mauritius_%2853697779236%29.jpg",
+            "credit": "\"dronepicr\", CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Le_Morne_Peninsula_in_Mauritius_(53697779236).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f5451e"
+        "_id": "68fd1a82346f095400f5451e",
+        "coordinates": {
+          "latitude": -20.46056,
+          "longitude": 57.31361
+        }
       }
     ],
     "capital": "Port Louis",
@@ -153,9 +163,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Gambia River",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/River_gambia_galleryfull.jpg",
+            "credit": "Jose Canedo, CC BY-SA 1.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:River_gambia_galleryfull.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f544d3"
+        "_id": "68fd1a82346f095400f544d3",
+        "coordinates": {
+          "latitude": 13.31753,
+          "longitude": -16.36144
+        }
       }
     ],
     "capital": "Banjul",
@@ -242,9 +262,19 @@ const allCountries = [
         "description": "UNESCO World Heritage freshwater lake",
         "location": "Eastern Malawi",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Cape_McLear%2C_Malawi_%282498445835%29.jpg/1280px-Cape_McLear%2C_Malawi_%282498445835%29.jpg",
+            "credit": "Joachim Huber from Switzerland, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cape_McLear,_Malawi_(2498445835).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f5450e"
+        "_id": "68fd1a82346f095400f5450e",
+        "coordinates": {
+          "latitude": -12.18333,
+          "longitude": 34.36667
+        }
       }
     ],
     "capital": "Lilongwe",
@@ -335,9 +365,19 @@ const allCountries = [
         "description": "Active volcano",
         "location": "Southwest Region",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Le_Char_des_Dieux_-_Fako_Mountain_-_Mount_Cameroon_National_Park_-_R%C3%A9gion_du_Sud-ouest.jpg/1280px-Le_Char_des_Dieux_-_Fako_Mountain_-_Mount_Cameroon_National_Park_-_R%C3%A9gion_du_Sud-ouest.jpg",
+            "credit": "Eric Joel MAMA NKE, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Le_Char_des_Dieux_-_Fako_Mountain_-_Mount_Cameroon_National_Park_-_R%C3%A9gion_du_Sud-ouest.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54484"
+        "_id": "68fd1a82346f095400f54484",
+        "coordinates": {
+          "latitude": 4.21667,
+          "longitude": 9.1725
+        }
       }
     ],
     "capital": "Yaoundé",
@@ -427,9 +467,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Southwest",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Ta%C3%AF_National_Park_%2824148248710%29.jpg/1280px-Ta%C3%AF_National_Park_%2824148248710%29.jpg",
+            "credit": "yakovlev.alexey from Moscow, Russia, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ta%C3%AF_National_Park_(24148248710).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f544eb"
+        "_id": "68fd1a82346f095400f544eb",
+        "coordinates": {
+          "latitude": 5.75,
+          "longitude": -7.12
+        }
       }
     ],
     "capital": "Yamoussoukro",
@@ -516,9 +566,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Northern Togo",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Togo_Taberma_house_02.jpg/1280px-Togo_Taberma_house_02.jpg",
+            "credit": "Erik Kristensen, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Togo_Taberma_house_02.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54579"
+        "_id": "68fd1a82346f095400f54579",
+        "coordinates": {
+          "latitude": 10.1,
+          "longitude": 1.06667
+        }
       }
     ],
     "capital": "Lomé",
@@ -608,9 +668,19 @@ const allCountries = [
         "description": "Ancient Roman city",
         "location": "Eastern Libya",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Leptis_Magna_%2829%29_%288288918733%29.jpg/1280px-Leptis_Magna_%2829%29_%288288918733%29.jpg",
+            "credit": "joepyrek from Richmond, Va, USA, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Leptis_Magna_(29)_(8288918733).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54502"
+        "_id": "68fd1a82346f095400f54502",
+        "coordinates": {
+          "latitude": 32.63833,
+          "longitude": 14.2905
+        }
       }
     ],
     "capital": "Tripoli",
@@ -705,9 +775,19 @@ const allCountries = [
         "description": "Wildlife sanctuary",
         "location": "Northeast South Africa",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Impalas_and_Zebras_at_Duke%27s_Waterhole_%2816589771331%29.jpg/1280px-Impalas_and_Zebras_at_Duke%27s_Waterhole_%2816589771331%29.jpg",
+            "credit": "Bernard DUPONT from FRANCE, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Impalas_and_Zebras_at_Duke%27s_Waterhole_(16589771331).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f54562"
+        "_id": "68fd1a82346f095400f54562",
+        "coordinates": {
+          "latitude": -24.01139,
+          "longitude": 31.48528
+        }
       }
     ],
     "capital": "Pretoria",
@@ -799,9 +879,19 @@ const allCountries = [
         "description": "Historic imperial city",
         "location": "Central Morocco",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Djemaa_el_Fna%2C_evening.JPG/1280px-Djemaa_el_Fna%2C_evening.JPG",
+            "credit": "Donar Reiskoffer, CC BY 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Djemaa_el_Fna,_evening.JPG"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f54523"
+        "_id": "68fd1a82346f095400f54523",
+        "coordinates": {
+          "latitude": 31.62947,
+          "longitude": -7.98108
+        }
       }
     ],
     "capital": "Rabat",
@@ -884,9 +974,19 @@ const allCountries = [
         "description": "Salt lake",
         "location": "Central Djibouti",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Lake_Assal_1-Djibouti.jpg/1280px-Lake_Assal_1-Djibouti.jpg",
+            "credit": "Fishercd, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lake_Assal_1-Djibouti.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f544ac"
+        "_id": "68fd1a82346f095400f544ac",
+        "coordinates": {
+          "latitude": 11.65,
+          "longitude": 42.41667
+        }
       }
     ],
     "capital": "Djibouti",
@@ -974,9 +1074,19 @@ const allCountries = [
         "description": "Second deepest lake in the world",
         "location": "Western border",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Lake_Tanganyika.jpg/1280px-Lake_Tanganyika.jpg",
+            "credit": "Orrling, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lake_Tanganyika.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f5447e"
+        "_id": "68fd1a82346f095400f5447e",
+        "coordinates": {
+          "latitude": -6.1,
+          "longitude": 29.5
+        }
       }
     ],
     "capital": "Gitega",
@@ -1069,9 +1179,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Northern Tanzania",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Serengeti-Landscape-2012.JPG/1280px-Serengeti-Landscape-2012.JPG",
+            "credit": "Bjørn Christian Tørrissen, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Serengeti-Landscape-2012.JPG"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f54573"
+        "_id": "68fd1a82346f095400f54573",
+        "coordinates": {
+          "latitude": -2.4,
+          "longitude": 34.6
+        }
       }
     ],
     "capital": "Dodoma",
@@ -1160,9 +1280,19 @@ const allCountries = [
         "description": "Mountain gorilla sanctuary",
         "location": "Northwest Rwanda",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Parc_National_Des_Volcans_-_Flickr_-_Dave_Proffer_%284%29.jpg/1280px-Parc_National_Des_Volcans_-_Flickr_-_Dave_Proffer_%284%29.jpg",
+            "credit": "Dave Proffer, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Parc_National_Des_Volcans_-_Flickr_-_Dave_Proffer_(4).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f54540"
+        "_id": "68fd1a82346f095400f54540",
+        "coordinates": {
+          "latitude": -1.4675,
+          "longitude": 29.4925
+        }
       }
     ],
     "capital": "Kigali",
@@ -1247,9 +1377,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Indian Ocean",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Seychelles_outer_islands_25.08.2009_10-19-35.jpg/1280px-Seychelles_outer_islands_25.08.2009_10-19-35.jpg",
+            "credit": "Simisa, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Seychelles_outer_islands_25.08.2009_10-19-35.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f54550"
+        "_id": "68fd1a82346f095400f54550",
+        "coordinates": {
+          "latitude": -9.41639,
+          "longitude": 46.41639
+        }
       }
     ],
     "capital": "Victoria",
@@ -1342,9 +1482,19 @@ const allCountries = [
         "description": "Historic trading city",
         "location": "Northern Mali",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Timbuktu_Mosque_Sankore.jpg",
+            "credit": "Senani P, CC BY 2.5",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Timbuktu_Mosque_Sankore.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54514"
+        "_id": "68fd1a82346f095400f54514",
+        "coordinates": {
+          "latitude": 16.77348,
+          "longitude": -3.00742
+        }
       }
     ],
     "capital": "Bamako",
@@ -1431,9 +1581,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Cape Coast",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Cape_coast_castle_II.JPG",
+            "credit": "Wikimedia Commons, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cape_coast_castle_II.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f544d9"
+        "_id": "68fd1a82346f095400f544d9",
+        "coordinates": {
+          "latitude": 5.10358,
+          "longitude": -1.24125
+        }
       }
     ],
     "capital": "Accra",
@@ -1522,9 +1682,19 @@ const allCountries = [
         "description": "Wildlife reserve",
         "location": "Southwest Kenya",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Mara_River_Massai_Mara.jpg/1280px-Mara_River_Massai_Mara.jpg",
+            "credit": "Morris Pügner, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mara_River_Massai_Mara.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f544f1"
+        "_id": "68fd1a82346f095400f544f1",
+        "coordinates": {
+          "latitude": -1.49,
+          "longitude": 35.14
+        }
       }
     ],
     "capital": "Nairobi",
@@ -1608,9 +1778,19 @@ const allCountries = [
         "description": "UNESCO World Heritage limestone formations",
         "location": "Western Madagascar",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Tsingy_de_Bemaraha.jpg",
+            "credit": "My father (who approves of its use), CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tsingy_de_Bemaraha.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f54508"
+        "_id": "68fd1a82346f095400f54508",
+        "coordinates": {
+          "latitude": -18.66667,
+          "longitude": 44.75139
+        }
       }
     ],
     "capital": "Antananarivo",
@@ -1693,9 +1873,19 @@ const allCountries = [
         "description": "UNESCO World Heritage city",
         "location": "Central Eritrea",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Fiat_tagliero%2C_09.JPG/1280px-Fiat_tagliero%2C_09.JPG",
+            "credit": "sailko, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fiat_tagliero,_09.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f544bc"
+        "_id": "68fd1a82346f095400f544bc",
+        "coordinates": {
+          "latitude": 15.33333,
+          "longitude": 38.91667
+        }
       }
     ],
     "capital": "Asmara",
@@ -1780,9 +1970,19 @@ const allCountries = [
         "description": "Wildlife sanctuary",
         "location": "Northern Namibia",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Zebras_Etosha_Namibia%281%29.jpg/1280px-Zebras_Etosha_Namibia%281%29.jpg",
+            "credit": "Thomas Schoch, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Zebras_Etosha_Namibia(1).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f5452e"
+        "_id": "68fd1a82346f095400f5452e",
+        "coordinates": {
+          "latitude": -18.78528,
+          "longitude": 16.26389
+        }
       }
     ],
     "capital": "Windhoek",
@@ -1883,9 +2083,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Eastern DRC",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Virunga_01.jpg/1280px-Virunga_01.jpg",
+            "credit": "Ad Meskens, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Virunga_01.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f544a7"
+        "_id": "68fd1a82346f095400f544a7",
+        "coordinates": {
+          "latitude": -0.5,
+          "longitude": 29.5
+        }
       }
     ],
     "capital": "Kinshasa",
@@ -1973,9 +2183,19 @@ const allCountries = [
         "description": "UNESCO World Heritage ruins",
         "location": "Masvingo",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Great-Zimbabwe-6.jpg",
+            "credit": "Wikimedia Commons, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Great-Zimbabwe-6.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f5458f"
+        "_id": "68fd1a82346f095400f5458f",
+        "coordinates": {
+          "latitude": -20.27,
+          "longitude": 30.933
+        }
       }
     ],
     "capital": "Harare",
@@ -2075,9 +2295,19 @@ const allCountries = [
         "description": "Volcanic island",
         "location": "Gulf of Guinea",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Malabo_a_13-oct-01.jpg/1280px-Malabo_a_13-oct-01.jpg",
+            "credit": "Ipisking at English Wikipedia, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Malabo_a_13-oct-01.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f544b7"
+        "_id": "68fd1a82346f095400f544b7",
+        "coordinates": {
+          "latitude": 3.5,
+          "longitude": 8.7
+        }
       }
     ],
     "capital": "Ciudad de la Paz",
@@ -2157,9 +2387,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Atlantic coast",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/PNBA_43.JPG/1280px-PNBA_43.JPG",
+            "credit": "Kokopelado, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:PNBA_43.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54518"
+        "_id": "68fd1a82346f095400f54518",
+        "coordinates": {
+          "latitude": 20.23472,
+          "longitude": -16.10889
+        }
       }
     ],
     "capital": "Nouakchott",
@@ -2242,9 +2482,19 @@ const allCountries = [
         "description": "Mountainous island",
         "location": "Santo Antão",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Coastline_Santo_Antao.JPG/1280px-Coastline_Santo_Antao.JPG",
+            "credit": "Konstantin Krismer, CC BY 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Coastline_Santo_Antao.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f5448a"
+        "_id": "68fd1a82346f095400f5448a",
+        "coordinates": {
+          "latitude": 17.06972,
+          "longitude": -25.17111
+        }
       }
     ],
     "capital": "Praia",
@@ -2334,9 +2584,19 @@ const allCountries = [
         "description": "Rock-hewn churches",
         "location": "Amhara Region",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Bete_Giyorgis_01.jpg/1280px-Bete_Giyorgis_01.jpg",
+            "credit": "Bernard Gagnon, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bete_Giyorgis_01.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f544c7"
+        "_id": "68fd1a82346f095400f544c7",
+        "coordinates": {
+          "latitude": 12.03556,
+          "longitude": 39.0462
+        }
       }
     ],
     "capital": "Addis Ababa",
@@ -2428,9 +2688,19 @@ const allCountries = [
         "description": "UNESCO World Heritage waterfall",
         "location": "Livingstone",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Cataratas_Victoria%2C_Zambia-Zimbabue%2C_2018-07-27%2C_DD_05.jpg/1280px-Cataratas_Victoria%2C_Zambia-Zimbabue%2C_2018-07-27%2C_DD_05.jpg",
+            "credit": "Diego Delso, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_05.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f5458a"
+        "_id": "68fd1a82346f095400f5458a",
+        "coordinates": {
+          "latitude": -17.92478,
+          "longitude": 25.85806
+        }
       }
     ],
     "capital": "Lusaka",
@@ -2605,9 +2875,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Southeast Guinea",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Mount_Nimba_Strict_Nature_Reserve-123989.jpg/1280px-Mount_Nimba_Strict_Nature_Reserve-123989.jpg",
+            "credit": "Guy Debonnet, CC BY-SA 3.0 igo",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mount_Nimba_Strict_Nature_Reserve-123989.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f544df"
+        "_id": "68fd1a82346f095400f544df",
+        "coordinates": {
+          "latitude": 7.603,
+          "longitude": -8.391
+        }
       }
     ],
     "capital": "Conakry",
@@ -2783,9 +3063,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Abomey",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Abomey_2006_1.jpg/1280px-Abomey_2006_1.jpg",
+            "credit": "Joachim Huber, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Abomey_2006_1.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f5446c"
+        "_id": "68fd1a82346f095400f5446c",
+        "coordinates": {
+          "latitude": 7.18556,
+          "longitude": 1.98806
+        }
       }
     ],
     "capital": "Porto-Novo",
@@ -2952,9 +3242,19 @@ const allCountries = [
         "description": "Wildlife sanctuary",
         "location": "Southeast Liberia",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Zwergflusspferd_-_Pygmy_Hippopotamus_-_Hexaprotodon_liberiensis.jpg/1280px-Zwergflusspferd_-_Pygmy_Hippopotamus_-_Hexaprotodon_liberiensis.jpg",
+            "credit": "Raimond Spekking, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Zwergflusspferd_-_Pygmy_Hippopotamus_-_Hexaprotodon_liberiensis.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f544fc"
+        "_id": "68fd1a82346f095400f544fc",
+        "coordinates": {
+          "latitude": 5.36985,
+          "longitude": -8.50503
+        }
       }
     ],
     "capital": "Monrovia",
@@ -3046,7 +3346,11 @@ const allCountries = [
         "category": "natural",
         "images": [],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54568"
+        "_id": "68fd1a82346f095400f54568",
+        "coordinates": {
+          "latitude": 6.489,
+          "longitude": 33.914
+        }
       }
     ],
     "capital": "Juba",
@@ -3135,9 +3439,19 @@ const allCountries = [
         "description": "Wildlife reserve",
         "location": "Northwest",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Primage2.jpg/1280px-Primage2.jpg",
+            "credit": "Leighcn, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Primage2.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f544a1"
+        "_id": "68fd1a82346f095400f544a1",
+        "coordinates": {
+          "latitude": 0.8,
+          "longitude": 14.9
+        }
       }
     ],
     "capital": "Brazzaville",
@@ -3229,9 +3543,19 @@ const allCountries = [
         "description": "Marine national park",
         "location": "Indian Ocean",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Bazaruto_island.jpg",
+            "credit": "Wikimedia Commons, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bazaruto_island.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54529"
+        "_id": "68fd1a82346f095400f54529",
+        "coordinates": {
+          "latitude": -21.75,
+          "longitude": 35.45
+        }
       }
     ],
     "capital": "Maputo",
@@ -3312,9 +3636,19 @@ const allCountries = [
         "description": "Wildlife sanctuary",
         "location": "Eastern Eswatini",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Hlane-Basic-Hide-At-Hippo-Pool.JPG/1280px-Hlane-Basic-Hide-At-Hippo-Pool.JPG",
+            "credit": "Bjørn Christian Tørrissen, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hlane-Basic-Hide-At-Hippo-Pool.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f544c1"
+        "_id": "68fd1a82346f095400f544c1",
+        "coordinates": {
+          "latitude": -26.25,
+          "longitude": 31.88
+        }
       }
     ],
     "capital": "Mbabane",
@@ -3403,9 +3737,19 @@ const allCountries = [
         "description": "Wildlife reserve",
         "location": "Bauchi State",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/A_welcoming_baboon_with_its_kid_at_Yankari_Game_Reserve%2C_Bauchi%2C_Nigeria.jpg/1280px-A_welcoming_baboon_with_its_kid_at_Yankari_Game_Reserve%2C_Bauchi%2C_Nigeria.jpg",
+            "credit": "Mohammed Sani adamu, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_welcoming_baboon_with_its_kid_at_Yankari_Game_Reserve,_Bauchi,_Nigeria.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f5453a"
+        "_id": "68fd1a82346f095400f5453a",
+        "coordinates": {
+          "latitude": 9.3,
+          "longitude": 10.5
+        }
       }
     ],
     "capital": "Abuja",
@@ -3496,9 +3840,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Northern Niger",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Tamgak_mountains_Niger.jpg",
+            "credit": "Phuong Tran /Voice of America, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tamgak_mountains_Niger.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54534"
+        "_id": "68fd1a82346f095400f54534",
+        "coordinates": {
+          "latitude": 18,
+          "longitude": 9
+        }
       }
     ],
     "capital": "Niamey",
@@ -3586,9 +3940,19 @@ const allCountries = [
         "description": "UNESCO World Heritage wetland",
         "location": "Northwest Botswana",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Okavango11.jpg/1280px-Okavango11.jpg",
+            "credit": "Teo Gómez, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Okavango11.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f54472"
+        "_id": "68fd1a82346f095400f54472",
+        "coordinates": {
+          "latitude": -19.4,
+          "longitude": 22.9
+        }
       }
     ],
     "capital": "Gaborone",
@@ -3672,9 +4036,19 @@ const allCountries = [
         "description": "Ancient wonder",
         "location": "Giza",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Pyramids_of_the_Giza_Necropolis.jpg/1280px-Pyramids_of_the_Giza_Necropolis.jpg",
+            "credit": "KennyOMG, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f544b1"
+        "_id": "68fd1a82346f095400f544b1",
+        "coordinates": {
+          "latitude": 29.97611,
+          "longitude": 31.13278
+        }
       }
     ],
     "capital": "Cairo",
@@ -3761,9 +4135,19 @@ const allCountries = [
         "description": "Wildlife reserve",
         "location": "Coastal Gabon",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Gabon_Loango_National_Park_Elephant_with_offspring.jpeg/1280px-Gabon_Loango_National_Park_Elephant_with_offspring.jpeg",
+            "credit": "Kurt Dundy at English Wikipedia, CC BY 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gabon_Loango_National_Park_Elephant_with_offspring.jpeg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f544cd"
+        "_id": "68fd1a82346f095400f544cd",
+        "coordinates": {
+          "latitude": -2.16667,
+          "longitude": 9.56667
+        }
       }
     ],
     "capital": "Libreville",
@@ -3851,9 +4235,19 @@ const allCountries = [
         "description": "Spectacular waterfall",
         "location": "Malanje Province",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Kalandula_Falls_C.jpg/1280px-Kalandula_Falls_C.jpg",
+            "credit": "Zorglub, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kalandula_Falls_C.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54466"
+        "_id": "68fd1a82346f095400f54466",
+        "coordinates": {
+          "latitude": -9.07583,
+          "longitude": 16.00333
+        }
       }
     ],
     "capital": "Luanda",
@@ -3942,9 +4336,19 @@ const allCountries = [
         "description": "Mountain gorilla sanctuary",
         "location": "Southwest Uganda",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Bwindi.JPG/1280px-Bwindi.JPG",
+            "credit": "Wikimedia Commons, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bwindi.JPG"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f54584"
+        "_id": "68fd1a82346f095400f54584",
+        "coordinates": {
+          "latitude": -1.05,
+          "longitude": 29.71667
+        }
       }
     ],
     "capital": "Kampala",
@@ -4035,9 +4439,19 @@ const allCountries = [
         "description": "Wildlife sanctuary",
         "location": "Southeast",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Antilope_Bubale.jpg/1280px-Antilope_Bubale.jpg",
+            "credit": "YACOUB DOUNGOUS, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Antilope_Bubale.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54496"
+        "_id": "68fd1a82346f095400f54496",
+        "coordinates": {
+          "latitude": 10.84778,
+          "longitude": 19.64778
+        }
       }
     ],
     "capital": "N'Djamena",
@@ -4124,9 +4538,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site with rock art",
         "location": "Sahara Desert",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Tassili_Desert_Algeria.jpg/1280px-Tassili_Desert_Algeria.jpg",
+            "credit": "magharebia, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tassili_Desert_Algeria.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1a82346f095400f54460"
+        "_id": "68fd1a82346f095400f54460",
+        "coordinates": {
+          "latitude": 25.66667,
+          "longitude": 9
+        }
       }
     ],
     "capital": "Algiers",
@@ -4206,9 +4630,19 @@ const allCountries = [
         "description": "Mountain park",
         "location": "Southeast Lesotho",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Sehlabathebe_National_Park.jpg",
+            "credit": "Luke N. Vargas Dontexpect, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sehlabathebe_National_Park.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f544f6"
+        "_id": "68fd1a82346f095400f544f6",
+        "coordinates": {
+          "latitude": -29.9,
+          "longitude": 29.11667
+        }
       }
     ],
     "capital": "Maseru",
@@ -4299,9 +4733,19 @@ const allCountries = [
         "description": "Unique rock formations",
         "location": "Banfora",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Pic_de_sindou.JPG/1280px-Pic_de_sindou.JPG",
+            "credit": "Wegmann, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pic_de_sindou.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54478"
+        "_id": "68fd1a82346f095400f54478",
+        "coordinates": {
+          "latitude": 10.65732,
+          "longitude": -5.15235
+        }
       }
     ],
     "capital": "Ouagadougou",
@@ -4391,9 +4835,19 @@ const allCountries = [
         "description": "Wildlife reserve",
         "location": "Southwest",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Elefanti.jpg",
+            "credit": "Damiano Luchetti, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elefanti.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54490"
+        "_id": "68fd1a82346f095400f54490",
+        "coordinates": {
+          "latitude": 3.43333,
+          "longitude": 16.33333
+        }
       }
     ],
     "capital": "Bangui",
@@ -4478,9 +4932,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Dakar",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Senegal_Gor%C3%A9e_island_harbor.jpg",
+            "credit": "Wikimedia Commons, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Senegal_Gor%C3%A9e_island_harbor.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f5454a"
+        "_id": "68fd1a82346f095400f5454a",
+        "coordinates": {
+          "latitude": 14.66694,
+          "longitude": -17.39833
+        }
       }
     ],
     "capital": "Dakar",
@@ -4566,9 +5030,19 @@ const allCountries = [
         "description": "Ancient pyramids",
         "location": "Northern Sudan",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Sudan_Meroe_Pyramids_2001.JPG",
+            "credit": "Photographer: B N Chagny, CC BY-SA 1.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sudan_Meroe_Pyramids_2001.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f5456d"
+        "_id": "68fd1a82346f095400f5456d",
+        "coordinates": {
+          "latitude": 16.93514,
+          "longitude": 33.75075
+        }
       }
     ],
     "capital": "Khartoum",
@@ -4705,9 +5179,19 @@ const allCountries = [
         "description": "Ancient Phoenician city",
         "location": "Tunis",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Tunisie_Carthage_Ruines_08.JPG/1280px-Tunisie_Carthage_Ruines_08.JPG",
+            "credit": "Calips, CC BY 2.5",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tunisie_Carthage_Ruines_08.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f5457e"
+        "_id": "68fd1a82346f095400f5457e",
+        "coordinates": {
+          "latitude": 36.84701,
+          "longitude": 10.31294
+        }
       }
     ],
     "capital": "Tunis",
@@ -4785,9 +5269,19 @@ const allCountries = [
         "description": "Active volcano",
         "location": "Grande Comore",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Karthala_volcano-Comoros.jpg",
+            "credit": "alKomor.com, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Karthala_volcano-Comoros.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f5449b"
+        "_id": "68fd1a82346f095400f5449b",
+        "coordinates": {
+          "latitude": -11.76028,
+          "longitude": 43.35306
+        }
       }
     ],
     "capital": "Moroni",
@@ -4872,9 +5366,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Petén Department",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Parque_Tikal_Guatemala_2019.jpg/1280px-Parque_Tikal_Guatemala_2019.jpg",
+            "credit": "amslerPIX, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Parque_Tikal_Guatemala_2019.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c0340d28bb3585c9602"
+        "_id": "68fd1c0340d28bb3585c9602",
+        "coordinates": {
+          "latitude": 17.21667,
+          "longitude": -89.61667
+        }
       }
     ],
     "capital": "Guatemala City",
@@ -4956,9 +5460,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Yucatán",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Chichen_Itza_3.jpg/1280px-Chichen_Itza_3.jpg",
+            "credit": "Daniel Schwen, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c0340d28bb3585c9617"
+        "_id": "68fd1c0340d28bb3585c9617",
+        "coordinates": {
+          "latitude": 20.68306,
+          "longitude": -88.56861
+        }
       }
     ],
     "capital": "Mexico City",
@@ -5044,9 +5558,19 @@ const allCountries = [
         "description": "World's largest salt flat",
         "location": "Southwestern Bolivia",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Salar_de_Uyuni_-_panoramio_%2810%29.jpg/1280px-Salar_de_Uyuni_-_panoramio_%2810%29.jpg",
+            "credit": "Pavel Špindler, CC BY 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Salar_de_Uyuni_-_panoramio_(10).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c70a669a65c2fdd5c00"
+        "_id": "68fd1c70a669a65c2fdd5c00",
+        "coordinates": {
+          "latitude": -20.33333,
+          "longitude": -67.7
+        }
       }
     ],
     "capital": "Sucre",
@@ -5131,9 +5655,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Pacific Ocean",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Easter_Island_5.jpg/1280px-Easter_Island_5.jpg",
+            "credit": "kallerna, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Easter_Island_5.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c70a669a65c2fdd5c0b"
+        "_id": "68fd1c70a669a65c2fdd5c0b",
+        "coordinates": {
+          "latitude": -27.12,
+          "longitude": -109.35
+        }
       }
     ],
     "capital": "Santiago",
@@ -5215,9 +5749,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Pacific Ocean",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Gal%C3%A1pagos_Islands_ESA23188644.jpeg/1280px-Gal%C3%A1pagos_Islands_ESA23188644.jpeg",
+            "credit": "European Space Agency, Attribution",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gal%C3%A1pagos_Islands_ESA23188644.jpeg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c70a669a65c2fdd5c15"
+        "_id": "68fd1c70a669a65c2fdd5c15",
+        "coordinates": {
+          "latitude": -0.62298,
+          "longitude": -90.36124
+        }
       }
     ],
     "capital": "Quito",
@@ -5300,9 +5844,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Itapúa Department",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/J37_730_Jes%C3%BAs_de_Tavarang%C3%BCe%2C_colegio.jpg/1280px-J37_730_Jes%C3%BAs_de_Tavarang%C3%BCe%2C_colegio.jpg",
+            "credit": "Falk2, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:J37_730_Jes%C3%BAs_de_Tavarang%C3%BCe,_colegio.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c20"
+        "_id": "68fd1c70a669a65c2fdd5c20",
+        "coordinates": {
+          "latitude": -27.056,
+          "longitude": -55.753
+        }
       }
     ],
     "capital": "Asunción",
@@ -5467,9 +6021,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Cusco Region",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Machu_Picchu%2C_2023_%28012%29.jpg/1280px-Machu_Picchu%2C_2023_%28012%29.jpg",
+            "credit": "Draceane, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_2023_(012).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c70a669a65c2fdd5c25"
+        "_id": "68fd1c70a669a65c2fdd5c25",
+        "coordinates": {
+          "latitude": -13.16333,
+          "longitude": -72.54556
+        }
       }
     ],
     "capital": "Lima",
@@ -5555,9 +6119,19 @@ const allCountries = [
         "description": "UNESCO World Heritage waterfall",
         "location": "Misiones Province",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg/1280px-Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg",
+            "credit": "Mariordo (Mario Roberto Durán Ortiz), CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c70a669a65c2fdd5bfb"
+        "_id": "68fd1c70a669a65c2fdd5bfb",
+        "coordinates": {
+          "latitude": -25.69528,
+          "longitude": -54.43667
+        }
       }
     ],
     "capital": "Buenos Aires",
@@ -5643,9 +6217,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Alberta",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Moraine_Lake_17092005.jpg/1280px-Moraine_Lake_17092005.jpg",
+            "credit": "Gorgo, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c0340d28bb3585c95dd"
+        "_id": "68fd1c0340d28bb3585c95dd",
+        "coordinates": {
+          "latitude": 51.16667,
+          "longitude": -115.55
+        }
       }
     ],
     "capital": "Ottawa",
@@ -5729,9 +6313,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Central Dominica",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Valley_of_desolation.jpg/1280px-Valley_of_desolation.jpg",
+            "credit": "Nelro, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Valley_of_desolation.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c95ee"
+        "_id": "68fd1c0340d28bb3585c95ee",
+        "coordinates": {
+          "latitude": 15.26667,
+          "longitude": -61.28333
+        }
       }
     ],
     "capital": "Roseau",
@@ -5825,9 +6419,19 @@ const allCountries = [
         "description": "UNESCO World Heritage statue",
         "location": "Rio de Janeiro",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Christ_the_Redeemer_-_Cristo_Redentor.jpg/1280px-Christ_the_Redeemer_-_Cristo_Redentor.jpg",
+            "credit": "Arne Müseler, CC BY-SA 3.0 de",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Christ_the_Redeemer_-_Cristo_Redentor.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c70a669a65c2fdd5c06"
+        "_id": "68fd1c70a669a65c2fdd5c06",
+        "coordinates": {
+          "latitude": -22.95192,
+          "longitude": -43.21046
+        }
       }
     ],
     "capital": "Brasília",
@@ -5911,9 +6515,19 @@ const allCountries = [
         "description": "Engineering marvel",
         "location": "Central Panama",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Panama_Canal_Gatun_Locks.jpg/1280px-Panama_Canal_Gatun_Locks.jpg",
+            "credit": "User:Stan Shebs, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Panama_Canal_Gatun_Locks.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c0340d28bb3585c9621"
+        "_id": "68fd1c0340d28bb3585c9621",
+        "coordinates": {
+          "latitude": 9.12,
+          "longitude": -79.75
+        }
       }
     ],
     "capital": "Panama City",
@@ -5994,9 +6608,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "León",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Nicaragua_2017-03-13_%2832976253324%29.jpg/1280px-Nicaragua_2017-03-13_%2832976253324%29.jpg",
+            "credit": "Guillaume Baviere from Uppsala, Sweden, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nicaragua_2017-03-13_(32976253324).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c961c"
+        "_id": "68fd1c0340d28bb3585c961c",
+        "coordinates": {
+          "latitude": 12.435,
+          "longitude": -86.8781
+        }
       }
     ],
     "capital": "Managua",
@@ -6076,9 +6700,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Santo Domingo",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Aerial_view_Ciudad_Colonial_Santo_Domingo_09_2019_0067.jpg/1280px-Aerial_view_Ciudad_Colonial_Santo_Domingo_09_2019_0067.jpg",
+            "credit": "Mariordo (Mario Durán & German Valverde), CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_view_Ciudad_Colonial_Santo_Domingo_09_2019_0067.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c95f3"
+        "_id": "68fd1c0340d28bb3585c95f3",
+        "coordinates": {
+          "latitude": 18.473,
+          "longitude": -69.883
+        }
       }
     ],
     "capital": "Santo Domingo",
@@ -6245,9 +6879,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Central Suriname",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Amazon_jungle_from_above.jpg/1280px-Amazon_jungle_from_above.jpg",
+            "credit": "David Evers, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amazon_jungle_from_above.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c2b"
+        "_id": "68fd1c70a669a65c2fdd5c2b",
+        "coordinates": {
+          "latitude": 4,
+          "longitude": -56.5
+        }
       }
     ],
     "capital": "Paramaribo",
@@ -6325,9 +6969,19 @@ const allCountries = [
         "description": "Volcanic crater lake",
         "location": "Central Grenada",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/GREN-grand-etang-see.jpg",
+            "credit": "Bgabel, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:GREN-grand-etang-see.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c95fd"
+        "_id": "68fd1c0340d28bb3585c95fd",
+        "coordinates": {
+          "latitude": 12.08333,
+          "longitude": -61.7
+        }
       }
     ],
     "capital": "St. George's",
@@ -6405,9 +7059,19 @@ const allCountries = [
         "description": "UNESCO World Heritage volcanic peaks",
         "location": "Southwestern Saint Lucia",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Pitonpair.JPG/1280px-Pitonpair.JPG",
+            "credit": "Wikimedia Commons, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pitonpair.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c962b"
+        "_id": "68fd1c0340d28bb3585c962b",
+        "coordinates": {
+          "latitude": 13.80708,
+          "longitude": -61.07036
+        }
       }
     ],
     "capital": "Castries",
@@ -6495,9 +7159,19 @@ const allCountries = [
         "description": "Caribbean islands",
         "location": "Caribbean Sea",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Pigeon_Point_beach.jpg/1280px-Pigeon_Point_beach.jpg",
+            "credit": "Kp93, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pigeon_Point_beach.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c9637"
+        "_id": "68fd1c0340d28bb3585c9637",
+        "coordinates": {
+          "latitude": 10.66667,
+          "longitude": -61.51667
+        }
       }
     ],
     "capital": "Port of Spain",
@@ -6575,9 +7249,19 @@ const allCountries = [
         "description": "Active volcano",
         "location": "Northern Saint Vincent",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Soufriere.jpg",
+            "credit": "Wikimedia Commons, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Soufriere.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c9630"
+        "_id": "68fd1c0340d28bb3585c9630",
+        "coordinates": {
+          "latitude": 13.33333,
+          "longitude": -61.18333
+        }
       }
     ],
     "capital": "Kingstown",
@@ -6661,9 +7345,19 @@ const allCountries = [
         "description": "UNESCO World Heritage city",
         "location": "Caribbean coast",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/View_of_Cartagena_from_Convento_de_Santa_Cruz_de_la_Popa_01.jpg/1280px-View_of_Cartagena_from_Convento_de_Santa_Cruz_de_la_Popa_01.jpg",
+            "credit": "Bernard Gagnon, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_of_Cartagena_from_Convento_de_Santa_Cruz_de_la_Popa_01.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c10"
+        "_id": "68fd1c70a669a65c2fdd5c10",
+        "coordinates": {
+          "latitude": 10.42361,
+          "longitude": -75.52528
+        }
       }
     ],
     "capital": "Bogotá",
@@ -6749,9 +7443,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Arizona",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Grand_Canyon_view_from_Pima_Point_2010.jpg/1280px-Grand_Canyon_view_from_Pima_Point_2010.jpg",
+            "credit": "Chensiyuan, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Grand_Canyon_view_from_Pima_Point_2010.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c0340d28bb3585c963d"
+        "_id": "68fd1c0340d28bb3585c963d",
+        "coordinates": {
+          "latitude": 36.0975,
+          "longitude": -112.09528
+        }
       }
     ],
     "capital": "Washington, D.C.",
@@ -6847,9 +7551,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Pacific Ocean",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Isla_del_Coco-chatham_beach.jpg",
+            "credit": "J RAWLS, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Isla_del_Coco-chatham_beach.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c95e3"
+        "_id": "68fd1c0340d28bb3585c95e3",
+        "coordinates": {
+          "latitude": 5.53333,
+          "longitude": -87.0667
+        }
       }
     ],
     "capital": "San José",
@@ -6927,9 +7641,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "English Harbour",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Nelson%27s_Dockyard.jpg",
+            "credit": "David Stanley, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nelson%27s_Dockyard.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c95c8"
+        "_id": "68fd1c0340d28bb3585c95c8",
+        "coordinates": {
+          "latitude": 17.00833,
+          "longitude": -61.76444
+        }
       }
     ],
     "capital": "Saint John's",
@@ -7014,9 +7738,19 @@ const allCountries = [
         "description": "UNESCO World Heritage fortress",
         "location": "Northern Haiti",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Citadelle_Laferri%C3%A8re_Aerial_View.jpg/1280px-Citadelle_Laferri%C3%A8re_Aerial_View.jpg",
+            "credit": "SPC Gibran Torres, United States Army, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Citadelle_Laferri%C3%A8re_Aerial_View.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c9608"
+        "_id": "68fd1c0340d28bb3585c9608",
+        "coordinates": {
+          "latitude": 19.57361,
+          "longitude": -72.24389
+        }
       }
     ],
     "capital": "Port-au-Prince",
@@ -7104,9 +7838,19 @@ const allCountries = [
         "description": "Spectacular waterfall",
         "location": "Central Guyana",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/GuyanaKaieteurFalls2004.jpg/1280px-GuyanaKaieteurFalls2004.jpg",
+            "credit": "Sorenriise at English Wikipedia, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:GuyanaKaieteurFalls2004.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c1b"
+        "_id": "68fd1c70a669a65c2fdd5c1b",
+        "coordinates": {
+          "latitude": 5.17811,
+          "longitude": -59.48228
+        }
       }
     ],
     "capital": "Georgetown",
@@ -7187,9 +7931,19 @@ const allCountries = [
         "description": "UNESCO World Heritage archaeological site",
         "location": "La Libertad Department",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/ES_Joya_Ceren_05_2012_Estructura_9_Area_2_Tamazcal_wide_angle_1479.JPG/1280px-ES_Joya_Ceren_05_2012_Estructura_9_Area_2_Tamazcal_wide_angle_1479.JPG",
+            "credit": "Mariordo (Mario Roberto Duran Ortiz), CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:ES_Joya_Ceren_05_2012_Estructura_9_Area_2_Tamazcal_wide_angle_1479.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c95f8"
+        "_id": "68fd1c0340d28bb3585c95f8",
+        "coordinates": {
+          "latitude": 13.82749,
+          "longitude": -89.35616
+        }
       }
     ],
     "capital": "San Salvador",
@@ -7267,9 +8021,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Eastern Jamaica",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Blue_Mountains%2C_Jamaica.jpg/1280px-Blue_Mountains%2C_Jamaica.jpg",
+            "credit": "Wolmadrian, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Blue_Mountains,_Jamaica.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c9612"
+        "_id": "68fd1c0340d28bb3585c9612",
+        "coordinates": {
+          "latitude": 18.0775,
+          "longitude": -76.57111
+        }
       }
     ],
     "capital": "Kingston",
@@ -7351,9 +8115,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Caribbean coast",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Belize_Barrier_Reef_from_space.png/1280px-Belize_Barrier_Reef_from_space.png",
+            "credit": "Jeff Williams (NASA), Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Belize_Barrier_Reef_from_space.png"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c0340d28bb3585c95d7"
+        "_id": "68fd1c0340d28bb3585c95d7",
+        "coordinates": {
+          "latitude": 17.2625,
+          "longitude": -88.05278
+        }
       }
     ],
     "capital": "Belmopan",
@@ -7433,9 +8207,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Saint Kitts",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/BrimstoneHill01.jpg/1280px-BrimstoneHill01.jpg",
+            "credit": "Ukexpat, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:BrimstoneHill01.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c9626"
+        "_id": "68fd1c0340d28bb3585c9626",
+        "coordinates": {
+          "latitude": 17.347,
+          "longitude": -62.836
+        }
       }
     ],
     "capital": "Basseterre",
@@ -7516,9 +8300,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Colonia Department",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/ColoniaSacramento.JPG/1280px-ColoniaSacramento.JPG",
+            "credit": "Fsolda, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:ColoniaSacramento.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c30"
+        "_id": "68fd1c70a669a65c2fdd5c30",
+        "coordinates": {
+          "latitude": -34.47154,
+          "longitude": -57.85123
+        }
       }
     ],
     "capital": "Montevideo",
@@ -7600,9 +8394,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Bolívar State",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Canaima_34.JPG/1280px-Canaima_34.JPG",
+            "credit": "Tyraelux, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Canaima_34.JPG"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c70a669a65c2fdd5c35"
+        "_id": "68fd1c70a669a65c2fdd5c35",
+        "coordinates": {
+          "latitude": 5.31934,
+          "longitude": -61.79535
+        }
       }
     ],
     "capital": "Caracas",
@@ -7685,9 +8489,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Havana",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Habana_Vieja_de_noche.jpg/1280px-Habana_Vieja_de_noche.jpg",
+            "credit": "Gabriel Rodríguez, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Habana_Vieja_de_noche.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c0340d28bb3585c95e9"
+        "_id": "68fd1c0340d28bb3585c95e9",
+        "coordinates": {
+          "latitude": 23.13594,
+          "longitude": -82.35833
+        }
       }
     ],
     "capital": "Havana",
@@ -7769,9 +8583,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Copán Department",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Cop%C3%A1n_Stela_B.jpg/1280px-Cop%C3%A1n_Stela_B.jpg",
+            "credit": "Nosferattus, CC0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cop%C3%A1n_Stela_B.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c0340d28bb3585c960d"
+        "_id": "68fd1c0340d28bb3585c960d",
+        "coordinates": {
+          "latitude": 14.83796,
+          "longitude": -89.14244
+        }
       }
     ],
     "capital": "Tegucigalpa",
@@ -7856,9 +8680,19 @@ const allCountries = [
         "description": "Cultural museum",
         "location": "Doha",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/IslamicArtMuseumDohaSkyline.jpg",
+            "credit": "Mohamod Fasil, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:IslamicArtMuseumDohaSkyline.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e0503115e"
+        "_id": "68fd1b0885cd5a0e0503115e",
+        "coordinates": {
+          "latitude": 25.29502,
+          "longitude": 51.53927
+        }
       }
     ],
     "capital": "Doha",
@@ -7947,9 +8781,19 @@ const allCountries = [
         "description": "Ancient temple city",
         "location": "Mandalay Region",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Bagan%2C_Myanmar%2C_Htilominlo_Temple_and_other_Buddhist_stupas_in_Bagan_plain.jpg/1280px-Bagan%2C_Myanmar%2C_Htilominlo_Temple_and_other_Buddhist_stupas_in_Bagan_plain.jpg",
+            "credit": "Vyacheslav Argenberg, CC BY 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bagan,_Myanmar,_Htilominlo_Temple_and_other_Buddhist_stupas_in_Bagan_plain.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e05031134"
+        "_id": "68fd1b0885cd5a0e05031134",
+        "coordinates": {
+          "latitude": 21.1725,
+          "longitude": 94.86
+        }
       }
     ],
     "capital": "Naypyidaw",
@@ -8038,9 +8882,19 @@ const allCountries = [
         "description": "UNESCO World Heritage ancient city",
         "location": "Ma'an Governorate",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/The_Treasury%2C_Petra%2C_Jordan5.jpg/1280px-The_Treasury%2C_Petra%2C_Jordan5.jpg",
+            "credit": "Diego Delso, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Treasury,_Petra,_Jordan5.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e050310ff"
+        "_id": "68fd1b0885cd5a0e050310ff",
+        "coordinates": {
+          "latitude": 30.32889,
+          "longitude": 35.44028
+        }
       }
     ],
     "capital": "Amman",
@@ -8129,9 +8983,19 @@ const allCountries = [
         "description": "UNESCO World Heritage city",
         "location": "Luang Prabang Province",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Luang_Prabang%2C_Laos._III.jpg/1280px-Luang_Prabang%2C_Laos._III.jpg",
+            "credit": "Shelly Zohar, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Luang_Prabang,_Laos._III.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e05031117"
+        "_id": "68fd1b0885cd5a0e05031117",
+        "coordinates": {
+          "latitude": 19.89,
+          "longitude": 102.13472
+        }
       }
     ],
     "capital": "Vientiane",
@@ -8217,9 +9081,19 @@ const allCountries = [
         "description": "Sacred Buddhist site",
         "location": "Paro Valley",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Paro_Taktsang%2C_Bhutan_%28edited%29.jpg/1280px-Paro_Taktsang%2C_Bhutan_%28edited%29.jpg",
+            "credit": "Nina R, edited by UnpetitproleX, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paro_Taktsang,_Bhutan_(edited).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e050310b5"
+        "_id": "68fd1b0885cd5a0e050310b5",
+        "coordinates": {
+          "latitude": 27.49167,
+          "longitude": 89.36333
+        }
       }
     ],
     "capital": "Thimphu",
@@ -8363,9 +9237,19 @@ const allCountries = [
         "description": "UNESCO World Heritage city",
         "location": "Samarkand Region",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Sherdor_madrasah_3.jpg/1280px-Sherdor_madrasah_3.jpg",
+            "credit": "Adam Harangozó, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sherdor_madrasah_3.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e050311b1"
+        "_id": "68fd1b0885cd5a0e050311b1",
+        "coordinates": {
+          "latitude": 39.65472,
+          "longitude": 66.97583
+        }
       }
     ],
     "capital": "Tashkent",
@@ -8453,9 +9337,19 @@ const allCountries = [
         "description": "UNESCO World Heritage Buddhist temple",
         "location": "Central Java",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Borobudur-Nothwest-view.jpg/1280px-Borobudur-Nothwest-view.jpg",
+            "credit": "Gunawan Kartapranata, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Borobudur-Nothwest-view.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e050310e1"
+        "_id": "68fd1b0885cd5a0e050310e1",
+        "coordinates": {
+          "latitude": -7.60793,
+          "longitude": 110.20384
+        }
       }
     ],
     "capital": "Jakarta",
@@ -8542,9 +9436,19 @@ const allCountries = [
         "description": "Diving destination",
         "location": "Dili District",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Atauro.jpg",
+            "credit": "Yu Hui, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Atauro.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e0503119a"
+        "_id": "68fd1b0885cd5a0e0503119a",
+        "coordinates": {
+          "latitude": -8.24,
+          "longitude": 125.58
+        }
       }
     ],
     "capital": "Dili",
@@ -8650,9 +9554,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Northern China",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/The_Great_Wall_of_China_at_Jinshanling-edit.jpg/1280px-The_Great_Wall_of_China_at_Jinshanling-edit.jpg",
+            "credit": "Severin.stalder, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Great_Wall_of_China_at_Jinshanling-edit.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e050310c8"
+        "_id": "68fd1b0885cd5a0e050310c8",
+        "coordinates": {
+          "latitude": 40.43139,
+          "longitude": 116.56444
+        }
       }
     ],
     "capital": "Beijing",
@@ -8743,9 +9657,19 @@ const allCountries = [
         "description": "Largest mangrove forest",
         "location": "Khulna Division",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Sundarbans_02.jpg",
+            "credit": "Monster eagle, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sundarbans_02.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e050310af"
+        "_id": "68fd1b0885cd5a0e050310af",
+        "coordinates": {
+          "latitude": 21.75,
+          "longitude": 88.75
+        }
       }
     ],
     "capital": "Dhaka",
@@ -8833,9 +9757,19 @@ const allCountries = [
         "description": "Mountain lake",
         "location": "Issyk-Kul Region",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Issyk_Kul.jpg",
+            "credit": "Wikimedia Commons, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Issyk_Kul.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e05031111"
+        "_id": "68fd1b0885cd5a0e05031111",
+        "coordinates": {
+          "latitude": 42.41667,
+          "longitude": 77.25
+        }
       }
     ],
     "capital": "Bishkek",
@@ -8922,9 +9856,19 @@ const allCountries = [
         "description": "Ancient Persian capital",
         "location": "Fars Province",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Gate_of_All_Nations%2C_Persepolis.jpg",
+            "credit": "Alborzagros, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gate_of_All_Nations,_Persepolis.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e050310e6"
+        "_id": "68fd1b0885cd5a0e050310e6",
+        "coordinates": {
+          "latitude": 29.935,
+          "longitude": 52.89
+        }
       }
     ],
     "capital": "Tehran",
@@ -9007,9 +9951,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Manama",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Bahrain_Fort_7.jpg/1280px-Bahrain_Fort_7.jpg",
+            "credit": "Peter from Riyadh, Saudi Arabia, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bahrain_Fort_7.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e050310a8"
+        "_id": "68fd1b0885cd5a0e050310a8",
+        "coordinates": {
+          "latitude": 26.23361,
+          "longitude": 50.52056
+        }
       }
     ],
     "capital": "Manama",
@@ -9096,9 +10050,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Istanbul",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Hagia_Sophia_Mars_2013.jpg/1280px-Hagia_Sophia_Mars_2013.jpg",
+            "credit": "Arild Vågen, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e0503119f"
+        "_id": "68fd1b0885cd5a0e0503119f",
+        "coordinates": {
+          "latitude": 41.00833,
+          "longitude": 28.98
+        }
       }
     ],
     "capital": "Ankara",
@@ -9183,9 +10147,19 @@ const allCountries = [
         "description": "Royal palace",
         "location": "Seoul",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg/1280px-%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg",
+            "credit": "서울관광 아카이브, KOGL Type 1",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e05031175"
+        "_id": "68fd1b0885cd5a0e05031175",
+        "coordinates": {
+          "latitude": 37.57988,
+          "longitude": 126.9768
+        }
       }
     ],
     "capital": "Seoul",
@@ -9271,9 +10245,19 @@ const allCountries = [
         "description": "UNESCO World Heritage ancient city",
         "location": "Mount Lebanon",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Byblos_Libanon_2003.JPG/1280px-Byblos_Libanon_2003.JPG",
+            "credit": "Orient at de.wikipedia, CC BY-SA 2.0 de",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Byblos_Libanon_2003.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e0503111d"
+        "_id": "68fd1b0885cd5a0e0503111d",
+        "coordinates": {
+          "latitude": 34.1195,
+          "longitude": 35.64685
+        }
       }
     ],
     "capital": "Beirut",
@@ -9362,9 +10346,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Mtskheta",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Svetitskhoveli_Cathedral_09.23_%283%29.jpg/1280px-Svetitskhoveli_Cathedral_09.23_%283%29.jpg",
+            "credit": "Supanut Arunoprayote, CC BY 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Svetitskhoveli_Cathedral_09.23_(3).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e050310d4"
+        "_id": "68fd1b0885cd5a0e050310d4",
+        "coordinates": {
+          "latitude": 41.84228,
+          "longitude": 44.72105
+        }
       }
     ],
     "capital": "Tbilisi",
@@ -9452,9 +10446,19 @@ const allCountries = [
         "description": "Cultural center",
         "location": "Dushanbe",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Ismaili_Center%2C_Dushanbe%2C_Tajikistan.JPG/1280px-Ismaili_Center%2C_Dushanbe%2C_Tajikistan.JPG",
+            "credit": "Rjruiziii, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ismaili_Center,_Dushanbe,_Tajikistan.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e0503118e"
+        "_id": "68fd1b0885cd5a0e0503118e",
+        "coordinates": {
+          "latitude": 38.58521,
+          "longitude": 68.7634
+        }
       }
     ],
     "capital": "Dushanbe",
@@ -9543,9 +10547,19 @@ const allCountries = [
         "description": "Royal palace complex",
         "location": "Bangkok",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Grand_Palace_Bangkok%2C_Thailand.jpg/1280px-Grand_Palace_Bangkok%2C_Thailand.jpg",
+            "credit": "Andy Marchand, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Grand_Palace_Bangkok,_Thailand.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e05031194"
+        "_id": "68fd1b0885cd5a0e05031194",
+        "coordinates": {
+          "latitude": 13.75014,
+          "longitude": 100.49203
+        }
       }
     ],
     "capital": "Bangkok",
@@ -9637,9 +10651,19 @@ const allCountries = [
         "description": "Iconic twin towers",
         "location": "Kuala Lumpur",
         "category": "city",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Kuala_Lumpur_-_panoramio_%2818%29.jpg/1280px-Kuala_Lumpur_-_panoramio_%2818%29.jpg",
+            "credit": "AwOiSoAk KaOsIoWa, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kuala_Lumpur_-_panoramio_(18).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e05031124"
+        "_id": "68fd1b0885cd5a0e05031124",
+        "coordinates": {
+          "latitude": 3.15778,
+          "longitude": 101.71167
+        }
       }
     ],
     "capital": "Kuala Lumpur",
@@ -9727,9 +10751,19 @@ const allCountries = [
         "description": "Sacred mountain",
         "location": "Ryanggang Province",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Baitou_Mountain_Tianchi.jpg",
+            "credit": "Bdpmax, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Baitou_Mountain_Tianchi.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e05031140"
+        "_id": "68fd1b0885cd5a0e05031140",
+        "coordinates": {
+          "latitude": 41.99278,
+          "longitude": 128.07722
+        }
       }
     ],
     "capital": "Pyongyang",
@@ -9810,9 +10844,19 @@ const allCountries = [
         "description": "Holiest city in Islam",
         "location": "Makkah Province",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Makkah_Montage.jpg/1280px-Makkah_Montage.jpg",
+            "credit": "MrJoker07, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Makkah_Montage.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e05031168"
+        "_id": "68fd1b0885cd5a0e05031168",
+        "coordinates": {
+          "latitude": 21.4225,
+          "longitude": 39.82611
+        }
       }
     ],
     "capital": "Riyadh",
@@ -9898,9 +10942,19 @@ const allCountries = [
         "description": "Vast desert landscape",
         "location": "Southern Mongolia",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Mongolia_%2835427009881%29.jpg/1280px-Mongolia_%2835427009881%29.jpg",
+            "credit": "Christopher Michel from San Francisco, USA, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mongolia_(35427009881).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e0503112e"
+        "_id": "68fd1b0885cd5a0e0503112e",
+        "coordinates": {
+          "latitude": 42.5,
+          "longitude": 103
+        }
       }
     ],
     "capital": "Ulan Bator",
@@ -9986,9 +11040,19 @@ const allCountries = [
         "description": "Water village",
         "location": "Bandar Seri Begawan",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/BN-bsb-kampong-ayer.jpg/1280px-BN-bsb-kampong-ayer.jpg",
+            "credit": "Balou46, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:BN-bsb-kampong-ayer.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e050310bb"
+        "_id": "68fd1b0885cd5a0e050310bb",
+        "coordinates": {
+          "latitude": 4.8825,
+          "longitude": 114.9425
+        }
       }
     ],
     "capital": "Bandar Seri Begawan",
@@ -10071,9 +11135,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Kotayk Province",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Monasterio_de_Geghard%2C_Armenia%2C_2016-10-02%2C_DD_63.jpg/1280px-Monasterio_de_Geghard%2C_Armenia%2C_2016-10-02%2C_DD_63.jpg",
+            "credit": "Diego Delso, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Monasterio_de_Geghard,_Armenia,_2016-10-02,_DD_63.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e0503109d"
+        "_id": "68fd1b0885cd5a0e0503109d",
+        "coordinates": {
+          "latitude": 40.14047,
+          "longitude": 44.81859
+        }
       }
     ],
     "capital": "Yerevan",
@@ -10163,9 +11237,19 @@ const allCountries = [
         "description": "Ancient Mesopotamian city",
         "location": "Babil Governorate",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/DSC_0658-Recovered.jpg/1280px-DSC_0658-Recovered.jpg",
+            "credit": "Mohamm3dfadil, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:DSC_0658-Recovered.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e050310ec"
+        "_id": "68fd1b0885cd5a0e050310ec",
+        "coordinates": {
+          "latitude": 32.52291,
+          "longitude": 44.42415
+        }
       }
     ],
     "capital": "Baghdad",
@@ -10338,9 +11422,19 @@ const allCountries = [
         "description": "Japan's highest mountain and active volcano",
         "location": "Shizuoka and Yamanashi prefectures",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Kodaki_fuji_frm_shojinko_refurb.jpg/1280px-Kodaki_fuji_frm_shojinko_refurb.jpg",
+            "credit": "名古屋太郎 (edited by Hannes_24), CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kodaki_fuji_frm_shojinko_refurb.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e050310f9"
+        "_id": "68fd1b0885cd5a0e050310f9",
+        "coordinates": {
+          "latitude": 35.36056,
+          "longitude": 138.7275
+        }
       }
     ],
     "capital": "Tokyo",
@@ -10428,9 +11522,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Lahore",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Lahore_Fort_view_from_Baradari.jpg/1280px-Lahore_Fort_view_from_Baradari.jpg",
+            "credit": "Rohaan Bhatti, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lahore_Fort_view_from_Baradari.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e0503114c"
+        "_id": "68fd1b0885cd5a0e0503114c",
+        "coordinates": {
+          "latitude": 31.59028,
+          "longitude": 74.30972
+        }
       }
     ],
     "capital": "Islamabad",
@@ -10520,9 +11624,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Jerusalem",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Dome_of_the_Rock_by_Peter_Mulligan.jpg/1280px-Dome_of_the_Rock_by_Peter_Mulligan.jpg",
+            "credit": "Peter Mulligan, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dome_of_the_Rock_by_Peter_Mulligan.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e050310f2"
+        "_id": "68fd1b0885cd5a0e050310f2",
+        "coordinates": {
+          "latitude": 31.77667,
+          "longitude": 35.23417
+        }
       }
     ],
     "capital": "Jerusalem",
@@ -10608,9 +11722,19 @@ const allCountries = [
         "description": "Ancient Buddhist monuments",
         "location": "Bamiyan Valley",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Buddha_of_Bamiyan.jpg",
+            "credit": "James Gordon, CC BY 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buddha_of_Bamiyan.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e05031098"
+        "_id": "68fd1b0885cd5a0e05031098",
+        "coordinates": {
+          "latitude": 34.83204,
+          "longitude": 67.8268
+        }
       }
     ],
     "capital": "Kabul",
@@ -10699,9 +11823,19 @@ const allCountries = [
         "description": "UNESCO World Heritage temple complex",
         "location": "Siem Reap",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Angkor_wat_temple.jpg",
+            "credit": "Fuzheado, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Angkor_wat_temple.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e050310c1"
+        "_id": "68fd1b0885cd5a0e050310c1",
+        "coordinates": {
+          "latitude": 13.4125,
+          "longitude": 103.86667
+        }
       }
     ],
     "capital": "Phnom Penh",
@@ -10789,9 +11923,19 @@ const allCountries = [
         "description": "UNESCO World Heritage rock fortress",
         "location": "Central Province",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Beauty_of_Sigiriya_by_Binuka.jpg",
+            "credit": "Binuka poojan, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beauty_of_Sigiriya_by_Binuka.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e0503117c"
+        "_id": "68fd1b0885cd5a0e0503117c",
+        "coordinates": {
+          "latitude": 7.95694,
+          "longitude": 80.75972
+        }
       }
     ],
     "capital": "Sri Jayawardenepura Kotte",
@@ -10880,9 +12024,19 @@ const allCountries = [
         "description": "Natural gas crater",
         "location": "Derweze",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Darvasa_gas_crater_panorama.jpg/1280px-Darvasa_gas_crater_panorama.jpg",
+            "credit": "Tormod Sandtorv, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Darvasa_gas_crater_panorama.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e050311a5"
+        "_id": "68fd1b0885cd5a0e050311a5",
+        "coordinates": {
+          "latitude": 40.25263,
+          "longitude": 58.43939
+        }
       }
     ],
     "capital": "Ashgabat",
@@ -10970,9 +12124,19 @@ const allCountries = [
         "description": "Historic fortress",
         "location": "Nizwa",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Nizwa_%285%29.jpg/1280px-Nizwa_%285%29.jpg",
+            "credit": "Andries Oudshoorn, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nizwa_(5).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e05031146"
+        "_id": "68fd1b0885cd5a0e05031146",
+        "coordinates": {
+          "latitude": 22.93333,
+          "longitude": 57.53028
+        }
       }
     ],
     "capital": "Muscat",
@@ -11056,9 +12220,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Baku",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Walled_City_of_Baku.jpg/1280px-Walled_City_of_Baku.jpg",
+            "credit": "Interfase, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Walled_City_of_Baku.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e050310a2"
+        "_id": "68fd1b0885cd5a0e050310a2",
+        "coordinates": {
+          "latitude": 40.36503,
+          "longitude": 49.836
+        }
       }
     ],
     "capital": "Baku",
@@ -11131,9 +12305,19 @@ const allCountries = [
         "description": "Capital city and cultural center",
         "location": "Malé Atoll",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Male-total.jpg/1280px-Male-total.jpg",
+            "credit": "Shahee Ilyas, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Male-total.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e05031128"
+        "_id": "68fd1b0885cd5a0e05031128",
+        "coordinates": {
+          "latitude": 4.175,
+          "longitude": 73.50833
+        }
       }
     ],
     "capital": "Malé",
@@ -11220,9 +12404,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Quang Ninh Province",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Halong_ensemble_%28colour_corrected%29.jpg",
+            "credit": "Thierry Boriecolour adjusted by Lycaon, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Halong_ensemble_(colour_corrected).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e050311b7"
+        "_id": "68fd1b0885cd5a0e050311b7",
+        "coordinates": {
+          "latitude": 20.9,
+          "longitude": 107.2
+        }
       }
     ],
     "capital": "Hanoi",
@@ -11310,9 +12504,19 @@ const allCountries = [
         "description": "Iconic integrated resort",
         "location": "Singapore",
         "category": "city",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Marina_Bay_Sands_Hotel_3_%2831345110894%29.jpg/1280px-Marina_Bay_Sands_Hotel_3_%2831345110894%29.jpg",
+            "credit": "Tony Hisgett from Birmingham, UK, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_Hotel_3_(31345110894).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e0503116f"
+        "_id": "68fd1b0885cd5a0e0503116f",
+        "coordinates": {
+          "latitude": 1.2825,
+          "longitude": 103.86
+        }
       }
     ],
     "capital": "Singapore",
@@ -11410,9 +12614,19 @@ const allCountries = [
         "description": "UNESCO World Heritage mausoleum",
         "location": "Agra",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Taj_Mahal%2C_Agra%2C_India_edit3.jpg/1280px-Taj_Mahal%2C_Agra%2C_India_edit3.jpg",
+            "credit": "Yann, edited by King of Hearts and Jbarta, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_India_edit3.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e050310db"
+        "_id": "68fd1b0885cd5a0e050310db",
+        "coordinates": {
+          "latitude": 27.175,
+          "longitude": 78.04194
+        }
       }
     ],
     "capital": "New Delhi",
@@ -11503,9 +12717,19 @@ const allCountries = [
         "description": "Former capital and cultural center",
         "location": "Almaty Region",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/13_%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%90%D0%BB%D0%BC%D0%B0-%D0%90%D1%82%D1%83_%D1%81_%D0%B3%D0%BE%D1%80%D1%8B_%D0%9A%D0%BE%D0%BA_%D0%A2%D1%8E%D0%B1%D0%B5.jpg/1280px-13_%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%90%D0%BB%D0%BC%D0%B0-%D0%90%D1%82%D1%83_%D1%81_%D0%B3%D0%BE%D1%80%D1%8B_%D0%9A%D0%BE%D0%BA_%D0%A2%D1%8E%D0%B1%D0%B5.jpg",
+            "credit": "Marat Rysbekov, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:13_%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%90%D0%BB%D0%BC%D0%B0-%D0%90%D1%82%D1%83_%D1%81_%D0%B3%D0%BE%D1%80%D1%8B_%D0%9A%D0%BE%D0%BA_%D0%A2%D1%8E%D0%B1%D0%B5.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e05031105"
+        "_id": "68fd1b0885cd5a0e05031105",
+        "coordinates": {
+          "latitude": 43.24,
+          "longitude": 76.915
+        }
       }
     ],
     "capital": "Astana",
@@ -11590,9 +12814,19 @@ const allCountries = [
         "description": "Famous beach destination",
         "location": "Aklan Province",
         "category": "beach",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Boracay_White_Beach.png/1280px-Boracay_White_Beach.png",
+            "credit": "Jhun Sacapano, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boracay_White_Beach.png"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e05031158"
+        "_id": "68fd1b0885cd5a0e05031158",
+        "coordinates": {
+          "latitude": 11.975,
+          "longitude": 121.9225
+        }
       }
     ],
     "capital": "Manila",
@@ -11682,9 +12916,19 @@ const allCountries = [
         "description": "UNESCO World Heritage ancient city",
         "location": "Homs Governorate",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Palmira_al_capvespre_%282495033007%29.jpg/1280px-Palmira_al_capvespre_%282495033007%29.jpg",
+            "credit": "Quim Bahí from Catalunya, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palmira_al_capvespre_(2495033007).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e05031182"
+        "_id": "68fd1b0885cd5a0e05031182",
+        "coordinates": {
+          "latitude": 34.56,
+          "longitude": 38.26722
+        }
       }
     ],
     "capital": "Damascus",
@@ -11770,9 +13014,19 @@ const allCountries = [
         "description": "World's highest peak",
         "location": "Himalayas",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Mount_Everest_as_seen_from_Drukair2_PLW_edit.jpg/1280px-Mount_Everest_as_seen_from_Drukair2_PLW_edit.jpg",
+            "credit": "shrimpo1967, edited by Papa Lima Whiskey 2, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mount_Everest_as_seen_from_Drukair2_PLW_edit.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e0503113a"
+        "_id": "68fd1b0885cd5a0e0503113a",
+        "coordinates": {
+          "latitude": 27.98806,
+          "longitude": 86.925
+        }
       }
     ],
     "capital": "Kathmandu",
@@ -11858,9 +13112,19 @@ const allCountries = [
         "description": "Iconic water towers",
         "location": "Kuwait City",
         "category": "city",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Kuwait_towers.jpg/1280px-Kuwait_towers.jpg",
+            "credit": "Mikael Lindmark, CC BY-SA 2.5 se",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kuwait_towers.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e0503110b"
+        "_id": "68fd1b0885cd5a0e0503110b",
+        "coordinates": {
+          "latitude": 29.39,
+          "longitude": 48.00306
+        }
       }
     ],
     "capital": "Kuwait City",
@@ -11946,9 +13210,19 @@ const allCountries = [
         "description": "World's tallest building",
         "location": "Dubai",
         "category": "city",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Dubai_skyline_2015_%28crop%29.jpg/1280px-Dubai_skyline_2015_%28crop%29.jpg",
+            "credit": "Tim.Reckmann, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dubai_skyline_2015_(crop).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e050311ab"
+        "_id": "68fd1b0885cd5a0e050311ab",
+        "coordinates": {
+          "latitude": 25.19722,
+          "longitude": 55.27417
+        }
       }
     ],
     "capital": "Abu Dhabi",
@@ -12087,9 +13361,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Southwestern Slovenia",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/SkocjanskeJame_2013jpg.jpg/1280px-SkocjanskeJame_2013jpg.jpg",
+            "credit": "Lander at Slovenian Wikipedia, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:SkocjanskeJame_2013jpg.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff97"
+        "_id": "68fd1ba77e1cf8338c17ff97",
+        "coordinates": {
+          "latitude": 45.665,
+          "longitude": 13.99472
+        }
       }
     ],
     "capital": "Ljubljana",
@@ -12170,9 +13454,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Stockholm",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Drottningholm_Palace_-_panorama_september_2011.jpg/1280px-Drottningholm_Palace_-_panorama_september_2011.jpg",
+            "credit": "ArildV, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Drottningholm_Palace_-_panorama_september_2011.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ffa2"
+        "_id": "68fd1ba77e1cf8338c17ffa2",
+        "coordinates": {
+          "latitude": 59.32169,
+          "longitude": 17.88638
+        }
       }
     ],
     "capital": "Stockholm",
@@ -12261,9 +13555,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Central Switzerland",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Aerial_image_of_Finsteraarhorn_%28view_from_the_east%29.jpg/1280px-Aerial_image_of_Finsteraarhorn_%28view_from_the_east%29.jpg",
+            "credit": "Carsten Steger, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Finsteraarhorn_(view_from_the_east).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17ffa8"
+        "_id": "68fd1ba77e1cf8338c17ffa8",
+        "coordinates": {
+          "latitude": 46.5,
+          "longitude": 8.03333
+        }
       }
     ],
     "capital": "Bern",
@@ -12354,7 +13658,11 @@ const allCountries = [
         "category": "cultural",
         "images": [],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17ff77"
+        "_id": "68fd1ba77e1cf8338c17ff77",
+        "coordinates": {
+          "latitude": 50.05481,
+          "longitude": 19.93621
+        }
       }
     ],
     "capital": "Warsaw",
@@ -12446,9 +13754,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Versailles",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Chateau_de_Versailles_P1190114.jpg/1280px-Chateau_de_Versailles_P1190114.jpg",
+            "credit": "David.Monniaux, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chateau_de_Versailles_P1190114.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17ff12"
+        "_id": "68fd1ba77e1cf8338c17ff12",
+        "coordinates": {
+          "latitude": 48.805,
+          "longitude": 2.11944
+        }
       }
     ],
     "capital": "Paris",
@@ -12638,9 +13956,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Northern Montenegro",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Durmitor_-_near_Minin_bogaz.jpg",
+            "credit": "Wikimedia Commons, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Durmitor_-_near_Minin_bogaz.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff61"
+        "_id": "68fd1ba77e1cf8338c17ff61",
+        "coordinates": {
+          "latitude": 43.1532,
+          "longitude": 19.03687
+        }
       }
     ],
     "capital": "Podgorica",
@@ -12729,9 +14057,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Sofia",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Boyana_Church_2_TB.JPG/1280px-Boyana_Church_2_TB.JPG",
+            "credit": "Todor Bozhinov / Тодор Божинов, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boyana_Church_2_TB.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17fef1"
+        "_id": "68fd1ba77e1cf8338c17fef1",
+        "coordinates": {
+          "latitude": 42.64467,
+          "longitude": 23.26617
+        }
       }
     ],
     "capital": "Sofia",
@@ -12816,9 +14154,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "London",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Tower_of_London_viewed_from_the_River_Thames.jpg/1280px-Tower_of_London_viewed_from_the_River_Thames.jpg",
+            "credit": "Bob Collowan, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_the_River_Thames.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17ffb3"
+        "_id": "68fd1ba77e1cf8338c17ffb3",
+        "coordinates": {
+          "latitude": 51.5082,
+          "longitude": -0.0762
+        }
       }
     ],
     "capital": "London",
@@ -12909,9 +14257,19 @@ const allCountries = [
         "description": "UNESCO World Heritage city",
         "location": "Valletta",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Malta%2C_2010_-_panoramio_-_Bengt_Nyman_%2823%29.jpg/1280px-Malta%2C_2010_-_panoramio_-_Bengt_Nyman_%2823%29.jpg",
+            "credit": "Bengt Nyman, CC BY 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Malta,_2010_-_panoramio_-_Bengt_Nyman_(23).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff51"
+        "_id": "68fd1ba77e1cf8338c17ff51",
+        "coordinates": {
+          "latitude": 35.89778,
+          "longitude": 14.5125
+        }
       }
     ],
     "capital": "Valletta",
@@ -12993,9 +14351,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Tallinn",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Old_Town_of_Tallinn%2C_Tallinn%2C_Estonia_-_panoramio_%2858%29.jpg/1280px-Old_Town_of_Tallinn%2C_Tallinn%2C_Estonia_-_panoramio_%2858%29.jpg",
+            "credit": "Ben Bender, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Old_Town_of_Tallinn,_Tallinn,_Estonia_-_panoramio_(58).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff07"
+        "_id": "68fd1ba77e1cf8338c17ff07",
+        "coordinates": {
+          "latitude": 59.43722,
+          "longitude": 24.74528
+        }
       }
     ],
     "capital": "Tallinn",
@@ -13080,9 +14448,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Helsingør",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/KronborgCastle_HCS.jpg",
+            "credit": "H.C. Steensen, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:KronborgCastle_HCS.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff02"
+        "_id": "68fd1ba77e1cf8338c17ff02",
+        "coordinates": {
+          "latitude": 56.03861,
+          "longitude": 12.62194
+        }
       }
     ],
     "capital": "Copenhagen",
@@ -13174,9 +14552,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Athens",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg/1280px-Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg",
+            "credit": "A.Savin, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17ff1e"
+        "_id": "68fd1ba77e1cf8338c17ff1e",
+        "coordinates": {
+          "latitude": 37.97167,
+          "longitude": 23.72611
+        }
       }
     ],
     "capital": "Athens",
@@ -13259,9 +14647,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Prague",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Pet%C5%99%C3%ADn_Tower_View_IMG_3020.JPG/1280px-Pet%C5%99%C3%ADn_Tower_View_IMG_3020.JPG",
+            "credit": "Deror_avi, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pet%C5%99%C3%ADn_Tower_View_IMG_3020.JPG"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17fefc"
+        "_id": "68fd1ba77e1cf8338c17fefc",
+        "coordinates": {
+          "latitude": 50.08972,
+          "longitude": 14.41944
+        }
       }
     ],
     "capital": "Prague",
@@ -13340,9 +14738,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Southwest Iceland",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Thingvellir.jpg/1280px-Thingvellir.jpg",
+            "credit": "Andreas Tille, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thingvellir.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17ff29"
+        "_id": "68fd1ba77e1cf8338c17ff29",
+        "coordinates": {
+          "latitude": 64.25806,
+          "longitude": -21.125
+        }
       }
     ],
     "capital": "Reykjavik",
@@ -13425,9 +14833,19 @@ const allCountries = [
         "description": "UNESCO World Heritage archaeological site",
         "location": "Paphos",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Fort_pafos.jpg",
+            "credit": "Wikimedia Commons, CC BY-SA 2.5",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fort_pafos.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1b0885cd5a0e050310ce"
+        "_id": "68fd1b0885cd5a0e050310ce",
+        "coordinates": {
+          "latitude": 34.77613,
+          "longitude": 32.42651
+        }
       }
     ],
     "capital": "Nicosia",
@@ -13516,9 +14934,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Riga",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Riga_%2833844464828%29.jpg/1280px-Riga_%2833844464828%29.jpg",
+            "credit": "Jorge Franganillo from Barcelona, Spain, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Riga_(33844464828).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff3a"
+        "_id": "68fd1ba77e1cf8338c17ff3a",
+        "coordinates": {
+          "latitude": 56.9485,
+          "longitude": 24.1082
+        }
       }
     ],
     "capital": "Riga",
@@ -13611,9 +15039,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Cologne",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/K%C3%B6lner_Dom_von_Osten.jpg/1280px-K%C3%B6lner_Dom_von_Osten.jpg",
+            "credit": "Thomas Wolf, www.foto-tw.de, CC BY-SA 3.0 de",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:K%C3%B6lner_Dom_von_Osten.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17ff18"
+        "_id": "68fd1ba77e1cf8338c17ff18",
+        "coordinates": {
+          "latitude": 50.94139,
+          "longitude": 6.95833
+        }
       }
     ],
     "capital": "Berlin",
@@ -13700,9 +15138,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Mostar",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Mostar_Old_Town_Panorama_2007.jpg/1280px-Mostar_Old_Town_Panorama_2007.jpg",
+            "credit": "Ramirez, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mostar_Old_Town_Panorama_2007.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17feeb"
+        "_id": "68fd1ba77e1cf8338c17feeb",
+        "coordinates": {
+          "latitude": 43.33728,
+          "longitude": 17.81503
+        }
       }
     ],
     "capital": "Sarajevo",
@@ -13789,9 +15237,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Rome",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/20140803_Rome_View_from_Janiculum_0286.jpg/1280px-20140803_Rome_View_from_Janiculum_0286.jpg",
+            "credit": "Jakub Hałun, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:20140803_Rome_View_from_Janiculum_0286.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17ff34"
+        "_id": "68fd1ba77e1cf8338c17ff34",
+        "coordinates": {
+          "latitude": 41.899,
+          "longitude": 12.47
+        }
       }
     ],
     "capital": "Rome",
@@ -13876,9 +15334,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Eastern Romania",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Danube_Delta_ESA23450088.jpeg/1280px-Danube_Delta_ESA23450088.jpeg",
+            "credit": "European Space Agency, Attribution",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Danube_Delta_ESA23450088.jpeg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff81"
+        "_id": "68fd1ba77e1cf8338c17ff81",
+        "coordinates": {
+          "latitude": 45.2,
+          "longitude": 29.5
+        }
       }
     ],
     "capital": "Bucharest",
@@ -13963,9 +15431,19 @@ const allCountries = [
         "description": "UNESCO World Heritage archaeological site",
         "location": "County Meath",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Bru_na_Boinne_-_Newgrange.jpg/1280px-Bru_na_Boinne_-_Newgrange.jpg",
+            "credit": "Barbara y Eugenio, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bru_na_Boinne_-_Newgrange.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff2f"
+        "_id": "68fd1ba77e1cf8338c17ff2f",
+        "coordinates": {
+          "latitude": 53.69284,
+          "longitude": -6.44932
+        }
       }
     ],
     "capital": "Dublin",
@@ -14053,9 +15531,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Luxembourg City",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Luxembourg_City_Hall_%2854540726309%29.jpg/1280px-Luxembourg_City_Hall_%2854540726309%29.jpg",
+            "credit": "Pierre Blaché from Paris, France, CC0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Luxembourg_City_Hall_(54540726309).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff4b"
+        "_id": "68fd1ba77e1cf8338c17ff4b",
+        "coordinates": {
+          "latitude": 49.61139,
+          "longitude": 6.13
+        }
       }
     ],
     "capital": "Luxembourg",
@@ -14203,9 +15691,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Vienna",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Wien1-pan.JPG/1280px-Wien1-pan.JPG",
+            "credit": "On tour, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wien1-pan.JPG"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17fed9"
+        "_id": "68fd1ba77e1cf8338c17fed9",
+        "coordinates": {
+          "latitude": 48.2084,
+          "longitude": 16.3722
+        }
       }
     ],
     "capital": "Vienna",
@@ -14285,9 +15783,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Porto",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Centro_Hist%C3%B3rico_de_Porto_por_Rodrigo_Tetsuo_Argenton_%2804%29.jpg/1280px-Centro_Hist%C3%B3rico_de_Porto_por_Rodrigo_Tetsuo_Argenton_%2804%29.jpg",
+            "credit": "Wikimedia Commons, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Centro_Hist%C3%B3rico_de_Porto_por_Rodrigo_Tetsuo_Argenton_(04).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff7c"
+        "_id": "68fd1ba77e1cf8338c17ff7c",
+        "coordinates": {
+          "latitude": 41.14319,
+          "longitude": -8.61297
+        }
       }
     ],
     "capital": "Lisbon",
@@ -14377,9 +15885,19 @@ const allCountries = [
         "description": "UNESCO World Heritage city",
         "location": "Southwestern Macedonia",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Ohrid_from_Samuel%27s_Fortress_2.jpg/1280px-Ohrid_from_Samuel%27s_Fortress_2.jpg",
+            "credit": "kallerna, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ohrid_from_Samuel%27s_Fortress_2.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff6d"
+        "_id": "68fd1ba77e1cf8338c17ff6d",
+        "coordinates": {
+          "latitude": 41.11694,
+          "longitude": 20.80194
+        }
       }
     ],
     "capital": "Skopje",
@@ -14471,9 +15989,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Central Serbia",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Studenica_monastery_%28Manastir_Studenica%29_-_by_Pudelek.jpg/1280px-Studenica_monastery_%28Manastir_Studenica%29_-_by_Pudelek.jpg",
+            "credit": "Pudelek (Marcin Szala), CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Studenica_monastery_(Manastir_Studenica)_-_by_Pudelek.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff8c"
+        "_id": "68fd1ba77e1cf8338c17ff8c",
+        "coordinates": {
+          "latitude": 43.48672,
+          "longitude": 20.53164
+        }
       }
     ],
     "capital": "Belgrade",
@@ -14554,9 +16082,19 @@ const allCountries = [
         "description": "Capital city",
         "location": "Central Moldova",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Arch_of_Triumph%2C_Chisinau%2C_Republic_of_Moldova_%2851160304626_cropped%29.jpg/1280px-Arch_of_Triumph%2C_Chisinau%2C_Republic_of_Moldova_%2851160304626_cropped%29.jpg",
+            "credit": "Photobank MD from Chisinau, Moldova, CC0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arch_of_Triumph,_Chisinau,_Republic_of_Moldova_(51160304626_cropped).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff56"
+        "_id": "68fd1ba77e1cf8338c17ff56",
+        "coordinates": {
+          "latitude": 47.02278,
+          "longitude": 28.83528
+        }
       }
     ],
     "capital": "Chișinău",
@@ -14647,9 +16185,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Budapest",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Budapest%2C_Hungary_%28explored%29_%2814995308504%29.jpg/1280px-Budapest%2C_Hungary_%28explored%29_%2814995308504%29.jpg",
+            "credit": "Thomas Depenbusch (Depi) from Cologne, Germany, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Budapest,_Hungary_(explored)_(14995308504).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17ff24"
+        "_id": "68fd1ba77e1cf8338c17ff24",
+        "coordinates": {
+          "latitude": 47.49833,
+          "longitude": 19.04083
+        }
       }
     ],
     "capital": "Budapest",
@@ -14735,9 +16283,19 @@ const allCountries = [
         "description": "Royal residence",
         "location": "Vaduz",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Liechtenstein_asv2022-10_img22_Vaduz_Schloss.jpg/1280px-Liechtenstein_asv2022-10_img22_Vaduz_Schloss.jpg",
+            "credit": "A.Savin, FAL",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Liechtenstein_asv2022-10_img22_Vaduz_Schloss.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff40"
+        "_id": "68fd1ba77e1cf8338c17ff40",
+        "coordinates": {
+          "latitude": 47.13944,
+          "longitude": 9.52444
+        }
       }
     ],
     "capital": "Vaduz",
@@ -14820,9 +16378,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Vilnius",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Gedimino_kalnas_58.jpg/1280px-Gedimino_kalnas_58.jpg",
+            "credit": "Gytis Grižas, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gedimino_kalnas_58.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff45"
+        "_id": "68fd1ba77e1cf8338c17ff45",
+        "coordinates": {
+          "latitude": 54.68333,
+          "longitude": 25.28333
+        }
       }
     ],
     "capital": "Vilnius",
@@ -14904,9 +16472,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Western Norway",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Village_in_Norway.jpg/1280px-Village_in_Norway.jpg",
+            "credit": "Yorian, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Village_in_Norway.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17ff72"
+        "_id": "68fd1ba77e1cf8338c17ff72",
+        "coordinates": {
+          "latitude": 60.96578,
+          "longitude": 6.97769
+        }
       }
     ],
     "capital": "Oslo",
@@ -14996,9 +16574,19 @@ const allCountries = [
         "description": "UNESCO World Heritage archaeological site",
         "location": "Southern Albania",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Butrint%2C_Albania.jpg",
+            "credit": "Marc Morell, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Butrint,_Albania.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba67e1cf8338c17fecd"
+        "_id": "68fd1ba67e1cf8338c17fecd",
+        "coordinates": {
+          "latitude": 39.75707,
+          "longitude": 20.01663
+        }
       }
     ],
     "capital": "Tirana",
@@ -15084,9 +16672,19 @@ const allCountries = [
         "description": "UNESCO World Heritage cultural landscape",
         "location": "Eastern Andorra",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Perafita.jpg",
+            "credit": "Joan Simon, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Perafita.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba67e1cf8338c17fed3"
+        "_id": "68fd1ba67e1cf8338c17fed3",
+        "coordinates": {
+          "latitude": 42.49215,
+          "longitude": 1.59443
+        }
       }
     ],
     "capital": "Andorra la Vella",
@@ -15172,7 +16770,11 @@ const allCountries = [
         "category": "cultural",
         "images": [],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff91"
+        "_id": "68fd1ba77e1cf8338c17ff91",
+        "coordinates": {
+          "latitude": 48.46111,
+          "longitude": 18.9
+        }
       }
     ],
     "capital": "Bratislava",
@@ -15261,9 +16863,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Mir",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Mir_Castle_2018.jpg/1280px-Mir_Castle_2018.jpg",
+            "credit": "Sergey Sebelev, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mir_Castle_2018.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17fedf"
+        "_id": "68fd1ba77e1cf8338c17fedf",
+        "coordinates": {
+          "latitude": 53.45127,
+          "longitude": 26.47289
+        }
       }
     ],
     "capital": "Minsk",
@@ -15352,9 +16964,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Bruges",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Brugge-CanalRozenhoedkaai.JPG/1280px-Brugge-CanalRozenhoedkaai.JPG",
+            "credit": "Jean-Christophe BENOIST, CC BY 2.5",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brugge-CanalRozenhoedkaai.JPG"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17fee5"
+        "_id": "68fd1ba77e1cf8338c17fee5",
+        "coordinates": {
+          "latitude": 51.20891,
+          "longitude": 3.22527
+        }
       }
     ],
     "capital": "Brussels",
@@ -15445,9 +17067,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Central Croatia",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Plitvice_Lakes_National_Park_%282%29.jpg/1280px-Plitvice_Lakes_National_Park_%282%29.jpg",
+            "credit": "Pablo BM from London, England, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Plitvice_Lakes_National_Park_(2).jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17fef7"
+        "_id": "68fd1ba77e1cf8338c17fef7",
+        "coordinates": {
+          "latitude": 44.88045,
+          "longitude": 15.61604
+        }
       }
     ],
     "capital": "Zagreb",
@@ -15529,9 +17161,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Helsinki",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Suomenlinna.jpg/1280px-Suomenlinna.jpg",
+            "credit": "Michal Pise, Michal.Pise, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Suomenlinna.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff0c"
+        "_id": "68fd1ba77e1cf8338c17ff0c",
+        "coordinates": {
+          "latitude": 60.14361,
+          "longitude": 24.98444
+        }
       }
     ],
     "capital": "Helsinki",
@@ -15618,9 +17260,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Kyiv",
         "category": "religious",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Saint-Sophia_Cathedral.1.jpg/1280px-Saint-Sophia_Cathedral.1.jpg",
+            "credit": "Marta Poswiatowska, CC BY 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Saint-Sophia_Cathedral.1.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ffad"
+        "_id": "68fd1ba77e1cf8338c17ffad",
+        "coordinates": {
+          "latitude": 50.45258,
+          "longitude": 30.51686
+        }
       }
     ],
     "capital": "Kyiv",
@@ -15718,9 +17370,19 @@ const allCountries = [
         "description": "Historic square in Moscow",
         "location": "Moscow",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Kremlin_and_Red_Square.1.jpg/1280px-Kremlin_and_Red_Square.1.jpg",
+            "credit": "mos.ru, CC BY 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kremlin_and_Red_Square.1.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1b0885cd5a0e05031164"
+        "_id": "68fd1b0885cd5a0e05031164",
+        "coordinates": {
+          "latitude": 55.75417,
+          "longitude": 37.62
+        }
       }
     ],
     "capital": "Moscow",
@@ -15808,9 +17470,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "San Marino",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Fortress_of_Guaita_-_First_Tower_%28San_Marino%29.jpg/1280px-Fortress_of_Guaita_-_First_Tower_%28San_Marino%29.jpg",
+            "credit": "Commonists, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fortress_of_Guaita_-_First_Tower_(San_Marino).jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff86"
+        "_id": "68fd1ba77e1cf8338c17ff86",
+        "coordinates": {
+          "latitude": 43.93278,
+          "longitude": 12.45194
+        }
       }
     ],
     "capital": "City of San Marino",
@@ -15890,9 +17562,19 @@ const allCountries = [
         "description": "Famous casino",
         "location": "Monte Carlo",
         "category": "city",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Le_casino_de_Monte-Carlo.JPG/1280px-Le_casino_de_Monte-Carlo.JPG",
+            "credit": "Fruitpunchline, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Le_casino_de_Monte-Carlo.JPG"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1ba77e1cf8338c17ff5b"
+        "_id": "68fd1ba77e1cf8338c17ff5b",
+        "coordinates": {
+          "latitude": 43.73917,
+          "longitude": 7.42796
+        }
       }
     ],
     "capital": "Monaco",
@@ -15981,9 +17663,19 @@ const allCountries = [
         "description": "UNESCO World Heritage palace",
         "location": "Granada",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Alhambra_detail.jpg/1280px-Alhambra_detail.jpg",
+            "credit": "Jebulon, CC0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alhambra_detail.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1ba77e1cf8338c17ff9d"
+        "_id": "68fd1ba77e1cf8338c17ff9d",
+        "coordinates": {
+          "latitude": 37.17634,
+          "longitude": -3.58821
+        }
       }
     ],
     "capital": "Madrid",
@@ -16070,9 +17762,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Queensland",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/GreatBarrierReef-EO.JPG",
+            "credit": "NASA, by MISR, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:GreatBarrierReef-EO.JPG"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c70a669a65c2fdd5c3b"
+        "_id": "68fd1c70a669a65c2fdd5c3b",
+        "coordinates": {
+          "latitude": -16.4,
+          "longitude": 145.8
+        }
       }
     ],
     "capital": "Canberra",
@@ -16157,9 +17859,19 @@ const allCountries = [
         "description": "UNESCO World Heritage nuclear test site",
         "location": "Bikini Atoll",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Bikini_Atoll_2001-01-14%2C_Landsat_7_ETM%2B%2C_bands_3-2-1-8.png/1280px-Bikini_Atoll_2001-01-14%2C_Landsat_7_ETM%2B%2C_bands_3-2-1-8.png",
+            "credit": "NASA, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bikini_Atoll_2001-01-14,_Landsat_7_ETM%2B,_bands_3-2-1-8.png"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c4b"
+        "_id": "68fd1c70a669a65c2fdd5c4b",
+        "coordinates": {
+          "latitude": 11.6,
+          "longitude": 165.4
+        }
       }
     ],
     "capital": "Majuro",
@@ -16238,9 +17950,19 @@ const allCountries = [
         "description": "Polynesian culture",
         "location": "South Pacific",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Beach_on_Upolu_Island%2C_Samoa%2C_2009.jpg/1280px-Beach_on_Upolu_Island%2C_Samoa%2C_2009.jpg",
+            "credit": "Stephen Glauser, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beach_on_Upolu_Island,_Samoa,_2009.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c6a"
+        "_id": "68fd1c70a669a65c2fdd5c6a",
+        "coordinates": {
+          "latitude": -13.745,
+          "longitude": -172.2175
+        }
       }
     ],
     "capital": "Apia",
@@ -16319,9 +18041,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Rennell Island",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Dugout_canoe_Rennell.jpg",
+            "credit": "Wikimedia Commons, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dugout_canoe_Rennell.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c6f"
+        "_id": "68fd1c70a669a65c2fdd5c6f",
+        "coordinates": {
+          "latitude": -11.68333,
+          "longitude": 160.33333
+        }
       }
     ],
     "capital": "Honiara",
@@ -16399,9 +18131,19 @@ const allCountries = [
         "description": "UNESCO World Heritage archaeological site",
         "location": "Pohnpei",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Nan_madol.jpg/1280px-Nan_madol.jpg",
+            "credit": "NOAA, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nan_madol.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c50"
+        "_id": "68fd1c70a669a65c2fdd5c50",
+        "coordinates": {
+          "latitude": 6.84194,
+          "longitude": 158.33222
+        }
       }
     ],
     "capital": "Palikir",
@@ -16482,7 +18224,11 @@ const allCountries = [
         "category": "natural",
         "images": [],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c46"
+        "_id": "68fd1c70a669a65c2fdd5c46",
+        "coordinates": {
+          "latitude": -3.64972,
+          "longitude": -172.8575
+        }
       }
     ],
     "capital": "South Tarawa",
@@ -16563,9 +18309,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Efate Island",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Fels_Cave_Drawings_1.jpg/1280px-Fels_Cave_Drawings_1.jpg",
+            "credit": "Phillip Capper from Wellington, New Zealand, CC BY 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fels_Cave_Drawings_1.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c7e"
+        "_id": "68fd1c70a669a65c2fdd5c7e",
+        "coordinates": {
+          "latitude": -17.69364,
+          "longitude": 168.23399
+        }
       }
     ],
     "capital": "Port Vila",
@@ -16650,9 +18406,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "South Island",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/MilfordSound.jpg/1280px-MilfordSound.jpg",
+            "credit": "Wikikiwiman at English Wikipedia, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:MilfordSound.jpg"
+          }
+        ],
         "rating": 5,
-        "_id": "68fd1c70a669a65c2fdd5c5b"
+        "_id": "68fd1c70a669a65c2fdd5c5b",
+        "coordinates": {
+          "latitude": -45.036,
+          "longitude": 167.32
+        }
       }
     ],
     "capital": "Wellington",
@@ -16736,9 +18502,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Koror State",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Ngerukewid-2016-aerial-view-Luka-Peternel.jpg/1280px-Ngerukewid-2016-aerial-view-Luka-Peternel.jpg",
+            "credit": "Luka Peternel, CC BY-SA 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ngerukewid-2016-aerial-view-Luka-Peternel.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c60"
+        "_id": "68fd1c70a669a65c2fdd5c60",
+        "coordinates": {
+          "latitude": 7.2469,
+          "longitude": 134.3525
+        }
       }
     ],
     "capital": "Ngerulmud",
@@ -16817,9 +18593,19 @@ const allCountries = [
         "description": "Small island nation",
         "location": "Pacific Ocean",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Nui_atoll.jpg/1280px-Nui_atoll.jpg",
+            "credit": "NASA, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nui_atoll.jpg"
+          }
+        ],
         "rating": 3,
-        "_id": "68fd1c70a669a65c2fdd5c79"
+        "_id": "68fd1c70a669a65c2fdd5c79",
+        "coordinates": {
+          "latitude": -7.475,
+          "longitude": 178.00556
+        }
       }
     ],
     "capital": "Funafuti",
@@ -16903,9 +18689,19 @@ const allCountries = [
         "description": "UNESCO World Heritage town",
         "location": "Ovalau Island",
         "category": "cultural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/BeachStreetLevuka.jpg/1280px-BeachStreetLevuka.jpg",
+            "credit": "Anton Leddin, CC BY-SA 3.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:BeachStreetLevuka.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c41"
+        "_id": "68fd1c70a669a65c2fdd5c41",
+        "coordinates": {
+          "latitude": -17.68401,
+          "longitude": 178.84013
+        }
       }
     ],
     "capital": "Suva",
@@ -16987,7 +18783,11 @@ const allCountries = [
         "category": "cultural",
         "images": [],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c74"
+        "_id": "68fd1c70a669a65c2fdd5c74",
+        "coordinates": {
+          "latitude": -20.58778,
+          "longitude": -174.81028
+        }
       }
     ],
     "capital": "Nuku'alofa",
@@ -17066,9 +18866,19 @@ const allCountries = [
         "description": "Smallest island nation",
         "location": "Pacific Ocean",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Coral_reef_on_Nauru.jpg",
+            "credit": "d-online, CC BY-SA 2.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Coral_reef_on_Nauru.jpg"
+          }
+        ],
         "rating": 3,
-        "_id": "68fd1c70a669a65c2fdd5c55"
+        "_id": "68fd1c70a669a65c2fdd5c55",
+        "coordinates": {
+          "latitude": -0.5275,
+          "longitude": 166.935
+        }
       }
     ],
     "capital": "Yaren",
@@ -17149,9 +18959,19 @@ const allCountries = [
         "description": "UNESCO World Heritage site",
         "location": "Western Highlands",
         "category": "historical",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Kuk_New_Guinea_2002.jpg/1280px-Kuk_New_Guinea_2002.jpg",
+            "credit": "NASA: JPL, Public domain",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kuk_New_Guinea_2002.jpg"
+          }
+        ],
         "rating": 4,
-        "_id": "68fd1c70a669a65c2fdd5c65"
+        "_id": "68fd1c70a669a65c2fdd5c65",
+        "coordinates": {
+          "latitude": -5.7825,
+          "longitude": 144.33
+        }
       }
     ],
     "capital": "Port Moresby",

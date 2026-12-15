@@ -39,7 +39,7 @@ const AttractionsSection = ({ country }) => {
   const getAttractionImages = (attraction) => {
     const images = (attraction.images || [])
       .filter(img => !imageErrors.has(img.url))
-      .map(img => ({ original: img.url, thumbnail: img.url, description: img.caption || attraction.name }));
+      .map(img => ({ original: img.url, thumbnail: img.url, description: img.caption || attraction.name, credit: img.credit, sourceUrl: img.sourceUrl }));
     if (images.length === 0 && attraction.imageUrl && !imageErrors.has(attraction.imageUrl)) {
       images.push({ original: attraction.imageUrl, thumbnail: attraction.imageUrl, description: attraction.name });
     }
@@ -194,6 +194,7 @@ const AttractionCard = ({ attraction, images, onOpen, onImageError }) => {
             className="w-full h-full object-cover cursor-pointer"
             onClick={onOpen}
             onError={() => onImageError(images[0].original)}
+            title={images[0].credit ? t('countryDetail.photoCredit', { credit: images[0].credit }) : undefined}
           />
           {images.length > 1 && (
             <div className="absolute bottom-2 end-2 bg-black/60 text-white px-2 py-1 rounded-sm text-xs">

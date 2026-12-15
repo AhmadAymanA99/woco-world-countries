@@ -282,10 +282,20 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 - `CountryDetail` now keys `AttractionsSection` by the country's id as well, so the reset belongs to the country page and doesn't depend on the wrapper in `App.jsx`. That let the per-country bookkeeping for the map/list choice go (`useState(null)`, map by default when some attraction has coordinates).
 - Checked in a browser (in-memory database, two categories added to two countries): filter and map/list choice reset when moving between countries and when going back.
 
+### Attraction photos and coordinates (15 December 2026)
+
+- **Source:** Wikidata and Wikimedia Commons. An attraction matched a Wikidata item when the item's English name or alias was the attraction's name, Wikidata placed it in the same country, and it had coordinates; names that didn't match exactly were looked up by search, then by their common names (for example "Tiger's Nest Monastery" as Paro Taktsang), with the same checks. Every match was reviewed by its Wikidata description; three wrong ones were corrected (Copán had matched the department, Ohrid the lake, the Acropolis the Athens neighbourhood).
+- **Result in `seed.js`:** coordinates for 185 of 192 attractions and a photo for 180. No match, so left empty: Laas Geel, Tacugama Chimpanzee Sanctuary, Obo Natural Park, Historic Bridgetown, Pink Sand Beach, Old City of Sana'a and the Amsterdam canal ring. Kraków and the Phoenix Islands have coordinates but no photo, because their Wikidata images are maps.
+- **Photo credits:** all Commons files are freely licensed, most need attribution. Each image has `credit` ("Author, License", cleaned up by hand where Commons had notes or links) and `sourceUrl` (the Commons page). The details pop-up shows "Photo: …" under the photo, linked to that page, and the card's photo has it as a tooltip (`countryDetail.photoCredit`). Photos are the 1280 px Commons thumbnails, or the original when smaller.
+- **Search engines:** each country page's JSON-LD lists its attractions as `TouristAttraction` with photo and coordinates.
+- **Live database:** seeded before this, so it has none of it yet. `scripts/sync-attraction-media.js` copies coordinates and photos by attraction id, only into empty fields; checked on an in-memory copy of the old data (184 coordinates and 180 photos filled, admin-set coordinates kept, a second run changes nothing). Running it on the live database waits for the owner's go-ahead (see [Open operations tasks](#open-operations-tasks)).
+- `tests/seed.test.js` checks the coordinates are in range and every photo has an https address, a credit and its Commons page. Checked in a browser in English and Arabic: the map opens by default, the photo and credit show in the details, and a country without a photo still gets its map.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
 |---|---|---|
+| Copy the attraction coordinates and photos into the live database | Owner's go-ahead, then Claude (`node scripts/sync-attraction-media.js`, then `--apply`) | `seed.js` has them since 15 December 2026, but the live database was seeded before. Fills only empty fields. |
 | Register on the live site and make that account admin | Owner, then `npm run make-admin -- <email>` | The new database has no users yet. |
 | Delete the old Atlas project `woco` | Owner or Claude | Its Cluster0 is queued for deletion but blocked until Atlas reopens the Bahrain region. Atlas won't delete the project while that cluster is in it. |
 
@@ -322,7 +332,7 @@ Done on 15 December 2026, apart from one owner task:
 
 Noticed along the way; none is urgent.
 
-- **Attraction content:** no country in `seed.js` has attraction photos or map coordinates, so the map view and photo gallery only show once an admin adds them. After adding some, run `npm run export-seed` so new installs get them too.
+- Nothing at the moment.
 
 ## Working notes
 

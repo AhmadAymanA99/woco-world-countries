@@ -160,6 +160,10 @@ cd client && npm run export-seed
 ```
 It only reads the database named by `MONGODB_URI`. Countries keep their ids, which visits, wishlists and collections point at.
 
+Going the other way, `node scripts/sync-attraction-media.js` copies attraction coordinates and photos from `seed.js` into a database that was seeded before they existed. It fills only empty fields, so anything set on `/admin/attractions` stays; it lists the changes and writes them only with `--apply`.
+
+Attraction photos in `seed.js` come from Wikimedia Commons. Each carries a `credit` ("Author, License") and a `sourceUrl` (its Commons page), shown under the photo as the licenses require; keep both when adding such photos.
+
 ### Translations
 The app's text is in `client/src/locales/{en,ar}/translation.json` and the API's messages in `client/locales/{en,ar}/translation.json`; Arabic country fields come from `client/data/ar/`. `tests/translations.test.js` fails when a key is in one language but not the other, or when the code uses a key that doesn't exist.
 

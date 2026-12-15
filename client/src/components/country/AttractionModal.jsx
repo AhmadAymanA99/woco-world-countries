@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Clock, DollarSign, ExternalLink, Globe, MapPin, Mountain, Star, X } from 'lucide-react';
 import ImageGallery from 'react-image-gallery';
@@ -21,6 +21,8 @@ const Detail = ({ icon: Icon, label, children }) => (
 const AttractionModal = ({ attraction, images, onClose }) => {
   const { t } = useTranslation();
   const coords = attraction.coordinates;
+  const [slide, setSlide] = useState(0);
+  const shown = images[slide] || images[0];
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 !mt-0" style={{ zIndex: 9999 }} onClick={onClose}>
@@ -42,7 +44,17 @@ const AttractionModal = ({ attraction, images, onClose }) => {
                 items={images}
                 showPlayButton={false}
                 showFullscreenButton={true}
+                onSlide={setSlide}
               />
+              {shown?.credit && (
+                <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                  {shown.sourceUrl ? (
+                    <a href={shown.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                      {t('countryDetail.photoCredit', { credit: shown.credit })}
+                    </a>
+                  ) : t('countryDetail.photoCredit', { credit: shown.credit })}
+                </p>
+              )}
             </div>
           )}
 

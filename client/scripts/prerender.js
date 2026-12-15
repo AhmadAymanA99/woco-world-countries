@@ -118,6 +118,16 @@ for (const lang of LANGS) {
       }),
       containedInPlace: { '@type': 'Continent', name: c.continent },
     };
+    const places = (c.touristAttractions || []).filter((a) => a.name).map((a) => ({
+      '@type': 'TouristAttraction',
+      name: a.name,
+      ...(a.description && { description: a.description }),
+      ...(a.images?.[0]?.url && { image: a.images[0].url }),
+      ...(a.coordinates?.latitude != null && {
+        geo: { '@type': 'GeoCoordinates', latitude: a.coordinates.latitude, longitude: a.coordinates.longitude },
+      }),
+    }));
+    if (places.length) country.containsPlace = places;
     write(lang, urlPath, render({
       urlPath,
       lang,

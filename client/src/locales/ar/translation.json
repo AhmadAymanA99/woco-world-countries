@@ -422,6 +422,7 @@
   "countryDetail.adding": "جاري الإضافة...",
   "countryDetail.moreImages": "+{{count}} أخرى",
   "countryDetail.viewPhotos": "عرض الصور ({{count}})",
+  "countryDetail.photoCredit": "صورة: {{credit}}",
   "countryDetail.location": "الموقع",
   "countryDetail.openInGoogleMaps": "فتح في خرائط Google",
   "countryDetail.category": "الفئة",

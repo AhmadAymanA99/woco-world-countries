@@ -11,14 +11,16 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - Phase 3 was finished: trips, story editing and the attractions admin page.
 - The SEO follow-ups shipped: link previews, real 404s and Arabic addresses.
 - Phase 4 was finished: the world map's shapes ship with the app, sign-in moved from `localStorage` to httpOnly cookies, the API's packages are listed apart from the app's, and every long list loads a page at a time (see [Done](#pagination-15-december-2026)).
+- Phase 5 was finished: CI, no lint warnings, shared error handling, the two largest files split, and a tidy repo root (see [Done](#tidy-repo-root-15-december-2026)).
 
-**Next task:** **Phase 5: quality and maintainability** (see [Phase 5](#phase-5-quality-and-maintainability-ongoing)). CI, the lint warnings, shared error handling and splitting the large files are done; next is tidying the repo root (item 5).
+**Next task:** none planned. Every phase of this roadmap is done. Ask the owner what comes next; the [ideas](#ideas-not-yet-planned) below are candidates.
 
 **Waiting on the owner:**
 
 - Submit `https://woco-world-countries.vercel.app/sitemap.xml` in Google Search Console.
 - Register on the live site, then run `npm run make-admin -- <email>` to become admin. The new attractions page (`/admin/attractions`) needs it.
 - Delete the old Atlas project `woco` once Atlas allows it (see [Open operations tasks](#open-operations-tasks)).
+- Check that the live database has the unique indexes on `users` (`username_1`, `email_1`) and the expiry index on `sessions` (Atlas → Collections → Indexes).
 
 ## Current state
 
@@ -254,6 +256,13 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - **Small behaviour changes:** when an attraction card's first photo fails, the next one now shows (before, the card could go blank). The visit form starts empty each time it opens.
 - Checked in a browser on the in-memory database, English and Arabic: every section, map and list, the category filter, the details modal (with a broken photo left out), the wishlist button and saving a visit. No seed attraction has photos or coordinates, so the check added two to the API response.
 
+### Tidy repo root (15 December 2026)
+
+- **Removed from the repo root:** the translation scripts (`checkCountriesKeys.js`, `checkMissingKeys.js`, `compareTranslations.js`, `extractAllKeys.js`, `updateTranslations.js`, `testLocalization.js`), `fix_countries.js`, `reseed.js`, `export-seed.js` and `start-servers.ps1`. They were not moved into `scripts/` because none still worked: they read and wrote fixed Windows paths (`D:\new\woco\...`) and a layout where `locales/` and `utils/` sat at the root; `start-servers.ps1` started the app with `react-scripts`. `reseed.js` refilled the countries from restcountries.com by deleting and re-inserting them, which gives every country a new id and would break saved visits, wishlists and collections. All of them stay in git history.
+- **Replaced by a test:** `tests/translations.test.js` checks that English and Arabic have the same keys (ignoring plural forms, since Arabic has six) and that every key the code asks for by name exists, for both the app and the API. It found ten Arabic keys missing: the attraction details labels, "view photos", "+N more" and the visit form's "Rating" showed in English on Arabic pages. They are translated now.
+- **`export-seed` rewritten:** `npm run export-seed` (in `client/`) writes the database's countries to `seed.js`, keeping their ids. The old version wrote a different file layout and dropped the ids. Checked by seeding an in-memory database from `seed.js` and exporting it again: same 196 countries, ids and data.
+- The repo root now holds only `client/`, `docs/`, `.github/`, `README.md`, `package.json` and the ignored `config.env`.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -288,9 +297,15 @@ Done on 15 December 2026, apart from one owner task:
 2. **Lint warnings:** done on 15 December 2026 (see [Done](#lint-warnings-15-december-2026)).
 3. **Shared error handling:** done on 15 December 2026 (see [Done](#shared-error-handling-15-december-2026)).
 4. **Split large files:** done on 15 December 2026 (see [Done](#split-large-files-15-december-2026)).
-5. **Tidy the repo root (half a day):**
-   - Move the translation scripts (`check*`, `compare*`, `extract*`, `update*`, `testLocalization.js`) into `scripts/`.
-   - Delete `fix_countries.js`, `reseed.js` and `start-servers.ps1` if they are no longer used.
+5. **Tidy the repo root:** done on 15 December 2026 (see [Done](#tidy-repo-root-15-december-2026)).
+
+### Ideas, not yet planned
+
+Noticed along the way; none is urgent.
+
+- **Attraction content:** no country in `seed.js` has attraction photos or map coordinates, so the map view and photo gallery only show once an admin adds them. After adding some, run `npm run export-seed` so new installs get them too.
+- **Main bundle size:** `build/assets/index-*.js` is about 760 kB (247 kB gzipped) and Vite warns about it. Loading more pages on demand (as the country page already is) would cut first-load time.
+- **Attraction filter:** the chosen category carries over when moving to another country's page.
 
 ## Working notes
 

@@ -153,6 +153,16 @@ cd client && npm run make-admin -- someone@example.com
 # revoke: npm run make-admin -- someone@example.com --revoke
 ```
 
+### 8. Updating the seed data
+A new, empty database is filled from `client/seed.js`. After changing countries through the app (for example attractions on `/admin/attractions`), copy the database's countries back into it, then commit the file:
+```bash
+cd client && npm run export-seed
+```
+It only reads the database named by `MONGODB_URI`. Countries keep their ids, which visits, wishlists and collections point at.
+
+### Translations
+The app's text is in `client/src/locales/{en,ar}/translation.json` and the API's messages in `client/locales/{en,ar}/translation.json`; Arabic country fields come from `client/data/ar/`. `tests/translations.test.js` fails when a key is in one language but not the other, or when the code uses a key that doesn't exist.
+
 ## API Endpoints
 
 ### Authentication
@@ -201,7 +211,7 @@ woco/
     ├── middleware/          # auth (auth, auth.optional, auth.admin), uploads
     ├── utils/               # localization and shared helpers
     ├── locales/, data/      # Server-side translations and Arabic country data
-    ├── scripts/             # Maintenance scripts (make-admin)
+    ├── scripts/             # make-admin, export-seed, prerender, smoke-api
     ├── tests/               # API tests
     └── seed.js              # Country seed data
 ```

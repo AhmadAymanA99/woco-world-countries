@@ -25,6 +25,10 @@ jobs:
     name: Lint, test and build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      # Where mongodb-memory-server keeps its MongoDB download (npm ci and the
+      # tests both read this), so the cache step below can keep it.
+      MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
     steps:
       - uses: actions/checkout@v7
 
@@ -35,10 +39,10 @@ jobs:
           cache-dependency-path: client/package-lock.json
 
       # The API tests start a throwaway MongoDB (mongodb-memory-server);
-      # keep its ~100 MB download between runs.
+      # keep its download between runs.
       - uses: actions/cache@v6
         with:
-          path: ~/.cache/mongodb-binaries
+          path: /home/runner/.cache/mongodb-binaries
           key: mongod-${{ runner.os }}-${{ hashFiles('client/package-lock.json') }}
           restore-keys: mongod-${{ runner.os }}-
 

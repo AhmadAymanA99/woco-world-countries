@@ -272,6 +272,7 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 - **`framer-motion` removed** (about 145 kB): it only faded each page in. A CSS animation (`.page-enter` in `src/index.css`) does that now, and is skipped for people who ask for reduced motion. The 0.2 s fade-out of the old page is gone, so the new page appears sooner.
 - **Vendor file:** the libraries every page needs (React, React Router, TanStack Query, i18next, axios, lucide icons, react-hot-toast) go in `vendor-*.js` (464 kB, 152 kB gzipped). It changes only when one of them is upgraded, so after a deploy returning visitors re-download only the app's own code. Libraries used by one page (charts, maps, the editor) stay in that page's file. The list is `codeSplitting.groups` in `vite.config.mjs`.
 - **Result:** the first load of an English page is 557 kB (180 kB gzipped) instead of 761 kB (247 kB gzipped), and after a deploy usually just the 93 kB (28 kB gzipped) `index-*.js`.
+- **`NODE_ENV` on Vercel removed:** the project had `NODE_ENV` set for every environment since late 2025, almost certainly to `development`, so live builds had always shipped React's development build (slower, and the vendor file was 678 kB instead of 464 kB), and 500 responses included internal error messages. The variable was deleted on 15 December 2026 with the owner's go-ahead and production redeployed; Vercel now sets `production` itself, and the live `vendor-*.js` is byte-for-byte the local build. Keep `NODE_ENV` out of the Vercel settings; `config.env` keeps `development` for local work.
 - **Vite's size warning** now comes only from `es6-*.js` (518 kB), the charts library (`recharts`), which only the Analytics and Compare pages load.
 - Tests: `src/i18n/config.test.js` (Arabic loads on demand, once) and the preload in `tests/helpers.test.js`. Checked in a browser on the production build (`vite preview`): English and Arabic pages, in-app navigation, and which files each page downloads.
 
@@ -279,7 +280,6 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 
 | Task | Who | Notes |
 |---|---|---|
-| Remove `NODE_ENV` from the Vercel project's environment variables, then redeploy | Owner's go-ahead, then Claude (`vercel env rm NODE_ENV --project woco-world-countries`) | Set for all environments 416 days ago, almost certainly to `development` (as in `config.env`). Found on 15 December 2026: live builds ship React's development build (the live `vendor-*.js` is 678 kB against 464 kB locally), and `server.js` adds internal error messages to 500 responses when `NODE_ENV=development`. Vercel sets `production` itself once the variable is gone. |
 | Register on the live site and make that account admin | Owner, then `npm run make-admin -- <email>` | The new database has no users yet. |
 | Delete the old Atlas project `woco` | Owner or Claude | Its Cluster0 is queued for deletion but blocked until Atlas reopens the Bahrain region. Atlas won't delete the project while that cluster is in it. |
 

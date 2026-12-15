@@ -276,6 +276,12 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 - **Vite's size warning** now comes only from `es6-*.js` (518 kB), the charts library (`recharts`), which only the Analytics and Compare pages load.
 - Tests: `src/i18n/config.test.js` (Arabic loads on demand, once) and the preload in `tests/helpers.test.js`. Checked in a browser on the production build (`vite preview`): English and Arabic pages, in-app navigation, and which files each page downloads.
 
+### Attraction filter per country (15 December 2026)
+
+- The roadmap listed "the chosen category carries over to another country's page" as an idea. A browser check showed it doesn't: `App.jsx` keys each page by its address, so moving to another country, or going back, already starts the filter, the map/list choice and the details pop-up fresh. The idea came from reading `AttractionsSection` alone.
+- `CountryDetail` now keys `AttractionsSection` by the country's id as well, so the reset belongs to the country page and doesn't depend on the wrapper in `App.jsx`. That let the per-country bookkeeping for the map/list choice go (`useState(null)`, map by default when some attraction has coordinates).
+- Checked in a browser (in-memory database, two categories added to two countries): filter and map/list choice reset when moving between countries and when going back.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -317,7 +323,6 @@ Done on 15 December 2026, apart from one owner task:
 Noticed along the way; none is urgent.
 
 - **Attraction content:** no country in `seed.js` has attraction photos or map coordinates, so the map view and photo gallery only show once an admin adds them. After adding some, run `npm run export-seed` so new installs get them too.
-- **Attraction filter:** the chosen category carries over when moving to another country's page.
 
 ## Working notes
 

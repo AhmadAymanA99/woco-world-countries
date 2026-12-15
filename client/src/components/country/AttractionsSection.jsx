@@ -19,19 +19,18 @@ L.Icon.Default.mergeOptions({
 const hasCoords = (a) => a.coordinates?.latitude && a.coordinates?.longitude;
 
 // The country's attractions: a category filter, a map or list view, and a
-// details modal.
+// details modal. CountryDetail keys it by country, so its state starts fresh
+// for each one.
 const AttractionsSection = ({ country }) => {
   const { t } = useTranslation();
-  const countryId = country._id;
   const attractions = country.touristAttractions || [];
 
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedAttraction, setSelectedAttraction] = useState(null);
   // Map or list: the map by default when some attraction has coordinates,
-  // until the visitor picks one. The pick applies to this country only.
-  const [mapPick, setMapPick] = useState({ countryId: null, map: false });
-  const mapView = mapPick.countryId === countryId ? mapPick.map : attractions.some(hasCoords);
-  const setMapView = (map) => setMapPick({ countryId, map });
+  // until the visitor picks one.
+  const [mapPick, setMapView] = useState(null);
+  const mapView = mapPick ?? attractions.some(hasCoords);
 
   const [imageErrors, setImageErrors] = useState(new Set());
 

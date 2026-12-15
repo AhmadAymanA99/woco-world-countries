@@ -134,7 +134,8 @@ const CountryDetail = () => {
       <EconomySection gdp={countryData.gdp} />
       <ReligionsSection religions={countryData.religions} />
       <TraditionsSection traditions={countryData.traditions} />
-      <AttractionsSection country={countryData} />
+      {/* Keyed by country: the filter, map/list choice and open details start fresh on each country. */}
+      <AttractionsSection key={countryData._id} country={countryData} />
       <AdditionalInfo country={countryData} />
 
       {showAddVisitForm && (

@@ -1,10 +1,13 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { geoOrthographic, geoPath, geoGraticule10, geoCentroid, geoDistance, geoArea } from 'd3-geo';
+import { geoOrthographic, geoPath, geoDistance } from 'd3-geo';
 import { loadWorldShapes, shapeCode } from '../utils/worldShapes';
 import { countryPath } from '../utils/countryPath';
 import { localizeName } from '../utils/format';
+import { rewind, meanCenter, landCenter, facingRotation, prefersReducedMotion } from '../utils/globe';
+import { useGlobeControls } from './globe/useGlobeControls';
+import { GlobeBackdrop, GlobeOverlay, PlainCountry } from './globe/GlobeLayers';
 
 // A globe of the user's travels, drawn as SVG from the same country outlines as
 // the flat map. Visited countries are green links to their pages; the globe
@@ -14,56 +17,12 @@ import { localizeName } from '../utils/format';
 const SIZE = 500;
 const RADIUS = SIZE / 2 - 8;
 const SPIN = 6; // degrees a second while idle
-const KEY_STEP = 10; // degrees per arrow-key press
-const MAX_TILT = 75;
-const DRAG_THRESHOLD = 4; // px before a press counts as a drag, not a click
-const DEG = 180 / Math.PI;
-
-const graticule = geoGraticule10();
-const clampTilt = (tilt) => Math.max(-MAX_TILT, Math.min(MAX_TILT, tilt));
-
-/** Middle of several [longitude, latitude] points, averaged on the sphere so it works across the date line. */
-export function meanCenter(points) {
-  let x = 0, y = 0, z = 0;
-  for (const [lon, lat] of points) {
-    const l = lon / DEG, p = lat / DEG;
-    x += Math.cos(p) * Math.cos(l);
-    y += Math.cos(p) * Math.sin(l);
-    z += Math.sin(p);
-  }
-  const flat = Math.hypot(x, y);
-  if (flat < 1e-9 && Math.abs(z) < 1e-9) return [0, 20];
-  return [Math.atan2(y, x) * DEG, Math.atan2(z, flat) * DEG];
-}
-
-// GeoJSON files (like ours) trace outer rings counter-clockwise, but d3 reads a
-// ring's direction on the sphere and takes those as "everything but this
-// country". Flip any polygon that covers more than half the globe. Returns new
-// objects: the flat map shares the loaded data.
-const fixPolygon = (rings) =>
-  geoArea({ type: 'Polygon', coordinates: rings }) > 2 * Math.PI ? rings.map((ring) => [...ring].reverse()) : rings;
-
-export function rewind(feature) {
-  const { geometry } = feature;
-  if (geometry?.type === 'Polygon') {
-    return { ...feature, geometry: { ...geometry, coordinates: fixPolygon(geometry.coordinates) } };
-  }
-  if (geometry?.type === 'MultiPolygon') {
-    return { ...feature, geometry: { ...geometry, coordinates: geometry.coordinates.map(fixPolygon) } };
-  }
-  return feature;
-}
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
 const WorldGlobe = ({ visitedCountries = [] }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const ids = useId();
   const svgRef = useRef(null);
-  const dragged = useRef(false);
-  const stopDrag = useRef(null);
   const [shapes, setShapes] = useState(null);
   const [failed, setFailed] = useState(false);
   const [rotation, setRotation] = useState(null); // [lambda, phi]; null until it first moves
@@ -79,9 +38,6 @@ const WorldGlobe = ({ visitedCountries = [] }) => {
       });
     return () => { active = false; };
   }, []);
-
-  // End a drag in progress if the globe goes away mid-drag.
-  useEffect(() => () => stopDrag.current?.(), []);
 
   const visitsByCode = useMemo(() => {
     const byCode = new Map();
@@ -110,23 +66,17 @@ const WorldGlobe = ({ visitedCountries = [] }) => {
       if (!byCode.has(code)) byCode.set(code, { code, visit, features: [] });
       byCode.get(code).features.push(feature);
     }
-    const visited = [...byCode.values()].map((entry) => {
-      const pieces = entry.features.flatMap(({ geometry }) => (
-        geometry.type === 'MultiPolygon'
-          ? geometry.coordinates.map((coordinates) => ({ type: 'Polygon', coordinates }))
-          : [geometry]
-      ));
-      const largest = pieces.reduce((a, b) => (geoArea(b) > geoArea(a) ? b : a));
-      return { ...entry, centroid: geoCentroid(largest) };
-    });
+    const visited = [...byCode.values()]
+      .map((entry) => ({ ...entry, centroid: landCenter(entry.features) }))
+      .filter((entry) => entry.centroid);
     return { visitedShapes: visited, otherShapes: other };
   }, [features, visitsByCode]);
 
   // Start turned towards the user's travels.
-  const start = useMemo(() => {
-    const [lon, lat] = visitedShapes.length ? meanCenter(visitedShapes.map((v) => v.centroid)) : [0, 20];
-    return [-lon, clampTilt(-lat)];
-  }, [visitedShapes]);
+  const start = useMemo(
+    () => facingRotation(visitedShapes.length ? meanCenter(visitedShapes.map((v) => v.centroid)) : [0, 20]),
+    [visitedShapes],
+  );
 
   useEffect(() => {
     if (!spinning || !shapes) return undefined;
@@ -155,13 +105,22 @@ const WorldGlobe = ({ visitedCountries = [] }) => {
     };
   }, [spinning, shapes, start]);
 
+  const [lambda, phi] = rotation || start;
+  const { onPointerDown, onKeyDown, wasDrag } = useGlobeControls({
+    rotation: [lambda, phi],
+    setRotation,
+    size: SIZE,
+    radius: RADIUS,
+    svgRef,
+    onTurn: () => setSpinning(false),
+  });
+
   if (failed) {
     return (
       <div className="card text-center text-gray-600 dark:text-gray-400">{t('worldGlobe.loadError')}</div>
     );
   }
 
-  const [lambda, phi] = rotation || start;
   const projection = geoOrthographic()
     .scale(RADIUS)
     .translate([SIZE / 2, SIZE / 2])
@@ -170,52 +129,9 @@ const WorldGlobe = ({ visitedCountries = [] }) => {
   const draw = geoPath(projection);
   const facing = [-lambda, -phi];
 
-  const onPointerDown = (event) => {
-    if (event.button !== 0) return;
-    stopDrag.current?.();
-    dragged.current = false;
-    const from = [lambda, phi];
-    const startX = event.clientX;
-    const startY = event.clientY;
-    // Screen pixels to SVG units, then SVG units on the globe's face to degrees.
-    const scale = SIZE / (svgRef.current?.getBoundingClientRect().width || SIZE);
-    const move = (e) => {
-      const dx = (e.clientX - startX) * scale;
-      const dy = (e.clientY - startY) * scale;
-      if (!dragged.current && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-      dragged.current = true;
-      setSpinning(false);
-      setRotation([from[0] + (dx / RADIUS) * DEG, clampTilt(from[1] - (dy / RADIUS) * DEG)]);
-    };
-    const stop = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', stop);
-      window.removeEventListener('pointercancel', stop);
-      stopDrag.current = null;
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', stop);
-    window.addEventListener('pointercancel', stop);
-    stopDrag.current = stop;
-  };
-
-  const onKeyDown = (event) => {
-    const turn = {
-      ArrowLeft: [KEY_STEP, 0],
-      ArrowRight: [-KEY_STEP, 0],
-      // Like panning a map: Up shows more of the north.
-      ArrowUp: [0, -KEY_STEP],
-      ArrowDown: [0, KEY_STEP],
-    }[event.key];
-    if (!turn) return;
-    event.preventDefault();
-    setSpinning(false);
-    setRotation([lambda + turn[0], clampTilt(phi + turn[1])]);
-  };
-
   const openCountry = (event, path) => {
     event.preventDefault();
-    if (dragged.current) return; // the press was a drag, not a click
+    if (wasDrag()) return; // the press was a drag, not a click
     navigate(path);
   };
 
@@ -235,22 +151,11 @@ const WorldGlobe = ({ visitedCountries = [] }) => {
         onKeyDown={onKeyDown}
         className="mx-auto block w-full max-w-[500px] cursor-grab touch-pan-y select-none rounded-full focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500 active:cursor-grabbing"
       >
-        <defs>
-          <radialGradient id={shadeId} cx="38%" cy="32%" r="75%">
-            <stop offset="0%" stopColor="#fff" stopOpacity="0.25" />
-            <stop offset="65%" stopColor="#fff" stopOpacity="0" />
-            <stop offset="100%" stopColor="#0f172a" stopOpacity="0.22" />
-          </radialGradient>
-        </defs>
-
-        <path d={draw({ type: 'Sphere' })} className="fill-primary-50 dark:fill-gray-900" />
-        <path d={draw(graticule)} fill="none" strokeWidth="0.5" className="stroke-primary-100 dark:stroke-gray-800" />
+        <GlobeBackdrop draw={draw} />
 
         {otherShapes.map((feature, i) => {
           const d = draw(feature);
-          return d ? (
-            <path key={i} d={d} strokeWidth="0.5" className="fill-white stroke-gray-300 dark:fill-gray-700 dark:stroke-gray-600" />
-          ) : null;
+          return d ? <PlainCountry key={i} d={d} /> : null;
         })}
 
         {visitedShapes.map(({ code, features: parts, visit, centroid }) => {
@@ -270,8 +175,7 @@ const WorldGlobe = ({ visitedCountries = [] }) => {
           );
         })}
 
-        <path d={draw({ type: 'Sphere' })} fill={`url(#${shadeId})`} pointerEvents="none" />
-        <path d={draw({ type: 'Sphere' })} fill="none" strokeWidth="1" pointerEvents="none" className="stroke-primary-200 dark:stroke-gray-700" />
+        <GlobeOverlay draw={draw} id={shadeId} />
       </svg>
 
       <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-gray-600 dark:text-gray-400">

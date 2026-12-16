@@ -14,7 +14,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - Phase 5 was finished: CI, no lint warnings, shared error handling, the two largest files split, and a tidy repo root (see [Done](#tidy-repo-root-15-december-2026)).
 - The main JavaScript file shrank from 761 kB to 93 kB (see [Done](#main-bundle-size-15-december-2026)).
 
-On 16 December 2026 every attraction got a photo and coordinates, and My World got a globe (see [Done](#globe-on-my-world-16-december-2026)).
+On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), and every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)).
 
 **Next task:** none planned. Every phase of this roadmap is done. Ask the owner what comes next; the [ideas](#ideas-not-yet-planned) below are candidates.
 
@@ -29,7 +29,7 @@ On 16 December 2026 every attraction got a photo and coordinates, and My World g
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 127 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`.
+- **Tests:** 144 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`.
 - **Lint:** no errors and no warnings; `npm run lint` fails on any warning (`--max-warnings 0`), so CI keeps it that way.
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -305,6 +305,15 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 - **Outline direction:** GeoJSON traces outer rings counter-clockwise, which d3 reads as "the whole world except this country". The globe flips such rings when it loads (`rewind`), without changing the data the flat map shares.
 - **Flat map fix:** the My World API now includes each country's `geographicLocation`, so the flat map shows its markers and centres on the visits. Before, it had neither.
 - **Checked:** `src/components/WorldGlobe.test.jsx` covers links, opening a country, arrow keys and the far side, drag versus click, turning on its own, reduced motion, `rewind` and `meanCenter`. Also checked in a browser with ten visits, in light and dark, English and Arabic (right to left), and on a phone-sized screen; no console errors.
+
+### Globe on the country pages (16 December 2026)
+
+- **What:** the "Geographic location" card on every country page has a small globe with the country highlighted. When it scrolls into view it turns to face the country. It can be dragged or turned with the arrow keys, and a "Back to …" button turns it back. Countries too small to see (Monaco, Tuvalu) get a ring. A country with no outline falls back to its stored coordinates; with neither, no globe is shown.
+- **Layout:** beside the facts when the card is wide, above them when it's narrow (a container query, so it works in both the one- and two-column layouts).
+- **Download:** nothing until the card is within 300 px of the screen. Then the globe (3 kB), d3-geo (shared with My World, 27 kB) and a coarser copy of the outlines (`world-countries-coarse.geo.json`, 25 kB gzipped against 87 kB for the full file). How the coarse file was made is in `src/utils/worldShapes.js`; it keeps a shape for every country, including the tiny ones (a test checks this).
+- **Shared code:** both globes now use `src/utils/globe.js` (outline direction, centres, rotation) and `src/components/globe/` (drag and arrow keys, sea, grid and shading).
+- **Coordinates fix:** they always said °N and °E, so southern and western countries read wrongly ("-14.2°N"). They now say N/S and E/W, with شمالاً/جنوباً/شرقاً/غرباً and an Arabic comma on Arabic pages.
+- **Checked:** `src/components/country/LocatorGlobe.test.jsx` and `src/utils/globe.test.js`. Also checked in a browser on Japan, Monaco, Chile, New Zealand, France and Egypt, at desktop, tablet and phone widths, and on the Arabic Brazil page in dark mode with reduced motion. My World's globe was rechecked after the refactor; no console errors.
 
 ## Open operations tasks
 

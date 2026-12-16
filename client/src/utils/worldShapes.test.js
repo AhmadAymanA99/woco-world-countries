@@ -1,15 +1,20 @@
 import { createRequire } from 'module';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import shapes from '../assets/world-countries.geo.json';
+import fullShapes from '../assets/world-countries.geo.json';
+import coarseShapes from '../assets/world-countries-coarse.geo.json';
 
 const require = createRequire(import.meta.url);
 const { allCountries } = require('../../seed');
 
-describe('bundled world map shapes', () => {
+describe.each([['full', fullShapes], ['coarse', coarseShapes]])('bundled %s world map shapes', (_, shapes) => {
   it('has an outline for every country in the app', () => {
     const codes = new Set(shapes.features.map((feature) => feature.properties.c));
     const missing = allCountries.filter((country) => !codes.has(country.code)).map((country) => country.name);
     expect(missing).toEqual([]);
+  });
+
+  it('gives every shape an outline, however small', () => {
+    expect(shapes.features.filter((feature) => !feature.geometry).map((feature) => feature.properties.c)).toEqual([]);
   });
 
   it('keeps only the code on each shape', () => {
@@ -40,5 +45,18 @@ describe('loadWorldShapes', () => {
 
     expect(shapeCode({ properties: { c: 'jp' } })).toBe('JP');
     expect(shapeCode({ properties: { c: '' } })).toBe('');
+  });
+
+  it('keeps the full and coarse downloads apart', async () => {
+    const fetchMock = vi.fn().mockImplementation(async (url) => ({ ok: true, json: async () => ({ url }) }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { loadWorldShapes } = await import('./worldShapes');
+
+    const full = await loadWorldShapes();
+    const coarse = await loadWorldShapes('coarse');
+    expect(full.url).not.toEqual(coarse.url);
+    expect(coarse.url).toMatch(/coarse/);
+    await loadWorldShapes('coarse');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

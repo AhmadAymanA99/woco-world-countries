@@ -829,5 +829,12 @@
   "myWorld.viewMap": "Flat map",
   "worldGlobe.label": "Globe of your travels, with the countries you have visited in green. Drag it or use the arrow keys to turn it.",
   "worldGlobe.hint": "Drag to turn the globe. Select a green country to open its page.",
-  "worldGlobe.loadError": "Could not load the globe."
+  "worldGlobe.loadError": "Could not load the globe.",
+  "countryDetail.latNorth": "{{value}}°N",
+  "countryDetail.latSouth": "{{value}}°S",
+  "countryDetail.lonEast": "{{value}}°E",
+  "countryDetail.lonWest": "{{value}}°W",
+  "countryGlobe.label": "{{name}} on a globe. Drag it or use the arrow keys to turn it.",
+  "countryGlobe.recenter": "Back to {{name}}",
+  "countryDetail.coordinatesValue": "{{lat}}, {{lon}}"
 }

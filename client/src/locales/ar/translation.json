@@ -849,5 +849,12 @@
   "myWorld.viewMap": "خريطة مسطحة",
   "worldGlobe.label": "كرة أرضية لرحلاتك، تظهر فيها الدول التي زرتها باللون الأخضر. اسحبها أو استخدم مفاتيح الأسهم لتدويرها.",
   "worldGlobe.hint": "اسحب لتدوير الكرة الأرضية. اختر دولة خضراء لفتح صفحتها.",
-  "worldGlobe.loadError": "تعذر تحميل الكرة الأرضية."
+  "worldGlobe.loadError": "تعذر تحميل الكرة الأرضية.",
+  "countryDetail.latNorth": "{{value}}° شمالاً",
+  "countryDetail.latSouth": "{{value}}° جنوباً",
+  "countryDetail.lonEast": "{{value}}° شرقاً",
+  "countryDetail.lonWest": "{{value}}° غرباً",
+  "countryGlobe.label": "موقع {{name}} على الكرة الأرضية. اسحبها أو استخدم مفاتيح الأسهم لتدويرها.",
+  "countryGlobe.recenter": "العودة إلى {{name}}",
+  "countryDetail.coordinatesValue": "{{lat}}، {{lon}}"
 }

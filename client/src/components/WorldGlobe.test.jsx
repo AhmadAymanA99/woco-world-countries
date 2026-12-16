@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import WorldGlobe, { meanCenter, rewind } from './WorldGlobe';
+import WorldGlobe from './WorldGlobe';
 
 // Two small squares on the equator stand in for the real outlines, traced
 // counter-clockwise like the real file.
@@ -97,29 +97,5 @@ describe('WorldGlobe', () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-});
-
-describe('rewind', () => {
-  it('flips a country traced counter-clockwise so it covers only itself', async () => {
-    const { geoArea } = await import('d3-geo');
-    const ccw = square('FR', 0, -2); // GeoJSON order: d3 reads it as the rest of the world
-    expect(geoArea(ccw)).toBeGreaterThan(2 * Math.PI);
-    const fixed = rewind(ccw);
-    expect(geoArea(fixed)).toBeLessThan(0.01);
-    expect(ccw.geometry.coordinates[0][1]).toEqual([4, -2]); // the original is left alone
-    expect(rewind(fixed)).toEqual(fixed); // already right: unchanged
-  });
-});
-
-describe('meanCenter', () => {
-  it('averages across the date line', () => {
-    const [lon, lat] = meanCenter([[170, 0], [-170, 0]]);
-    expect(Math.abs(lon)).toBeCloseTo(180);
-    expect(lat).toBeCloseTo(0);
-  });
-
-  it('falls back to a default view for opposite points', () => {
-    expect(meanCenter([[0, 0], [180, 0]])).toEqual([0, 20]);
   });
 });

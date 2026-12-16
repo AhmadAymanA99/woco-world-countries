@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DollarSign, MapPin, Music, Users } from 'lucide-react';
 import { fmtNum, fmtAbbr } from '../../utils/format';
@@ -19,6 +19,42 @@ const CardTitle = ({ icon: Icon, children }) => (
     {children}
   </h2>
 );
+
+// The globe (d3-geo and the outlines) downloads only when the card is about to
+// scroll into view.
+const LocatorGlobe = lazy(() => import('./LocatorGlobe'));
+
+const GlobeWhenVisible = ({ country }) => {
+  const box = useRef(null);
+  const [near, setNear] = useState(() => typeof IntersectionObserver !== 'function');
+
+  useEffect(() => {
+    if (near || !box.current) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setNear(true);
+    }, { rootMargin: '300px' });
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, [near]);
+
+  return (
+    <div ref={box} className="mx-auto w-48 shrink-0 @md:mx-0 @md:w-44 @lg:w-52">
+      {near && (
+        <Suspense fallback={null}>
+          <LocatorGlobe country={country} />
+        </Suspense>
+      )}
+    </div>
+  );
+};
+
+// "35.7°N, 139.7°E", or the reader's language's words for north/south/east/west.
+const Coordinates = ({ latitude, longitude }) => {
+  const { t } = useTranslation();
+  const lat = t(latitude < 0 ? 'countryDetail.latSouth' : 'countryDetail.latNorth', { value: fmtNum(Math.abs(latitude)) });
+  const lon = t(longitude < 0 ? 'countryDetail.lonWest' : 'countryDetail.lonEast', { value: fmtNum(Math.abs(longitude)) });
+  return <>{t('countryDetail.coordinatesValue', { lat, lon })}</>;
+};
 
 const ShareBar = ({ label, value, barClass, labelClass, valueClass }) => (
   <div>
@@ -70,12 +106,14 @@ export const GeographyAndPopulation = ({ country }) => {
 
   return (
     <div className="grid md:grid-cols-2 gap-6">
-      <div className="card">
+      <div className="card @container">
         <CardTitle icon={MapPin}>{t('countryDetail.geographicLocation')}</CardTitle>
-        <div className="space-y-3">
+        <div className="flex flex-col gap-6 @md:flex-row-reverse @md:items-start">
+        <GlobeWhenVisible country={country} />
+        <div className="min-w-0 flex-1 space-y-3">
           {geo?.coordinates && (
             <FactRow label={t('countryDetail.coordinates')}>
-              {fmtNum(geo.coordinates.latitude)}°N,{fmtNum(geo.coordinates.longitude)}°E
+              <Coordinates latitude={geo.coordinates.latitude} longitude={geo.coordinates.longitude} />
             </FactRow>
           )}
           {geo?.area && (
@@ -94,6 +132,7 @@ export const GeographyAndPopulation = ({ country }) => {
           {country.climate && (
             <FactRow label={t('countryDetail.climate')}>{country.climate}</FactRow>
           )}
+        </div>
         </div>
       </div>
 

@@ -18,6 +18,7 @@ A comprehensive web application for exploring countries, tracking travels, and b
   - Religious demographics
   - Cultural traditions
   - Tourist attractions with photos
+  - A small globe showing where the country is
 
 ### 🗺️ My World Feature
 - **Travel Tracking**: Mark countries as visited with visit dates and duration

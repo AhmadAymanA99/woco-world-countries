@@ -171,7 +171,7 @@ router.delete('/visited-countries/:countryId/photos/:photoIndex', auth, async (r
 // Get user's wishlist
 router.get('/wishlist', auth, async (req, res) => {
   const user = await User.findById(req.user._id)
-    .populate('wishlist', 'name code flag continent capital')
+    .populate('wishlist', 'name code flag continent capital geographicLocation')
     .select('wishlist')
     .lean();
 

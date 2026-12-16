@@ -270,7 +270,7 @@
   "worldMap.loading": "جاري تحميل الخريطة...",
   "worldMap.errorLoading": "فشل تحميل الخريطة",
   "worldMap.visited": "تمت الزيارة",
-  "worldMap.wishlist": "قائمة الرغبات",
+  "worldMap.wishlist": "في قائمة أمنياتك",
   "worldMap.notVisited": "لم تتم الزيارة",
   "common.loading": "جاري التحميل...",
   "common.error": "حدث خطأ ما",
@@ -847,8 +847,8 @@
   "myWorld.viewLabel": "نوع الخريطة",
   "myWorld.viewGlobe": "الكرة الأرضية",
   "myWorld.viewMap": "خريطة مسطحة",
-  "worldGlobe.label": "كرة أرضية لرحلاتك، تظهر فيها الدول التي زرتها باللون الأخضر. اسحبها أو استخدم مفاتيح الأسهم لتدويرها.",
-  "worldGlobe.hint": "اسحب لتدوير الكرة الأرضية. اختر دولة خضراء لفتح صفحتها.",
+  "worldGlobe.label": "كرة أرضية لرحلاتك، تظهر فيها الدول التي زرتها باللون الأخضر وقائمة أمنياتك باللون الكهرماني. اسحبها أو استخدم مفاتيح الأسهم لتدويرها.",
+  "worldGlobe.hint": "اسحب لتدوير الكرة الأرضية. اختر دولة لفتح صفحتها.",
   "worldGlobe.loadError": "تعذر تحميل الكرة الأرضية.",
   "countryDetail.latNorth": "{{value}}° شمالاً",
   "countryDetail.latSouth": "{{value}}° جنوباً",
@@ -901,5 +901,7 @@
   "quiz.youSaid": "إجابتك: {{name}}",
   "quiz.globeLabel": "كرة أرضية تظهر عليها الدولة المطلوب تسميتها مميزة. اسحبها أو استخدم مفاتيح الأسهم لتدويرها.",
   "quiz.recenter": "العودة إلى الدولة المميزة",
-  "quiz.keysHint": "نصيحة: اضغط من 1 إلى 4 للإجابة، ثم Enter للانتقال إلى السؤال التالي."
+  "quiz.keysHint": "نصيحة: اضغط من 1 إلى 4 للإجابة، ثم Enter للانتقال إلى السؤال التالي.",
+  "worldGlobe.wishTitle": "{{name}}، في قائمة أمنياتك",
+  "myWorld.wishlistCount": "في قائمة أمنياتك"
 }

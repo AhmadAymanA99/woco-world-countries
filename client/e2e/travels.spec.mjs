@@ -28,7 +28,7 @@ test('a new user plans a trip and sees its route on the globe', async ({ page })
   await expect(page).toHaveURL('/trips');
 });
 
-test('a visit shows on the My World globe and map', async ({ page }) => {
+test('a visit and a wishlist country show on the My World globe and map', async ({ page }) => {
   await signUp(page);
   await page.goto('/countries/kenya');
   await page.getByRole('button', { name: 'Mark as Visited' }).click();
@@ -38,13 +38,20 @@ test('a visit shows on the My World globe and map', async ({ page }) => {
   await expect(form).toBeHidden();
   await expect(page.getByRole('button', { name: 'Mark as Visited' })).toBeHidden();
 
+  await page.goto('/countries/tanzania');
+  await page.getByRole('button', { name: 'Add to Wishlist' }).click();
+  await expect(page.getByRole('button', { name: 'In Wishlist' })).toBeVisible();
+
   await page.goto('/my-world');
   const globe = page.getByRole('group', { name: /Globe of your travels/ });
   const kenya = globe.getByRole('link', { name: 'Kenya' });
   await expect(kenya).toBeAttached();
+  await expect(globe.locator('a[data-kind="wishlist"]')).toHaveCount(1);
+  await expect(page.getByText('On your wishlist').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Flat map' }).click();
-  await expect(page.locator('.leaflet-marker-icon')).toHaveCount(1);
+  await expect(page.locator('.leaflet-marker-icon')).toHaveCount(2);
+  await expect(page.locator('.wishlist-marker')).toHaveCount(1);
   await page.reload();
   // The choice of view is remembered.
   await expect(page.getByRole('button', { name: 'Flat map' })).toHaveAttribute('aria-pressed', 'true');

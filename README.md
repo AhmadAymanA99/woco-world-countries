@@ -24,7 +24,7 @@ A comprehensive web application for exploring countries, tracking travels, and b
 
 ### 🗺️ My World Feature
 - **Travel Tracking**: Mark countries as visited with visit dates and duration
-- **Travel Globe**: See visited countries on a globe you can turn (or switch to a flat map); select a country to open its page
+- **Travel Globe**: See visited countries (green) and your wishlist (amber) on a globe you can turn (or switch to a flat map); select a country to open its page
 - **Trip Planning**: Plan trips with an itinerary, dates and a budget, and see the route drawn on a globe
 - **Photo Management**: Upload up to 10 photos per country with captions
 - **Travel Memories**: Add notes, cities visited, and activities

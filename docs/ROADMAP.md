@@ -14,7 +14,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - Phase 5 was finished: CI, no lint warnings, shared error handling, the two largest files split, and a tidy repo root (see [Done](#tidy-repo-root-15-december-2026)).
 - The main JavaScript file shrank from 761 kB to 93 kB (see [Done](#main-bundle-size-15-december-2026)).
 
-On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)), and the home page got one to explore (see [Done](#home-page-globe-16-december-2026)). Browser tests now run in CI on every push (see [Done](#browser-tests-in-ci-16-december-2026)), and there is a country quiz (see [Done](#country-quiz-16-december-2026)).
+On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)), and the home page got one to explore (see [Done](#home-page-globe-16-december-2026)). Browser tests now run in CI on every push (see [Done](#browser-tests-in-ci-16-december-2026)), there is a country quiz (see [Done](#country-quiz-16-december-2026)), and My World shows the wishlist (see [Done](#wishlist-on-my-world-16-december-2026)).
 
 **Next task:** none planned. Every phase of this roadmap is done. Ask the owner what comes next; the [ideas](#ideas-not-yet-planned) below are candidates.
 
@@ -29,7 +29,7 @@ On 16 December 2026 every attraction got a photo and coordinates, My World got a
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 170 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`. Also 14 Playwright browser tests (`e2e/`) on the production build, run in CI; run them with `npm run build && npm run test:e2e`.
+- **Tests:** 173 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`. Also 14 Playwright browser tests (`e2e/`) on the production build, run in CI; run them with `npm run build && npm run test:e2e`.
 - **Lint:** no errors and no warnings; `npm run lint` fails on any warning (`--max-warnings 0`), so CI keeps it that way.
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -344,6 +344,12 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 - **How:** `src/pages/Quiz.jsx`, `src/components/QuizGlobe.jsx` and the rules in `src/utils/quiz.js`. It uses the same country request as the home page and the coarse outlines; only countries with an outline are asked. The page is prerendered and in the sitemap.
 - **Checked:** `src/utils/quiz.test.js`, `src/pages/Quiz.test.jsx` (a whole round, best scores, number keys, one continent) and `e2e/quiz.spec.mjs` (a keyboard round from the home page link, on desktop and phone, and the Arabic flag quiz). Also looked at in a browser: desktop, 1024 px (the navbar still fits), and Arabic dark mode on a phone, where the globe is smaller so the question and options fit on one screen.
 - **Not done:** screen-reader users can't see the globe or the flag, so the questions themselves are visual; the options, feedback and results are all readable.
+
+### Wishlist on My World (16 December 2026)
+
+- **What:** the My World globe and flat map show wishlist countries in amber beside the visited ones in green, each linking to its country page, with a legend entry. Visited countries are marked with a white dot and wishlist countries with a white diamond, so the two differ by shape as well as colour (green and amber aren't safe apart for everyone). A country both visited and wishlisted counts as visited. A fourth stat card counts the wishlist, and the map section now shows for a user with only a wishlist; the globe and map then centre on the wishlist.
+- **How:** My World reads the same `['wishlist']` query as the country page's wishlist button, so a change there shows straight away. `WorldGlobe` and `WorldMap` take a `wishlist` prop (Analytics passes none and is unchanged). The wishlist API now includes `geographicLocation`, for the flat map's markers.
+- **Checked:** `src/components/WorldGlobe.test.jsx` (wishlist links and legend, visited winning, facing the wishlist with no visits) and the My World browser test, which now adds Tanzania to the wishlist and checks it on the globe and as a diamond on the flat map. Also looked at in a browser with four visits and six wishlist countries (one also visited), in light and dark; no console errors.
 
 ## Open operations tasks
 

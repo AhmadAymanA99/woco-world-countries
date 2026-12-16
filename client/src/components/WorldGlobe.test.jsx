@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import '../i18n/config';
 import WorldGlobe from './WorldGlobe';
 
 // Two small squares on the equator stand in for the real outlines, traced
@@ -16,18 +17,18 @@ const square = (code, lon, lat) => ({
 vi.mock('../utils/worldShapes', () => ({
   loadWorldShapes: () => Promise.resolve({
     type: 'FeatureCollection',
-    features: [square('FR', 0, -2), square('JP', 136, -2)],
+    features: [square('FR', 0, -2), square('JP', 136, -2), square('KE', 10, -2)],
   }),
   shapeCode: (feature) => (feature?.properties?.c || '').toUpperCase(),
 }));
 
 const visits = [{ _id: 'v1', country: { _id: 'c1', name: 'France', code: 'fr', slug: 'france' } }];
 
-const renderGlobe = (visitedCountries = visits) =>
+const renderGlobe = (visitedCountries = visits, wishlist = []) =>
   render(
     <MemoryRouter initialEntries={['/my-world']}>
       <Routes>
-        <Route path="/my-world" element={<WorldGlobe visitedCountries={visitedCountries} />} />
+        <Route path="/my-world" element={<WorldGlobe visitedCountries={visitedCountries} wishlist={wishlist} />} />
         <Route path="/countries/:slug" element={<p>country page</p>} />
       </Routes>
     </MemoryRouter>,
@@ -97,5 +98,32 @@ describe('WorldGlobe', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe('with a wishlist', () => {
+    const kenya = { _id: 'c2', name: 'Kenya', code: 'KE', slug: 'kenya' };
+    const france = visits[0].country;
+
+    it('shows wishlist countries as their own links, with a legend', async () => {
+      renderGlobe(visits, [kenya]);
+      const link = await screen.findByRole('link', { name: 'Kenya, on your wishlist' });
+      expect(link).toHaveAttribute('href', '/countries/kenya');
+      expect(link).toHaveAttribute('data-kind', 'wishlist');
+      expect(screen.getByRole('link', { name: 'France' })).toHaveAttribute('data-kind', 'visited');
+      expect(screen.getByText('On your wishlist')).toBeInTheDocument();
+    });
+
+    it('counts a country both visited and wished for as visited', async () => {
+      renderGlobe(visits, [{ ...france, code: 'FR' }]);
+      expect(await screen.findByRole('link', { name: 'France' })).toHaveAttribute('data-kind', 'visited');
+      expect(screen.getAllByRole('link')).toHaveLength(1);
+      expect(screen.queryByText('On your wishlist')).toBeNull();
+    });
+
+    it('faces the wishlist when there are no visits yet', async () => {
+      renderGlobe([], [{ ...kenya, code: 'JP', name: 'Japan', slug: 'japan' }]);
+      // Japan is on the far side from the default start; facing the wishlist brings it round.
+      expect(await screen.findByRole('link', { name: 'Japan, on your wishlist' })).toBeInTheDocument();
+    });
   });
 });

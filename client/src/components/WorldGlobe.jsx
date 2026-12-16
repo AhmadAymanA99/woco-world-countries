@@ -10,7 +10,8 @@ import { useGlobeControls } from './globe/useGlobeControls';
 import { GlobeBackdrop, GlobeOverlay, PlainCountry } from './globe/GlobeLayers';
 
 // A globe of the user's travels, drawn as SVG from the same country outlines as
-// the flat map. Visited countries are green links to their pages; the globe
+// the flat map. Visited countries are green links to their pages, and
+// wishlist countries amber ones (a diamond marks them instead of a dot); the globe
 // turns slowly until the user drags it (or arrow-keys it) and stays still for
 // people who prefer reduced motion.
 
@@ -18,7 +19,7 @@ const SIZE = 500;
 const RADIUS = SIZE / 2 - 8;
 const SPIN = 6; // degrees a second while idle
 
-const WorldGlobe = ({ visitedCountries = [] }) => {
+const WorldGlobe = ({ visitedCountries = [], wishlist = [] }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const ids = useId();
@@ -48,35 +49,48 @@ const WorldGlobe = ({ visitedCountries = [] }) => {
     return byCode;
   }, [visitedCountries]);
 
+  // Wishlist countries not visited yet: a visit wins.
+  const wishByCode = useMemo(() => {
+    const byCode = new Map();
+    for (const country of wishlist) {
+      const code = country?.code?.toUpperCase();
+      if (code && !visitsByCode.has(code) && !byCode.has(code)) byCode.set(code, country);
+    }
+    return byCode;
+  }, [wishlist, visitsByCode]);
+
   const features = useMemo(() => (shapes?.features || []).map(rewind), [shapes]);
 
   // A country can have several shapes (Australia and its island territories)
   // and far-off parts (France and French Guiana): one link each, with its dot
   // on the largest piece of land.
-  const { visitedShapes, otherShapes } = useMemo(() => {
-    const byCode = new Map();
+  const { visitedShapes, wishShapes, otherShapes } = useMemo(() => {
+    const visited = new Map();
+    const wished = new Map();
     const other = [];
     for (const feature of features) {
       const code = shapeCode(feature);
       const visit = visitsByCode.get(code);
-      if (!visit) {
+      const wish = !visit && wishByCode.get(code);
+      const group = visit ? visited : wish ? wished : null;
+      if (!group) {
         other.push(feature);
         continue;
       }
-      if (!byCode.has(code)) byCode.set(code, { code, visit, features: [] });
-      byCode.get(code).features.push(feature);
+      if (!group.has(code)) group.set(code, { code, country: visit ? visit.country : wish, features: [] });
+      group.get(code).features.push(feature);
     }
-    const visited = [...byCode.values()]
+    const placed = (group) => [...group.values()]
       .map((entry) => ({ ...entry, centroid: landCenter(entry.features) }))
       .filter((entry) => entry.centroid);
-    return { visitedShapes: visited, otherShapes: other };
-  }, [features, visitsByCode]);
+    return { visitedShapes: placed(visited), wishShapes: placed(wished), otherShapes: other };
+  }, [features, visitsByCode, wishByCode]);
 
-  // Start turned towards the user's travels.
-  const start = useMemo(
-    () => facingRotation(visitedShapes.length ? meanCenter(visitedShapes.map((v) => v.centroid)) : [0, 20]),
-    [visitedShapes],
-  );
+  // Start turned towards the user's travels, or their wishlist before any travels.
+  const start = useMemo(() => {
+    const places = visitedShapes.length ? visitedShapes : wishShapes;
+    return facingRotation(places.length ? meanCenter(places.map((v) => v.centroid)) : [0, 20]);
+  }, [visitedShapes, wishShapes]);
 
   useEffect(() => {
     if (!spinning || !shapes) return undefined;
@@ -158,18 +172,29 @@ const WorldGlobe = ({ visitedCountries = [] }) => {
           return d ? <PlainCountry key={i} d={d} /> : null;
         })}
 
-        {visitedShapes.map(({ code, features: parts, visit, centroid }) => {
+        {[...wishShapes.map((entry) => ({ ...entry, wish: true })), ...visitedShapes].map(({ code, features: parts, country, centroid, wish }) => {
           const d = parts.map((part) => draw(part)).filter(Boolean).join('');
           if (!d) return null; // on the far side
-          const name = localizeName(visit.country.name);
-          const path = countryPath(visit.country);
+          const name = localizeName(country.name);
+          const path = countryPath(country);
           const dot = geoDistance(centroid, facing) < Math.PI / 2 - 0.05 ? projection(centroid) : null;
           return (
-            <a key={code} href={path} onClick={(e) => openCountry(e, path)} className="group outline-none">
-              <title>{name}</title>
-              <path d={d} strokeWidth="0.75" className="fill-emerald-500 stroke-emerald-700 transition-colors group-hover:fill-emerald-400 group-focus-visible:fill-emerald-400 dark:stroke-emerald-300" />
-              {dot && (
-                <circle cx={dot[0]} cy={dot[1]} r="4" strokeWidth="1.5" className="fill-emerald-500 stroke-white group-focus-visible:stroke-primary-600 dark:stroke-gray-900" />
+            <a key={code} href={path} onClick={(e) => openCountry(e, path)} className="group outline-none" data-kind={wish ? 'wishlist' : 'visited'}>
+              <title>{wish ? t('worldGlobe.wishTitle', { name }) : name}</title>
+              {wish ? (
+                <>
+                  <path d={d} strokeWidth="0.75" className="fill-amber-300 stroke-amber-600 transition-colors group-hover:fill-amber-200 group-focus-visible:fill-amber-200 dark:fill-amber-400 dark:stroke-amber-200" />
+                  {dot && (
+                    <rect x={dot[0] - 3.5} y={dot[1] - 3.5} width="7" height="7" transform={`rotate(45 ${dot[0]} ${dot[1]})`} strokeWidth="1.5" className="fill-white stroke-amber-700 group-focus-visible:stroke-primary-600" />
+                  )}
+                </>
+              ) : (
+                <>
+                  <path d={d} strokeWidth="0.75" className="fill-emerald-500 stroke-emerald-700 transition-colors group-hover:fill-emerald-400 group-focus-visible:fill-emerald-400 dark:stroke-emerald-300" />
+                  {dot && (
+                    <circle cx={dot[0]} cy={dot[1]} r="4" strokeWidth="1.5" className="fill-white stroke-emerald-700 group-focus-visible:stroke-primary-600" />
+                  )}
+                </>
               )}
             </a>
           );
@@ -183,6 +208,12 @@ const WorldGlobe = ({ visitedCountries = [] }) => {
           <span className="inline-block h-3 w-3 rounded-full bg-emerald-500" aria-hidden="true" />
           {t('worldMap.visited')}
         </span>
+        {wishShapes.length > 0 && (
+          <span className="flex items-center gap-2">
+            <span className="inline-block h-2.5 w-2.5 rotate-45 border-2 border-amber-600 bg-amber-300 dark:bg-amber-400" aria-hidden="true" />
+            {t('worldMap.wishlist')}
+          </span>
+        )}
         <span id={hintId}>{t('worldGlobe.hint')}</span>
       </div>
     </div>

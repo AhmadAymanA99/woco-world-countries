@@ -268,7 +268,7 @@
   "worldMap.loading": "Loading map...",
   "worldMap.errorLoading": "Failed to load map",
   "worldMap.visited": "Visited",
-  "worldMap.wishlist": "Wishlist",
+  "worldMap.wishlist": "On your wishlist",
   "worldMap.notVisited": "Not Visited",
   "common.loading": "Loading...",
   "common.error": "Something went wrong",
@@ -827,8 +827,8 @@
   "myWorld.viewLabel": "Map style",
   "myWorld.viewGlobe": "Globe",
   "myWorld.viewMap": "Flat map",
-  "worldGlobe.label": "Globe of your travels, with the countries you have visited in green. Drag it or use the arrow keys to turn it.",
-  "worldGlobe.hint": "Drag to turn the globe. Select a green country to open its page.",
+  "worldGlobe.label": "Globe of your travels, with the countries you have visited in green and your wishlist in amber. Drag it or use the arrow keys to turn it.",
+  "worldGlobe.hint": "Drag to turn the globe. Select a country to open its page.",
   "worldGlobe.loadError": "Could not load the globe.",
   "countryDetail.latNorth": "{{value}}°N",
   "countryDetail.latSouth": "{{value}}°S",
@@ -881,5 +881,7 @@
   "quiz.youSaid": "You said {{name}}",
   "quiz.globeLabel": "Globe with the country to name highlighted. Drag it or use the arrow keys to turn it.",
   "quiz.recenter": "Back to the highlighted country",
-  "quiz.keysHint": "Tip: press 1 to 4 to answer, then Enter for the next question."
+  "quiz.keysHint": "Tip: press 1 to 4 to answer, then Enter for the next question.",
+  "worldGlobe.wishTitle": "{{name}}, on your wishlist",
+  "myWorld.wishlistCount": "On your wishlist"
 }

@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { usersAPI } from "../utils/api";
 import toast from "react-hot-toast";
-import { MapPin, Calendar, Star, Camera, Plus, X, Trash2, Globe, Map as MapIcon } from "lucide-react";
+import { MapPin, Calendar, Star, Camera, Plus, X, Trash2, Globe, Heart, Map as MapIcon } from "lucide-react";
 import WorldGlobe from "../components/WorldGlobe";
 import { useTranslation } from "react-i18next";
 import Skeleton from "../components/Skeleton";
@@ -43,6 +43,10 @@ const MyWorld = () => {
     };
 
     const { data: visitedCountries, isLoading } = useQuery({ queryKey: ["visited-countries"], queryFn: usersAPI.getVisitedCountries });
+    // The same query as the country page's wishlist button, so adding there shows here.
+    const { data: wishlistData } = useQuery({ queryKey: ["wishlist"], queryFn: usersAPI.getWishlist });
+    const visitedCodes = new Set((visitedCountries?.data || []).map((v) => v.country?.code));
+    const wishlist = (wishlistData?.data || []).filter((c) => !visitedCodes.has(c.code));
 
     const uploadPhotoMutation = useMutation({ mutationFn: ({ countryId, formData }) => usersAPI.uploadPhoto(countryId, formData), onSuccess: () => {
             toast.success(t('myWorld.photoUploaded'));
@@ -125,7 +129,7 @@ const MyWorld = () => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="card text-center">
                     <div className="flex justify-center mb-3">
                         <div className="p-3 bg-primary-100 dark:bg-primary-900/30 rounded-full">
@@ -155,10 +159,20 @@ const MyWorld = () => {
                     <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">{stats.averageRating.toFixed(1)}</div>
                     <div className="text-gray-600 dark:text-gray-400">{t('myWorld.averageRating')}</div>
                 </div>
+
+                <div className="card text-center">
+                    <div className="flex justify-center mb-3">
+                        <div className="p-3 bg-amber-100 dark:bg-amber-900/30 rounded-full">
+                            <Heart className="h-6 w-6 text-amber-600 dark:text-amber-400" />
+                        </div>
+                    </div>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">{fmtNum(wishlist.length)}</div>
+                    <div className="text-gray-600 dark:text-gray-400">{t('myWorld.wishlistCount')}</div>
+                </div>
             </div>
 
             {/* World Map */}
-            {visitedCountries?.data && visitedCountries.data.length > 0 && (
+            {(visitedCountries?.data?.length > 0 || wishlist.length > 0) && (
               <div>
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('myWorld.travelMap')}</h2>
@@ -181,10 +195,10 @@ const MyWorld = () => {
                     </div>
                 </div>
                 {view === "globe" ? (
-                    <WorldGlobe visitedCountries={visitedCountries.data} />
+                    <WorldGlobe visitedCountries={visitedCountries?.data || []} wishlist={wishlist} />
                 ) : (
                     <Suspense fallback={<div className="card animate-pulse" style={{ height: "500px" }} />}>
-                        <WorldMap visitedCountries={visitedCountries.data} height="500px" />
+                        <WorldMap visitedCountries={visitedCountries?.data || []} wishlist={wishlist} height="500px" />
                     </Suspense>
                 )}
               </div>

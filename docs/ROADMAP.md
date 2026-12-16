@@ -386,7 +386,7 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
   - Cards and rows use `content-visibility: auto`, so the browser skips laying out and painting the ones off screen. Their placeholder heights match the real ones (11rem cards on phones, 13.25rem wider; 6.5rem and 4.5rem rows).
   - The number formatters are made once rather than for every number.
   - A list already shown in full (the same array, from React Query's cache) is shown whole at once, so Back from a country puts you where you were.
-- **Result** (phone-sized window, CPU slowed 4×, local build, three runs each): blocking time 760–1,120 ms → 240–400 ms, with no task over about 220 ms; the whole list is in place after about 2 s.
+- **Result** (phone-sized window, CPU slowed 4×, local build, three runs each): blocking time 760–1,120 ms → 240–400 ms, with no task over about 220 ms; the whole list is in place after about 2 s. Live, Lighthouse on mobile: speed 62–80 → 88–96 (Arabic 91), blocking time 390–690 ms → 99–153 ms, accessibility still 100.
 - **Checked:** `src/utils/useProgressiveList.test.jsx` and `e2e/countries.spec.mjs` (the list fills in to 196, Back from Norway returns to the same scroll position, a continent filter starts over), on desktop and phone.
 
 ## Open operations tasks

@@ -34,6 +34,7 @@ const CollectionDetail = lazyWithReload(() => import('./pages/CollectionDetail')
 const Community = lazyWithReload(() => import('./pages/Community'));
 const UserProfile = lazyWithReload(() => import('./pages/UserProfile'));
 const AdminAttractions = lazyWithReload(() => import('./pages/AdminAttractions'));
+const Quiz = lazyWithReload(() => import('./pages/Quiz'));
 const NotFound = lazyWithReload(() => import('./pages/NotFound'));
 
 const PageFallback = () => (
@@ -87,6 +88,7 @@ function App() {
                   <Route path="/countries" element={<Countries />} />
                   <Route path="/countries/:id" element={<CountryDetail />} />
                   <Route path="/compare" element={<CompareCountries />} />
+                  <Route path="/quiz" element={<Quiz />} />
                   <Route path="/stories" element={<Stories />} />
                   <Route 
                     path="/stories/create" 

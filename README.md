@@ -10,6 +10,7 @@ A comprehensive web application for exploring countries, tracking travels, and b
 - **Complete Country Database**: Detailed information about countries worldwide
 - **Advanced Filtering**: Sort by continent, population, GDP, or alphabetical order
 - **Search Functionality**: Find countries by name, capital, or country code
+- **Country Quiz**: Ten questions naming the country highlighted on a globe or the country a flag belongs to, for the whole world or one continent, with a best score kept in the browser
 - **Globe on the home page**: Spin a globe of every country, turn to a continent, or ask for a surprise; pick a country to see its flag, capital and population
 - **Rich Country Details**: 
   - National flags and anthems

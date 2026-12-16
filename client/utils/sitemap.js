@@ -13,6 +13,7 @@ const STATIC = [
   ['/collections', 'weekly', '0.6'],
   ['/community', 'daily', '0.6'],
   ['/compare', 'monthly', '0.5'],
+  ['/quiz', 'monthly', '0.5'],
 ];
 
 const xmlEscape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

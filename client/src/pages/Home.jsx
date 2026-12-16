@@ -141,6 +141,10 @@ const Home = () => {
                                 <p className="eyebrow mb-2">{t('homeGlobe.eyebrow')}</p>
                                 <h2 id="home-globe-title" className="text-3xl text-gray-900 sm:text-4xl dark:text-white">{t('homeGlobe.title')}</h2>
                                 <p className="mt-3 max-w-xl text-gray-600 dark:text-gray-400">{t('homeGlobe.lead')}</p>
+                                <Link to="/quiz" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400">
+                                    {t('homeGlobe.quiz')}
+                                    <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                                </Link>
                             </div>
                             <WhenNearScreen fallback={<div className="mx-auto aspect-square w-full max-w-[30rem] lg:mx-0" />}>
                                 <HomeGlobe countries={countries} />

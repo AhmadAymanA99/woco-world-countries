@@ -14,7 +14,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - Phase 5 was finished: CI, no lint warnings, shared error handling, the two largest files split, and a tidy repo root (see [Done](#tidy-repo-root-15-december-2026)).
 - The main JavaScript file shrank from 761 kB to 93 kB (see [Done](#main-bundle-size-15-december-2026)).
 
-On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)), and the home page got one to explore (see [Done](#home-page-globe-16-december-2026)). Browser tests now run in CI on every push (see [Done](#browser-tests-in-ci-16-december-2026)).
+On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)), and the home page got one to explore (see [Done](#home-page-globe-16-december-2026)). Browser tests now run in CI on every push (see [Done](#browser-tests-in-ci-16-december-2026)), and there is a country quiz (see [Done](#country-quiz-16-december-2026)).
 
 **Next task:** none planned. Every phase of this roadmap is done. Ask the owner what comes next; the [ideas](#ideas-not-yet-planned) below are candidates.
 
@@ -29,7 +29,7 @@ On 16 December 2026 every attraction got a photo and coordinates, My World got a
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 161 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`. Also 11 Playwright browser tests (`e2e/`) on the production build, run in CI; run them with `npm run build && npm run test:e2e`.
+- **Tests:** 170 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`. Also 14 Playwright browser tests (`e2e/`) on the production build, run in CI; run them with `npm run build && npm run test:e2e`.
 - **Lint:** no errors and no warnings; `npm run lint` fails on any warning (`--max-warnings 0`), so CI keeps it that way.
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -336,6 +336,14 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 - **CI:** a new "Browser tests" job builds the app and runs them, caching Chromium per Playwright version; on failure it uploads the `playwright-report` artifact (screenshots, traces) for 7 days.
 - **Fix along the way:** the "Add visit" form's labels weren't tied to their inputs and the dialog had no name, so screen readers couldn't tell the fields apart. Fixed, which also lets the tests find the fields by label.
 - **Not covered:** checks of the live site itself (they would need a test account in the live database).
+
+### Country quiz (16 December 2026)
+
+- **What:** a public page at `/quiz` (and `/ar/quiz`), linked from the navbar and the home page's globe. Ten questions, each with four options: "Where is it?" highlights a country on the globe; "Whose flag?" shows a flag, and only after the answer does the globe appear and turn to the country (so it can't give the answer away). The right country turns green and a wrong pick red, with rings for countries too small to see. Rounds can cover the whole world or one continent (a continent with fewer than ten countries gives a shorter round). The wrong options come from the same continent as the answer. Score, streak, and a results screen that lists every answer with a link to the country. The best score per question type and region is kept in the browser (`woco-quiz-best` in `localStorage`); nothing is sent to the API.
+- **Keyboard:** keys 1 to 4 answer, and the "Next question" button takes the focus so Enter moves on. The globe can be dragged or arrow-keyed, with a button to turn back to the highlighted country.
+- **How:** `src/pages/Quiz.jsx`, `src/components/QuizGlobe.jsx` and the rules in `src/utils/quiz.js`. It uses the same country request as the home page and the coarse outlines; only countries with an outline are asked. The page is prerendered and in the sitemap.
+- **Checked:** `src/utils/quiz.test.js`, `src/pages/Quiz.test.jsx` (a whole round, best scores, number keys, one continent) and `e2e/quiz.spec.mjs` (a keyboard round from the home page link, on desktop and phone, and the Arabic flag quiz). Also looked at in a browser: desktop, 1024 px (the navbar still fits), and Arabic dark mode on a phone, where the globe is smaller so the question and options fit on one screen.
+- **Not done:** screen-reader users can't see the globe or the flag, so the questions themselves are visual; the options, feedback and results are all readable.
 
 ## Open operations tasks
 

@@ -17,6 +17,7 @@ import {
   BookOpen,
   Layers,
   Trophy,
+  Target,
   ChevronDown,
   Settings,
   Activity,
@@ -82,6 +83,7 @@ const Navbar = () => {
     { path: '/', label: t('nav.home'), icon: Home },
     { path: '/countries', label: t('nav.countries'), icon: Globe },
     { path: '/compare', label: t('nav.compare'), icon: BarChart3 },
+    { path: '/quiz', label: t('nav.quiz'), icon: Target },
     { path: '/stories', label: t('nav.stories'), icon: BookOpen },
     { path: '/collections', label: t('nav.collections'), icon: Layers },
     { path: '/community', label: t('nav.community'), icon: Trophy }

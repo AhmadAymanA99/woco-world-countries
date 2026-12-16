@@ -169,6 +169,7 @@ for (const lang of LANGS) {
       body: shell(`<h1 class="text-5xl text-gray-900">${esc(t('countries.title'))}</h1><p class="mt-3 max-w-2xl text-lg text-gray-600">${esc(t('countries.description'))}</p>${countryList}`),
     },
     { urlPath: '/compare', title: t('seo.compareTitle'), description: t('compare.description') || t('seo.defaultDescription') },
+    { urlPath: '/quiz', title: t('seo.quizTitle'), description: t('seo.quizDescription') },
     { urlPath: '/stories', title: t('seo.storiesTitle'), description: t('stories.description') },
     { urlPath: '/collections', title: t('seo.collectionsTitle'), description: t('collections.description') },
     { urlPath: '/community', title: `${t('community.title')} | ${lang === 'ar' ? 'ووكو' : 'WoCo'}`, description: t('community.description') },

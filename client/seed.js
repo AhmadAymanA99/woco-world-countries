@@ -3366,7 +3366,14 @@ const allCountries = [
         "description": "Wildlife sanctuary",
         "location": "Eastern South Sudan",
         "category": "natural",
-        "images": [],
+        "images": [
+          {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Kobus_kob_leucotis_332144605.jpg/1280px-Kobus_kob_leucotis_332144605.jpg",
+            "caption": "White-eared kob, the antelope of Boma's great migration (photographed in neighbouring Gambella, Ethiopia)",
+            "credit": "Kristof Zyskowski, CC BY 4.0",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kobus_kob_leucotis_332144605.jpg"
+          }
+        ],
         "rating": 4,
         "_id": "68fd1a82346f095400f54568",
         "coordinates": {

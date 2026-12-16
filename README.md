@@ -151,7 +151,7 @@ npx playwright install chromium   # once
 npm run build && npm run test:e2e
 ```
 
-The browser tests (`client/e2e/`) start their own API on port 5000 with a throwaway in-memory database (never the one in `config.env`) and serve the build on port 3000, so stop the dev server first. They sign up, plan a trip, mark a visit, and check the home, country and Arabic pages; tests tagged `@phone` also run on a phone-sized screen. Any error in the page fails the test.
+The browser tests (`client/e2e/`) start their own API on port 5000 with a throwaway in-memory database (never the one in `config.env`) and serve the build on port 3000, so stop the dev server first. They sign up, plan a trip, mark a visit and a wishlist country, play the quiz, and check the home, countries list, country and Arabic pages; tests tagged `@phone` also run on a phone-sized screen. Any error in the page fails the test.
 
 On a distro mongodb-memory-server doesn't recognise, set `MONGOMS_DISTRO` (for example `ubuntu-22.04`) for the tests.
 

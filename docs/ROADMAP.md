@@ -6,7 +6,7 @@ This file tracks what has changed since the December 2026 review and what is sti
 
 ## Pick up here
 
-Work stopped on 15 December 2026, with everything committed and pushed to `main` and deployed. Nothing is half-finished. That day:
+Work stopped on 16 December 2026, with everything committed and pushed to `main` and deployed (last code change `d31bebb`; CI and Vercel green). Nothing is half-finished. On 15 December 2026:
 
 - Phase 3 was finished: trips, story editing and the attractions admin page.
 - The SEO follow-ups shipped: link previews, real 404s and Arabic addresses.
@@ -16,7 +16,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 
 On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)), and the home page got one to explore (see [Done](#home-page-globe-16-december-2026)). Browser tests now run in CI on every push (see [Done](#browser-tests-in-ci-16-december-2026)), there is a country quiz (see [Done](#country-quiz-16-december-2026)), My World shows the wishlist (see [Done](#wishlist-on-my-world-16-december-2026)), and a speed and accessibility audit fixed what Lighthouse and axe found (see [Done](#speed-and-accessibility-audit-16-december-2026)); after it the countries list renders in chunks so slow phones stay responsive (see [Done](#countries-list-in-chunks-16-december-2026)).
 
-**Next task:** none planned. Every phase of this roadmap is done. Ask the owner what comes next; the [ideas](#ideas-not-yet-planned) below are candidates.
+**Next task:** none planned. Every phase of this roadmap is done and the ideas list is empty. Ask the owner what comes next. For speed work, Lighthouse and a long-task script (phone-sized window, CPU slowed 4×) were the measuring tools; the audit's numbers are the baseline.
 
 **Waiting on the owner:**
 
@@ -29,7 +29,7 @@ On 16 December 2026 every attraction got a photo and coordinates, My World got a
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 173 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`. Also 14 Playwright browser tests (`e2e/`) on the production build, run in CI; run them with `npm run build && npm run test:e2e`.
+- **Tests:** 176 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`. Also 16 Playwright browser test runs (`e2e/`, 11 tests, 5 of them also on a phone-sized screen) on the production build, run in CI; run them with `npm run build && npm run test:e2e`.
 - **Lint:** no errors and no warnings; `npm run lint` fails on any warning (`--max-warnings 0`), so CI keeps it that way.
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 

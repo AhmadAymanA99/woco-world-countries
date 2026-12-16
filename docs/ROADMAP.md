@@ -362,19 +362,20 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
   - Trip stop flags were links with no name (now hidden from assistive tech; the stop name beside them is the link), map markers had no title, and the story editor's style and colour pickers had no names.
   - The home page jumped while loading (layout shift 0.88 on mobile): it now keeps placeholder cards and the globe's space until the countries arrive.
   - The quiz was busy for over a second on mobile because React redrew about 250 country paths each frame while the globe turned; the globes now draw all plain countries as one path, and the quiz's first question doesn't spin.
-- **Before and after** (Lighthouse; "before" is live, "after" the local build, which doesn't compress files, so its load times are slower than live):
+- **Before and after** (Lighthouse on the live site, mobile unless noted; mobile speed scores move by 10 points or so from run to run with the testing machine's load):
 
-  | Page | Accessibility | Layout shift | Speed (mobile) |
+  | Page | Accessibility | Layout shift | Speed |
   |---|---|---|---|
-  | Home | 95 → 100 | 0.877 → 0 | 71 → 89 |
-  | Arabic home | 96 → 100 | 0.529 → 0.006 | → 84 |
-  | Countries list | 89 → 100 | 0.014 → 0 | 80 → 75 |
-  | Japan | 95 → 100 | 0.002 → 0.123 (timing, see below) | 82 → 76 |
-  | Quiz | 100 → 100 | 0.022 → 0.022 | 72 → 85 (busy time 1,140 → 310 ms) |
-  | Login | 89 → 100 | 0 | 94+ |
+  | Home | 95 → 100 | 0.877 → 0 | 71 → 77 |
+  | Home, desktop | 96 → 100 | 0.466 → 0.001 | 77 → 97 |
+  | Arabic home | 96 → 100 | → 0 | → 82 |
+  | Countries list | 89 → 100 | 0.014 → 0.014 | 80 → 62–75 |
+  | Japan | 95 → 100 | 0.002 → 0.002 | 82 → 74 |
+  | Quiz | 100 → 100 | 0.022 → 0.022 | 72 → 86 (busy time 1,140 → 390 ms) |
+  | Login | 89 → 100 | 0 → 0 | 94 → 94 |
 
   Best practices and SEO were already 100 everywhere. axe now reports nothing on all 20 pages in both modes.
-- **Not done:** the countries list still has long tasks on a slow phone (up to 0.7 s in the shared libraries when the list first renders). The Japan page's local layout shift comes from the facts row appearing late on the local build; the live site measured 0.002.
+- **Not done:** the countries list still has long tasks on a slow phone (up to 0.7 s in the shared libraries when the list first renders).
 
 ## Open operations tasks
 

@@ -55,7 +55,7 @@ const Leaderboard = () => {
               className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                 board === key
                   ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-xs'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
               }`}
             >
               {t(b.label)}

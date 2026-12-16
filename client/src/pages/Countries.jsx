@@ -153,6 +153,7 @@ const Countries = () => {
                     {/* Continent Filter */}
                     <div className="lg:w-48">
                         <select
+                            aria-label={t('countries.filterByContinent')}
                             value={selectedContinent}
                             onChange={(e) => {
                                 const value = e.target.value;

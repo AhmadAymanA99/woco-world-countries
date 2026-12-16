@@ -34,8 +34,8 @@ const reduceMotion = (reduce) => {
 
 const highlighted = () => document.querySelector('path[data-country]');
 const recenter = (name) => screen.queryByRole('button', { name: `Back to ${name}` });
-// The globe's outline shows at once; the countries once the shapes have loaded.
-const shapesIn = () => waitFor(() => expect(document.querySelectorAll('svg path').length).toBeGreaterThan(5));
+// The globe's outline shows at once; the land once the shapes have loaded.
+const shapesIn = () => waitFor(() => expect(document.querySelector('path[data-plain]')).toBeInTheDocument());
 
 describe('LocatorGlobe', () => {
   beforeEach(() => {

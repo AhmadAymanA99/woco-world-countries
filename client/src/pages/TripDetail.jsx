@@ -48,7 +48,8 @@ const Stop = ({ trip, stop, index, onSave, onRemove, isSaving }) => {
       </span>
       <div className="card p-4! sm:p-5!">
         <div className="flex items-start gap-4">
-          <Link to={countryPath(country)} className="flag-frame w-14 shrink-0 sm:w-16">
+          {/* The same link as the name beside it, so screen readers and the Tab key skip it. */}
+          <Link to={countryPath(country)} tabIndex={-1} aria-hidden="true" className="flag-frame w-14 shrink-0 sm:w-16">
             <img src={country.flag} alt="" loading="lazy" className="aspect-[3/2] w-full object-cover" />
           </Link>
           <div className="min-w-0 flex-1">

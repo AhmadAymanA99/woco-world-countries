@@ -250,8 +250,8 @@ const Profile = () => {
                         {isEditing ? (
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.travelStyle')}</label>
-                                    <select name="preferences.travelStyle" value={formData.preferences.travelStyle} onChange={handleChange} className="input-field">
+                                    <label htmlFor="profile-travel-style" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.travelStyle')}</label>
+                                    <select id="profile-travel-style" name="preferences.travelStyle" value={formData.preferences.travelStyle} onChange={handleChange} className="input-field">
                                         <option value="budget">{t('profile.travelStyleBudget')}</option>
                                         <option value="luxury">{t('profile.travelStyleLuxury')}</option>
                                         <option value="adventure">{t('profile.travelStyleAdventure')}</option>
@@ -262,8 +262,8 @@ const Profile = () => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.accommodation')}</label>
-                                    <select name="preferences.accommodation" value={formData.preferences.accommodation} onChange={handleChange} className="input-field">
+                                    <label htmlFor="profile-accommodation" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('profile.accommodation')}</label>
+                                    <select id="profile-accommodation" name="preferences.accommodation" value={formData.preferences.accommodation} onChange={handleChange} className="input-field">
                                         <option value="hotel">{t('profile.accommodationHotel')}</option>
                                         <option value="hostel">{t('profile.accommodationHostel')}</option>
                                         <option value="airbnb">{t('profile.accommodationAirbnb')}</option>

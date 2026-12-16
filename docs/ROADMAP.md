@@ -14,7 +14,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - Phase 5 was finished: CI, no lint warnings, shared error handling, the two largest files split, and a tidy repo root (see [Done](#tidy-repo-root-15-december-2026)).
 - The main JavaScript file shrank from 761 kB to 93 kB (see [Done](#main-bundle-size-15-december-2026)).
 
-On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)), and the home page got one to explore (see [Done](#home-page-globe-16-december-2026)). Browser tests now run in CI on every push (see [Done](#browser-tests-in-ci-16-december-2026)), there is a country quiz (see [Done](#country-quiz-16-december-2026)), and My World shows the wishlist (see [Done](#wishlist-on-my-world-16-december-2026)).
+On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)), and the home page got one to explore (see [Done](#home-page-globe-16-december-2026)). Browser tests now run in CI on every push (see [Done](#browser-tests-in-ci-16-december-2026)), there is a country quiz (see [Done](#country-quiz-16-december-2026)), My World shows the wishlist (see [Done](#wishlist-on-my-world-16-december-2026)), and a speed and accessibility audit fixed what Lighthouse and axe found (see [Done](#speed-and-accessibility-audit-16-december-2026)).
 
 **Next task:** none planned. Every phase of this roadmap is done. Ask the owner what comes next; the [ideas](#ideas-not-yet-planned) below are candidates.
 
@@ -351,6 +351,31 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 - **How:** My World reads the same `['wishlist']` query as the country page's wishlist button, so a change there shows straight away. `WorldGlobe` and `WorldMap` take a `wishlist` prop (Analytics passes none and is unchanged). The wishlist API now includes `geographicLocation`, for the flat map's markers.
 - **Checked:** `src/components/WorldGlobe.test.jsx` (wishlist links and legend, visited winning, facing the wishlist with no visits) and the My World browser test, which now adds Tanzania to the wishlist and checks it on the globe and as a diamond on the flat map. Also looked at in a browser with four visits and six wishlist countries (one also visited), in light and dark; no console errors.
 
+### Speed and accessibility audit (16 December 2026)
+
+- **How it was checked:** Lighthouse on the live site (mobile and desktop) for the home page in both languages, the countries list, a country page, the quiz, login, stories and compare; then axe (WCAG 2.1 AA) on 20 pages, 13 public and 7 signed in, in light and dark mode, against the local build.
+- **Fixed:**
+  - Grey text (`gray-500`) was 4.35:1 on light backgrounds; it is now `#726b61`, 4.6:1 or more on white, `gray-50` and `gray-100`. Two dark-mode spots (a My World photo date, Community's inactive tabs) were also too faint.
+  - Selects without a name: the attractions category filter, the countries continent filter, and Profile's travel style and accommodation (their labels weren't tied to them).
+  - The show-password buttons on login and sign-up had no name and were too small to tap; they now have a name, `aria-pressed` and a bigger target.
+  - The language button's name didn't contain its visible text ("EN" / "ع"), so voice control couldn't find it.
+  - Trip stop flags were links with no name (now hidden from assistive tech; the stop name beside them is the link), map markers had no title, and the story editor's style and colour pickers had no names.
+  - The home page jumped while loading (layout shift 0.88 on mobile): it now keeps placeholder cards and the globe's space until the countries arrive.
+  - The quiz was busy for over a second on mobile because React redrew about 250 country paths each frame while the globe turned; the globes now draw all plain countries as one path, and the quiz's first question doesn't spin.
+- **Before and after** (Lighthouse; "before" is live, "after" the local build, which doesn't compress files, so its load times are slower than live):
+
+  | Page | Accessibility | Layout shift | Speed (mobile) |
+  |---|---|---|---|
+  | Home | 95 → 100 | 0.877 → 0 | 71 → 89 |
+  | Arabic home | 96 → 100 | 0.529 → 0.006 | → 84 |
+  | Countries list | 89 → 100 | 0.014 → 0 | 80 → 75 |
+  | Japan | 95 → 100 | 0.002 → 0.123 (timing, see below) | 82 → 76 |
+  | Quiz | 100 → 100 | 0.022 → 0.022 | 72 → 85 (busy time 1,140 → 310 ms) |
+  | Login | 89 → 100 | 0 | 94+ |
+
+  Best practices and SEO were already 100 everywhere. axe now reports nothing on all 20 pages in both modes.
+- **Not done:** the countries list still has long tasks on a slow phone (up to 0.7 s in the shared libraries when the list first renders). The Japan page's local layout shift comes from the facts row appearing late on the local build; the live site measured 0.002.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -391,7 +416,7 @@ Done on 15 December 2026, apart from one owner task:
 
 Noticed along the way; none is urgent.
 
-- Nothing at the moment.
+- Render the countries list in smaller pieces (or virtualise it) to cut its long tasks on slow phones.
 
 ## Working notes
 

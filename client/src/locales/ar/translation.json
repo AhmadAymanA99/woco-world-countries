@@ -903,5 +903,10 @@
   "quiz.recenter": "العودة إلى الدولة المميزة",
   "quiz.keysHint": "نصيحة: اضغط من 1 إلى 4 للإجابة، ثم Enter للانتقال إلى السؤال التالي.",
   "worldGlobe.wishTitle": "{{name}}، في قائمة أمنياتك",
-  "myWorld.wishlistCount": "في قائمة أمنياتك"
+  "myWorld.wishlistCount": "في قائمة أمنياتك",
+  "countryDetail.filterByCategory": "تصفية المعالم حسب الفئة",
+  "auth.showPassword": "إظهار كلمة المرور",
+  "createStory.toolbarHeading": "نمط النص",
+  "createStory.toolbarColor": "لون النص",
+  "createStory.toolbarBackground": "لون التظليل"
 }

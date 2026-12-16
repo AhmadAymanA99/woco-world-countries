@@ -27,7 +27,7 @@
   --color-gray-200: #e6e1d7;
   --color-gray-300: #d3ccbf;
   --color-gray-400: #a69e91;
-  --color-gray-500: #7b7469;
+  --color-gray-500: #726b61; /* 4.6:1 or more on gray-50, gray-100 and white */
   --color-gray-600: #5a544b;
   --color-gray-700: #3d3933;
   --color-gray-800: #23211e;

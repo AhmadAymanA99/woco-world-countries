@@ -316,7 +316,7 @@ const MyWorld = () => {
                                                         </div>
                                                     </div>
                                                     {<p className="text-xs text-gray-600 dark:text-gray-400 mt-1 truncate">{photo.caption || ""}</p>}
-                                                    <p className="text-xs text-gray-400 dark:text-gray-500">{formatDate(photo.uploadDate)}</p>
+                                                    <p className="text-xs text-gray-500 dark:text-gray-400">{formatDate(photo.uploadDate)}</p>
                                                 </div>
                                             ))}
                                         </div>

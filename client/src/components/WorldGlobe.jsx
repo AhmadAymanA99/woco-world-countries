@@ -7,7 +7,7 @@ import { countryPath } from '../utils/countryPath';
 import { localizeName } from '../utils/format';
 import { rewind, meanCenter, landCenter, facingRotation, prefersReducedMotion } from '../utils/globe';
 import { useGlobeControls } from './globe/useGlobeControls';
-import { GlobeBackdrop, GlobeOverlay, PlainCountry } from './globe/GlobeLayers';
+import { GlobeBackdrop, GlobeOverlay, PlainCountries } from './globe/GlobeLayers';
 
 // A globe of the user's travels, drawn as SVG from the same country outlines as
 // the flat map. Visited countries are green links to their pages, and
@@ -167,10 +167,7 @@ const WorldGlobe = ({ visitedCountries = [], wishlist = [] }) => {
       >
         <GlobeBackdrop draw={draw} />
 
-        {otherShapes.map((feature, i) => {
-          const d = draw(feature);
-          return d ? <PlainCountry key={i} d={d} /> : null;
-        })}
+        <PlainCountries draw={draw} features={otherShapes} />
 
         {[...wishShapes.map((entry) => ({ ...entry, wish: true })), ...visitedShapes].map(({ code, features: parts, country, centroid, wish }) => {
           const d = parts.map((part) => draw(part)).filter(Boolean).join('');

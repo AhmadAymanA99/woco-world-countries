@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import ReactQuill from "react-quill-new";
@@ -35,6 +35,14 @@ const labelClass = "block text-sm font-medium text-gray-700 dark:text-gray-300 m
 const StoryForm = ({ story }) => {
     const { user } = useAuth();
     const { t } = useTranslation();
+    // Quill's drop-downs (text style and colours) come without names: give them ours.
+    const editorBox = useRef(null);
+    useEffect(() => {
+        const names = { 'ql-header': t('createStory.toolbarHeading'), 'ql-color': t('createStory.toolbarColor'), 'ql-background': t('createStory.toolbarBackground') };
+        for (const [picker, name] of Object.entries(names)) {
+            editorBox.current?.querySelector(`.${picker} .ql-picker-label`)?.setAttribute('aria-label', name);
+        }
+    });
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const isEdit = Boolean(story);
@@ -179,7 +187,9 @@ const StoryForm = ({ story }) => {
 
                 <div className="card">
                     <p className={labelClass}>{t("createStory.contentLabel")}</p>
+                    <div ref={editorBox}>
                     <ReactQuill theme="snow" value={form.content} onChange={(content) => setForm((f) => ({ ...f, content }))} modules={QUILL_MODULES} placeholder={t("createStory.contentPlaceholder")} className="bg-white dark:bg-gray-800" style={{ minHeight: "400px" }} />
+                    </div>
                 </div>
 
                 <div className="card">

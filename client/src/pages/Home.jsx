@@ -46,6 +46,10 @@ const Home = () => {
     }, [countries]);
 
     const featured = countries.slice(0, 6);
+    // Until the countries arrive, placeholders the size of the real content hold
+    // their places, so nothing below them jumps when they appear.
+    const loading = !data && !isError;
+    const pulse = 'animate-pulse rounded-md bg-gray-200/70 dark:bg-gray-800';
 
     const features = [
         { title: t('home.feature1Title'), description: t('home.feature1Desc'), link: "/countries" },
@@ -71,11 +75,11 @@ const Home = () => {
             {/* Hero */}
             <section className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 pt-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:pt-12">
                 <div className="min-w-0">
-                    {countries.length > 0 && (
-                        <p className="eyebrow mb-5">
-                            {t('home.heroEyebrow', { countries: fmtNum(countries.length), continents: fmtNum(continents.length) })}
-                        </p>
-                    )}
+                    <p className="eyebrow mb-5">
+                        {countries.length > 0
+                            ? t('home.heroEyebrow', { countries: fmtNum(countries.length), continents: fmtNum(continents.length) })
+                            : '\u00a0'}
+                    </p>
                     <h1 className="text-5xl leading-[1.05] text-gray-900 sm:text-6xl lg:text-7xl dark:text-white">
                         <Trans i18nKey="home.heroHeadline" components={[<span key="0" />, <span key="1" className="text-gradient" />]} />
                     </h1>
@@ -108,6 +112,18 @@ const Home = () => {
                 </div>
 
                 {/* Postcard wall of flags */}
+                {loading && (
+                    <div className="relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden="true">
+                        <div className="grid grid-cols-3 gap-3 sm:gap-4">
+                            {HERO_FLAGS.map((code, i) => (
+                                <div key={code} className={`rounded-xl bg-white p-1.5 shadow-lift ring-1 ring-gray-900/5 dark:bg-gray-900 dark:ring-white/10 ${i % 3 === 1 ? 'translate-y-6' : ''}`}>
+                                    <div className={`aspect-[4/3] w-full ${pulse}`} />
+                                    <div className="px-1 pb-0.5 pt-1.5"><div className={`h-[16.5px] w-2/3 ${pulse}`} /></div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
                 {heroFlags.length > 0 && (
                     <div className="relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden="true">
                         <div className="absolute -inset-4 -z-10 rounded-[3rem] sm:-inset-8 bg-gradient-to-br from-primary-100 via-transparent to-amber-100/70 blur-2xl dark:from-primary-500/15 dark:to-amber-500/5" />
@@ -135,7 +151,7 @@ const Home = () => {
             ) : (
                 <>
                     {/* Globe */}
-                    {countries.length > 0 && (
+                    {(loading || countries.length > 0) && (
                         <section aria-labelledby="home-globe-title">
                             <div className="mb-8">
                                 <p className="eyebrow mb-2">{t('homeGlobe.eyebrow')}</p>
@@ -146,13 +162,36 @@ const Home = () => {
                                     <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                                 </Link>
                             </div>
-                            <WhenNearScreen fallback={<div className="mx-auto aspect-square w-full max-w-[30rem] lg:mx-0" />}>
-                                <HomeGlobe countries={countries} />
-                            </WhenNearScreen>
+                            {loading ? (
+                                <div className="mx-auto aspect-square w-full max-w-[30rem] lg:mx-0" />
+                            ) : (
+                                <WhenNearScreen fallback={<div className="mx-auto aspect-square w-full max-w-[30rem] lg:mx-0" />}>
+                                    <HomeGlobe countries={countries} />
+                                </WhenNearScreen>
+                            )}
                         </section>
                     )}
 
                     {/* Continents */}
+                    {loading && (
+                        <section aria-hidden="true">
+                            <div className="mb-8">
+                                <p className="eyebrow mb-2">{t('home.continentsEyebrow')}</p>
+                                <h2 className="text-3xl text-gray-900 sm:text-4xl dark:text-white">{t('home.continentsTitle')}</h2>
+                            </div>
+                            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                {Array.from({ length: 6 }, (_, i) => (
+                                    <div key={i} className="card flex flex-col justify-between gap-8">
+                                        <div>
+                                            <div className={`h-8 w-1/2 ${pulse}`} />
+                                            <div className={`mt-1 h-5 w-1/3 ${pulse}`} />
+                                        </div>
+                                        <div className={`h-7 w-3/4 ${pulse}`} />
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                    )}
                     {continents.length > 0 && (
                         <section>
                             <div className="mb-8">
@@ -187,6 +226,24 @@ const Home = () => {
                     )}
 
                     {/* Most populous */}
+                    {loading && (
+                        <section aria-hidden="true">
+                            <div className="mb-8">
+                                <p className="eyebrow mb-2">{t('home.populousEyebrow')}</p>
+                                <h2 className="text-3xl text-gray-900 sm:text-4xl dark:text-white">{t('home.popularTitle')}</h2>
+                            </div>
+                            <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+                                {Array.from({ length: 6 }, (_, i) => (
+                                    <div key={i}>
+                                        <div className={`aspect-[4/3] rounded-lg ${pulse}`} />
+                                        <div className={`mt-3 h-7 w-2/3 ${pulse}`} />
+                                        <div className={`mt-0.5 h-5 w-1/2 ${pulse}`} />
+                                        <div className={`mt-1.5 h-5 w-1/3 ${pulse}`} />
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                    )}
                     {featured.length > 0 && (
                         <section>
                             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

@@ -183,6 +183,7 @@ const WorldMap = ({ visitedCountries = [], wishlist = [], height = '600px' }) =>
               <Marker
                 key={`wish-${country.code}`}
                 position={[coords.latitude, coords.longitude]}
+                title={t('worldGlobe.wishTitle', { name: localizeName(country.name) })}
                 icon={L.divIcon({
                   className: 'custom-country-marker wishlist-marker',
                   // A diamond, so wishlist countries differ from visits by shape as well as colour.
@@ -222,6 +223,7 @@ const WorldMap = ({ visitedCountries = [], wishlist = [], height = '600px' }) =>
               <Marker
                 key={`marker-${index}`}
                 position={[coords.latitude, coords.longitude]}
+                title={localizeName(visit.country.name)}
                 icon={L.divIcon({
                   className: 'custom-country-marker',
                   html: `<div style="

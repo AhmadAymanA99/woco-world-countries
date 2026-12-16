@@ -8,7 +8,7 @@ import { countryPath } from '../utils/countryPath';
 import { fmtAbbr, isContinent, localizeName, localizeContinent } from '../utils/format';
 import { DEG, rewind, landCenter, facingRotation, prefersReducedMotion } from '../utils/globe';
 import { useGlobeControls } from './globe/useGlobeControls';
-import { GlobeBackdrop, GlobeOverlay, PlainCountry } from './globe/GlobeLayers';
+import { GlobeBackdrop, GlobeOverlay, PlainCountries } from './globe/GlobeLayers';
 
 // The home page's globe: every country, turning slowly until touched. Click a
 // country, pick a continent or ask for a surprise, and it turns there and shows
@@ -226,10 +226,7 @@ const HomeGlobe = ({ countries }) => {
         className="mx-auto block w-full max-w-[30rem] cursor-grab touch-pan-y select-none rounded-full focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500 active:cursor-grabbing"
       >
         <GlobeBackdrop draw={draw} />
-        {others.map((feature, i) => {
-          const d = draw(feature);
-          return d ? <PlainCountry key={i} d={d} /> : null;
-        })}
+        <PlainCountries draw={draw} features={others} />
         {places.map(({ code, features }) => {
           const d = features.map((feature) => draw(feature)).filter(Boolean).join('');
           if (!d) return null;

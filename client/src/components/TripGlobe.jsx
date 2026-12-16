@@ -5,7 +5,7 @@ import { geoOrthographic, geoPath, geoDistance, geoInterpolate } from 'd3-geo';
 import { loadWorldShapes, shapeCode } from '../utils/worldShapes';
 import { rewind, landCenter, meanCenter, facingRotation, prefersReducedMotion } from '../utils/globe';
 import { useGlobeControls } from './globe/useGlobeControls';
-import { GlobeBackdrop, GlobeOverlay, PlainCountry } from './globe/GlobeLayers';
+import { GlobeBackdrop, GlobeOverlay, PlainCountries } from './globe/GlobeLayers';
 
 // The trip page's globe: the trip's countries highlighted, numbered in the
 // order of the itinerary and joined by great-circle arcs. When it comes into
@@ -203,10 +203,7 @@ const TripGlobe = ({ stops }) => {
         </clipPath>
         <g clipPath={`url(#${clipId})`}>
           <GlobeBackdrop draw={draw} />
-          {others.map((feature, i) => {
-            const d = draw(feature);
-            return d ? <PlainCountry key={i} d={d} /> : null;
-          })}
+          <PlainCountries draw={draw} features={others} />
           {tripPaths && (
             <path d={tripPaths} strokeWidth="0.75" data-trip-countries className="fill-primary-200 stroke-primary-400 dark:fill-primary-900 dark:stroke-primary-600" />
           )}

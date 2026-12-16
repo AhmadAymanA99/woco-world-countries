@@ -84,8 +84,9 @@ const AttractionsSection = ({ country }) => {
           <div className="flex items-center gap-4">
             {categories.length > 0 && (
               <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                <Filter className="h-4 w-4 text-gray-600 dark:text-gray-400" aria-hidden="true" />
                 <select
+                  aria-label={t('countryDetail.filterByCategory')}
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
                   className="input-field py-1 text-sm"

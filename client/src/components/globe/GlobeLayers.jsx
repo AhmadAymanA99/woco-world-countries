@@ -27,7 +27,11 @@ export const GlobeOverlay = ({ draw, id }) => (
   </>
 );
 
-/** Land that isn't highlighted. */
-export const PlainCountry = ({ d }) => (
-  <path d={d} strokeWidth="0.5" className="fill-white stroke-gray-300 dark:fill-gray-700 dark:stroke-gray-600" />
-);
+/**
+ * Land that isn't highlighted, drawn as one shape: one SVG element instead of
+ * a couple of hundred, so redrawing the turning globe stays cheap on phones.
+ */
+export const PlainCountries = ({ draw, features }) => {
+  const d = features.map((feature) => draw(feature)).filter(Boolean).join('');
+  return d ? <path d={d} strokeWidth="0.5" data-plain className="fill-white stroke-gray-300 dark:fill-gray-700 dark:stroke-gray-600" /> : null;
+};

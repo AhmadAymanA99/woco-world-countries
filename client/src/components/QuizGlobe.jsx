@@ -5,7 +5,7 @@ import { geoOrthographic, geoPath, geoDistance } from 'd3-geo';
 import { shapeCode } from '../utils/worldShapes';
 import { rewind, landCenter, facingRotation, prefersReducedMotion } from '../utils/globe';
 import { useGlobeControls } from './globe/useGlobeControls';
-import { GlobeBackdrop, GlobeOverlay, PlainCountry } from './globe/GlobeLayers';
+import { GlobeBackdrop, GlobeOverlay, PlainCountries } from './globe/GlobeLayers';
 
 // The quiz's globe. It turns to `target` and highlights it: in the quiz's
 // colour while the question is open, green once answered (`answered`), with a
@@ -51,11 +51,12 @@ const QuizGlobe = ({ shapes, target = null, answered = false, wrong = null }) =>
   const facing = useMemo(() => (center ? facingRotation(center) : null), [center]);
 
   // Turn to each new target. Done from the render that sees a new target, so
-  // the turn starts at once; reduced motion jumps straight there.
+  // the turn starts at once; reduced motion (and the first target) jump straight there.
   const [turnedTo, setTurnedTo] = useState(null);
   if (facing && turnedTo !== facing) {
     setTurnedTo(facing);
-    if (still) setRotation(facing);
+    // The first question starts facing its country: no turning while the page loads.
+    if (still || turnedTo === null) setRotation(facing);
     else setTurn({ from: rotation, to: facing });
   }
 
@@ -99,6 +100,9 @@ const QuizGlobe = ({ shapes, target = null, answered = false, wrong = null }) =>
     return null;
   };
 
+  const highlighted = features.filter(({ code }) => toneOf(code));
+  const plain = features.filter(({ code }) => !toneOf(code)).map(({ feature }) => feature);
+
   // Rings for highlighted countries too small to see, on the near side.
   const rings = [target, wrong].filter(Boolean).flatMap((code) => {
     const own = byCode.get(code) || [];
@@ -129,13 +133,11 @@ const QuizGlobe = ({ shapes, target = null, answered = false, wrong = null }) =>
         className="block w-full max-w-[17rem] cursor-grab sm:max-w-[26rem] touch-pan-y select-none rounded-full focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500 active:cursor-grabbing"
       >
         <GlobeBackdrop draw={draw} />
-        {features.map(({ code, feature }, i) => {
+        <PlainCountries draw={draw} features={plain} />
+        {highlighted.map(({ code, feature }, i) => {
           const d = draw(feature);
-          if (!d) return null;
           const tone = toneOf(code);
-          return tone
-            ? <path key={i} d={d} strokeWidth="0.75" data-highlight={tone} className={TONES[tone]} />
-            : <PlainCountry key={i} d={d} />;
+          return d ? <path key={i} d={d} strokeWidth="0.75" data-highlight={tone} className={TONES[tone]} /> : null;
         })}
         {rings.map(({ code, x, y, tone }) => (
           <circle key={code} cx={x} cy={y} r="9" fill="none" strokeWidth="2" className={RING[tone]} />

@@ -5,7 +5,7 @@ import { geoOrthographic, geoPath, geoDistance } from 'd3-geo';
 import { loadWorldShapes, shapeCode } from '../../utils/worldShapes';
 import { rewind, landCenter, facingRotation, prefersReducedMotion } from '../../utils/globe';
 import { useGlobeControls } from '../globe/useGlobeControls';
-import { GlobeBackdrop, GlobeOverlay, PlainCountry } from '../globe/GlobeLayers';
+import { GlobeBackdrop, GlobeOverlay, PlainCountries } from '../globe/GlobeLayers';
 
 // A small globe on the country page that turns to show where the country is,
 // with the country highlighted. Small countries also get a ring so they can be
@@ -142,10 +142,7 @@ const LocatorGlobe = ({ country }) => {
         className="block w-full cursor-grab touch-pan-y select-none rounded-full focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500 active:cursor-grabbing"
       >
         <GlobeBackdrop draw={draw} />
-        {others.map((feature, i) => {
-          const d = draw(feature);
-          return d ? <PlainCountry key={i} d={d} /> : null;
-        })}
+        <PlainCountries draw={draw} features={others} />
         {ownPaths && (
           <path d={ownPaths} strokeWidth="0.75" data-country={code} className="fill-primary-600 stroke-primary-800 dark:fill-primary-400 dark:stroke-primary-200" />
         )}

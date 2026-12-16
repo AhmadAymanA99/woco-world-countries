@@ -160,9 +160,10 @@ const Navbar = () => {
             <button
               onClick={switchLanguage}
               className={`${iconBtn} text-xs font-bold`}
-              aria-label={i18n.language === 'ar' ? t('nav.langEnglish') : t('nav.langArabic')}
+              // The name starts with the letters on the button, for people who say what they see.
+              aria-label={i18n.language === 'ar' ? `EN: ${t('nav.langEnglish')}` : `ع: ${t('nav.langArabic')}`}
             >
-              {i18n.language === 'ar' ? 'EN' : 'ع'}
+              <span lang={i18n.language === 'ar' ? 'en' : 'ar'}>{i18n.language === 'ar' ? 'EN' : 'ع'}</span>
             </button>
 
             {user ? (

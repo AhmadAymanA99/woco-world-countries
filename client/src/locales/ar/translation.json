@@ -843,5 +843,11 @@
   "auth.sessionExpired": "انتهت جلستك. يُرجى تسجيل الدخول مرة أخرى.",
   "common.loadMore": "تحميل المزيد",
   "common.loadingMore": "جارٍ التحميل…",
-  "common.shownOf": "عرض {{shown}} من {{total}}"
+  "common.shownOf": "عرض {{shown}} من {{total}}",
+  "myWorld.viewLabel": "نوع الخريطة",
+  "myWorld.viewGlobe": "الكرة الأرضية",
+  "myWorld.viewMap": "خريطة مسطحة",
+  "worldGlobe.label": "كرة أرضية لرحلاتك، تظهر فيها الدول التي زرتها باللون الأخضر. اسحبها أو استخدم مفاتيح الأسهم لتدويرها.",
+  "worldGlobe.hint": "اسحب لتدوير الكرة الأرضية. اختر دولة خضراء لفتح صفحتها.",
+  "worldGlobe.loadError": "تعذر تحميل الكرة الأرضية."
 }

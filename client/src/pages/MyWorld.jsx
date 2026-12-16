@@ -1,14 +1,26 @@
-import React, { useState } from "react";
+import React, { Suspense, lazy, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { usersAPI } from "../utils/api";
 import toast from "react-hot-toast";
-import { MapPin, Calendar, Star, Camera, Plus, X, Trash2, Globe } from "lucide-react";
-import WorldMap from "../components/WorldMap";
+import { MapPin, Calendar, Star, Camera, Plus, X, Trash2, Globe, Map as MapIcon } from "lucide-react";
+import WorldGlobe from "../components/WorldGlobe";
 import { useTranslation } from "react-i18next";
 import Skeleton from "../components/Skeleton";
 import { fmtNum, localizeName, localizeContinent, formatDate } from '../utils/format';
 import { countryPath } from '../utils/countryPath';
+
+// The flat map pulls in Leaflet, so it loads only when someone switches to it.
+const WorldMap = lazy(() => import("../components/WorldMap"));
+
+const VIEW_KEY = "woco-my-world-view";
+const savedView = () => {
+    try {
+        return localStorage.getItem(VIEW_KEY) === "map" ? "map" : "globe";
+    } catch {
+        return "globe";
+    }
+};
 
 const MyWorld = () => {
     const queryClient = useQueryClient();
@@ -19,6 +31,16 @@ const MyWorld = () => {
     const [photoCaption, setPhotoCaption] = useState("");
     const [selectedPhoto, setSelectedPhoto] = useState(null);
     const [showPhotoModal, setShowPhotoModal] = useState(false);
+    const [view, setView] = useState(savedView);
+
+    const chooseView = (next) => {
+        setView(next);
+        try {
+            localStorage.setItem(VIEW_KEY, next);
+        } catch {
+            // Private mode or storage full: the choice just isn't remembered.
+        }
+    };
 
     const { data: visitedCountries, isLoading } = useQuery({ queryKey: ["visited-countries"], queryFn: usersAPI.getVisitedCountries });
 
@@ -138,8 +160,33 @@ const MyWorld = () => {
             {/* World Map */}
             {visitedCountries?.data && visitedCountries.data.length > 0 && (
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">{t('myWorld.travelMap')}</h2>
-                <WorldMap visitedCountries={visitedCountries.data} height="500px" />
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('myWorld.travelMap')}</h2>
+                    <div role="group" aria-label={t('myWorld.viewLabel')} className="inline-flex rounded-full border border-gray-200 bg-white p-1 dark:border-gray-700 dark:bg-gray-900">
+                        {[
+                            { id: "globe", Icon: Globe, label: t('myWorld.viewGlobe') },
+                            { id: "map", Icon: MapIcon, label: t('myWorld.viewMap') },
+                        ].map(({ id, Icon, label }) => (
+                            <button
+                                key={id}
+                                type="button"
+                                aria-pressed={view === id}
+                                onClick={() => chooseView(id)}
+                                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${view === id ? "bg-primary-600 text-white" : "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"}`}
+                            >
+                                <Icon className="h-4 w-4" aria-hidden="true" />
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                {view === "globe" ? (
+                    <WorldGlobe visitedCountries={visitedCountries.data} />
+                ) : (
+                    <Suspense fallback={<div className="card animate-pulse" style={{ height: "500px" }} />}>
+                        <WorldMap visitedCountries={visitedCountries.data} height="500px" />
+                    </Suspense>
+                )}
               </div>
             )}
 

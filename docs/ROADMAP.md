@@ -14,6 +14,8 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - Phase 5 was finished: CI, no lint warnings, shared error handling, the two largest files split, and a tidy repo root (see [Done](#tidy-repo-root-15-december-2026)).
 - The main JavaScript file shrank from 761 kB to 93 kB (see [Done](#main-bundle-size-15-december-2026)).
 
+On 16 December 2026 every attraction got a photo and coordinates, and My World got a globe (see [Done](#globe-on-my-world-16-december-2026)).
+
 **Next task:** none planned. Every phase of this roadmap is done. Ask the owner what comes next; the [ideas](#ideas-not-yet-planned) below are candidates.
 
 **Waiting on the owner:**
@@ -27,7 +29,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 107 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap and the deploy-reload fallback. Run them with `npm test`.
+- **Tests:** 127 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`.
 - **Lint:** no errors and no warnings; `npm run lint` fails on any warning (`--max-warnings 0`), so CI keeps it that way.
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -294,6 +296,15 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 - **Boma National Park (16 December 2026):** Commons, Wikidata and iNaturalist have no freely licensed photo taken in the park (iNaturalist's photos from there are non-commercial or unlicensed). With the owner's choice, it shows a herd of white-eared kob, the antelope of Boma's migration, photographed just over the border near Gambella, Ethiopia (Kristof Zyskowski, CC BY 4.0). Its `caption`, shown in the details pop-up, says where it was taken. All 192 attractions now have a photo. Synced to the live database the same day with the owner's go-ahead (1 photo; a second dry run found nothing left).
 - **Tacugama and Obô coordinates (16 December 2026):** both from Wikidata (CC0). Tacugama's comes from the item for its German Wikipedia article, which is about the sanctuary (8.41806, -13.2075; about 240 m from the sanctuary's point on OpenStreetMap). Obô's comes from the São Tomé park's item, "Obo National Park" (0.15, 6.56667), and lies inside the park's OpenStreetMap boundary. All 192 attractions now have coordinates and a photo. Synced to the live database the same day with the owner's go-ahead (2 coordinates; a second dry run found nothing left).
 - `tests/seed.test.js` checks the coordinates are in range and every photo has an https address, a credit and its Commons page. Checked in a browser in English and Arabic: the map opens by default, the photo and credit show in the details, and a country without a photo still gets its map.
+
+### Globe on My World (16 December 2026)
+
+- **What:** My World shows the user's travels on a globe, with a Globe / Flat map switch that the browser remembers (`woco-my-world-view` in `localStorage`). The globe is the default.
+- **How:** `src/components/WorldGlobe.jsx` draws an SVG globe with `d3-geo` (orthographic projection) from the same Natural Earth outlines as the flat map. No new data; the My World code is 43 kB including `d3-geo`. Leaflet, and so the flat map, now loads only when someone switches to it.
+- **Behaviour:** visited countries are green links to their pages, with a dot on the largest piece of land so small countries can still be seen and clicked. It starts facing the middle of the user's visits and turns slowly until dragged. It never turns by itself for people who prefer reduced motion, and pauses while off screen. Drag to turn it (a drag never opens a country), or focus it and use the arrow keys. Touch drags only turn it sideways, so the page still scrolls.
+- **Outline direction:** GeoJSON traces outer rings counter-clockwise, which d3 reads as "the whole world except this country". The globe flips such rings when it loads (`rewind`), without changing the data the flat map shares.
+- **Flat map fix:** the My World API now includes each country's `geographicLocation`, so the flat map shows its markers and centres on the visits. Before, it had neither.
+- **Checked:** `src/components/WorldGlobe.test.jsx` covers links, opening a country, arrow keys and the far side, drag versus click, turning on its own, reduced motion, `rewind` and `meanCenter`. Also checked in a browser with ten visits, in light and dark, English and Arabic (right to left), and on a phone-sized screen; no console errors.
 
 ## Open operations tasks
 

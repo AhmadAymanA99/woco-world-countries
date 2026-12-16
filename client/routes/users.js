@@ -29,7 +29,7 @@ const visitValidators = (isUpdate = false) => [
 /** Visited countries of a user as plain objects with localized country data. */
 async function loadVisited(userId, lang) {
   const user = await User.findById(userId)
-    .populate('visitedCountries.country', 'name code flag continent capital')
+    .populate('visitedCountries.country', 'name code flag continent capital geographicLocation')
     .select('visitedCountries')
     .lean();
   return (user?.visitedCountries || []).map((visit) => ({

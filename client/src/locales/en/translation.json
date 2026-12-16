@@ -836,5 +836,8 @@
   "countryDetail.lonWest": "{{value}}°W",
   "countryGlobe.label": "{{name}} on a globe. Drag it or use the arrow keys to turn it.",
   "countryGlobe.recenter": "Back to {{name}}",
-  "countryDetail.coordinatesValue": "{{lat}}, {{lon}}"
+  "countryDetail.coordinatesValue": "{{lat}}, {{lon}}",
+  "tripGlobe.title": "Route",
+  "tripGlobe.label": "The trip's route on a globe: {{stops}}. Drag it or use the arrow keys to turn it.",
+  "tripGlobe.recenter": "Show the whole trip"
 }

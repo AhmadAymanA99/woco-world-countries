@@ -856,5 +856,8 @@
   "countryDetail.lonWest": "{{value}}° غرباً",
   "countryGlobe.label": "موقع {{name}} على الكرة الأرضية. اسحبها أو استخدم مفاتيح الأسهم لتدويرها.",
   "countryGlobe.recenter": "العودة إلى {{name}}",
-  "countryDetail.coordinatesValue": "{{lat}}، {{lon}}"
+  "countryDetail.coordinatesValue": "{{lat}}، {{lon}}",
+  "tripGlobe.title": "المسار",
+  "tripGlobe.label": "مسار الرحلة على الكرة الأرضية: {{stops}}. اسحبها أو استخدم مفاتيح الأسهم لتدويرها.",
+  "tripGlobe.recenter": "عرض الرحلة كاملة"
 }

@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import {
-  ArrowLeft, Calendar, Clock, MapPin, Pencil, Trash2, X, Search, Plus, Check, Wallet, Route, MapPinOff,
+  ArrowLeft, Calendar, Clock, MapPin, Pencil, Trash2, X, Search, Plus, Check, Wallet, Route, MapPinOff, Globe,
 } from 'lucide-react';
 import { tripsAPI, countriesAPI } from '../utils/api';
 import useDebouncedValue from '../utils/useDebouncedValue';
@@ -15,6 +15,9 @@ import Skeleton from '../components/Skeleton';
 import { countryPath } from '../utils/countryPath';
 import { formatMoney } from '../utils/format';
 import { STATUS_DOT, sortStops, tripDays, tripTiming, tripDateRange as dateRange } from '../utils/trip';
+
+// The globe (and d3-geo) loads only for trips that have countries.
+const TripGlobe = lazy(() => import('../components/TripGlobe'));
 
 const BUDGET_CATEGORIES = ['flights', 'accommodation', 'food', 'transport', 'activities', 'shopping', 'insurance', 'other'];
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'EGP', 'SAR', 'AED', 'QAR', 'KWD', 'JOD', 'MAD', 'TRY', 'JPY', 'CNY', 'INR', 'CAD', 'AUD', 'CHF'];
@@ -609,7 +612,18 @@ const TripDetail = () => {
           </div>
         </section>
 
-        <div>
+        <div className="space-y-8">
+          {stops.length > 0 && (
+            <section className="card" aria-labelledby="trip-globe-title">
+              <h2 id="trip-globe-title" className="mb-4 flex items-center gap-2.5 text-2xl text-gray-900 dark:text-white">
+                <Globe className="h-5 w-5 text-primary-600 dark:text-primary-400" aria-hidden="true" />
+                {t('tripGlobe.title')}
+              </h2>
+              <Suspense fallback={<div className="mx-auto aspect-square w-full max-w-72" />}>
+                <TripGlobe stops={stops} />
+              </Suspense>
+            </section>
+          )}
           <BudgetPanel
             budget={trip.budget}
             isSaving={update.isPending}

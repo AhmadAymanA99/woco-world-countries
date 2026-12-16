@@ -14,7 +14,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - Phase 5 was finished: CI, no lint warnings, shared error handling, the two largest files split, and a tidy repo root (see [Done](#tidy-repo-root-15-december-2026)).
 - The main JavaScript file shrank from 761 kB to 93 kB (see [Done](#main-bundle-size-15-december-2026)).
 
-On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), and every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)).
+On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), and every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)).
 
 **Next task:** none planned. Every phase of this roadmap is done. Ask the owner what comes next; the [ideas](#ideas-not-yet-planned) below are candidates.
 
@@ -29,7 +29,7 @@ On 16 December 2026 every attraction got a photo and coordinates, My World got a
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 144 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`.
+- **Tests:** 154 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`.
 - **Lint:** no errors and no warnings; `npm run lint` fails on any warning (`--max-warnings 0`), so CI keeps it that way.
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -314,6 +314,13 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 - **Shared code:** both globes now use `src/utils/globe.js` (outline direction, centres, rotation) and `src/components/globe/` (drag and arrow keys, sea, grid and shading).
 - **Coordinates fix:** they always said °N and °E, so southern and western countries read wrongly ("-14.2°N"). They now say N/S and E/W, with شمالاً/جنوباً/شرقاً/غرباً and an Arabic comma on Arabic pages.
 - **Checked:** `src/components/country/LocatorGlobe.test.jsx` and `src/utils/globe.test.js`. Also checked in a browser on Japan, Monaco, Chile, New Zealand, France and Egypt, at desktop, tablet and phone widths, and on the Arabic Brazil page in dark mode with reduced motion. My World's globe was rechecked after the refactor; no console errors.
+
+### Trip route globe (16 December 2026)
+
+- **What:** a trip page with at least one country has a "Route" card above the budget, with a globe that highlights the trip's countries, numbers the stops in itinerary order and joins them with great-circle arcs. When it comes into view it turns to the trip and draws the route one leg at a time; dragging or an arrow key shows the whole route at once, and "Show the whole trip" turns it back. Reduced motion shows it all straight away.
+- **Zoom:** trips within one region are shown closer up (up to 2.5×) inside the same round frame, so a Mediterranean trip fills the globe instead of a corner of it. Trips spread over more than a quarter of the world are not zoomed; their far stops are on the back until the globe is turned.
+- **How:** `src/components/TripGlobe.jsx`, reusing the shared globe code and the coarse outlines. Each stop sits on the middle of its country's largest piece of land. The globe loads separately (2.4 kB, plus d3-geo shared with the other globes) and only for trips with countries. No API changes.
+- **Checked:** `src/components/TripGlobe.test.jsx` (route drawing, zoom, numbering, keys and the button, the opening animation, load failure). Also checked in a browser with a six-country Mediterranean trip, a round-the-world trip, a one-country trip and an empty one, in English and in Arabic (right to left) on a phone in dark mode with reduced motion; no console errors.
 
 ## Open operations tasks
 

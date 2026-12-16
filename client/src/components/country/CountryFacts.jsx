@@ -1,7 +1,8 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DollarSign, MapPin, Music, Users } from 'lucide-react';
 import { fmtNum, fmtAbbr } from '../../utils/format';
+import WhenNearScreen from '../globe/WhenNearScreen';
 
 // The fact cards on the country page. Each one renders nothing when the
 // country has no data for it.
@@ -24,29 +25,6 @@ const CardTitle = ({ icon: Icon, children }) => (
 // scroll into view.
 const LocatorGlobe = lazy(() => import('./LocatorGlobe'));
 
-const GlobeWhenVisible = ({ country }) => {
-  const box = useRef(null);
-  const [near, setNear] = useState(() => typeof IntersectionObserver !== 'function');
-
-  useEffect(() => {
-    if (near || !box.current) return undefined;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setNear(true);
-    }, { rootMargin: '300px' });
-    observer.observe(box.current);
-    return () => observer.disconnect();
-  }, [near]);
-
-  return (
-    <div ref={box} className="mx-auto w-48 shrink-0 @md:mx-0 @md:w-44 @lg:w-52">
-      {near && (
-        <Suspense fallback={null}>
-          <LocatorGlobe country={country} />
-        </Suspense>
-      )}
-    </div>
-  );
-};
 
 // "35.7°N, 139.7°E", or the reader's language's words for north/south/east/west.
 const Coordinates = ({ latitude, longitude }) => {
@@ -109,7 +87,9 @@ export const GeographyAndPopulation = ({ country }) => {
       <div className="card @container">
         <CardTitle icon={MapPin}>{t('countryDetail.geographicLocation')}</CardTitle>
         <div className="flex flex-col gap-6 @md:flex-row-reverse @md:items-start">
-        <GlobeWhenVisible country={country} />
+        <WhenNearScreen className="mx-auto w-48 shrink-0 @md:mx-0 @md:w-44 @lg:w-52">
+          <LocatorGlobe country={country} />
+        </WhenNearScreen>
         <div className="min-w-0 flex-1 space-y-3">
           {geo?.coordinates && (
             <FactRow label={t('countryDetail.coordinates')}>

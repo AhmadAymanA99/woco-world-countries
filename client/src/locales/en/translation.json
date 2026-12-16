@@ -839,5 +839,14 @@
   "countryDetail.coordinatesValue": "{{lat}}, {{lon}}",
   "tripGlobe.title": "Route",
   "tripGlobe.label": "The trip's route on a globe: {{stops}}. Drag it or use the arrow keys to turn it.",
-  "tripGlobe.recenter": "Show the whole trip"
+  "tripGlobe.recenter": "Show the whole trip",
+  "homeGlobe.eyebrow": "Explore",
+  "homeGlobe.title": "Spin the globe",
+  "homeGlobe.lead": "Drag it, use the arrow keys, or click a country to learn more about it.",
+  "homeGlobe.label": "Globe of the world's countries. Drag it or use the arrow keys to turn it; the country in the middle is shown beside it.",
+  "homeGlobe.continents": "Turn to a continent",
+  "homeGlobe.surprise": "Surprise me",
+  "homeGlobe.empty": "Click a country, pick a continent, or let us surprise you.",
+  "homeGlobe.sea": "Open sea. Keep turning to find a country.",
+  "homeGlobe.open": "Open {{name}}"
 }

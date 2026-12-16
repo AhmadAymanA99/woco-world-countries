@@ -14,7 +14,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - Phase 5 was finished: CI, no lint warnings, shared error handling, the two largest files split, and a tidy repo root (see [Done](#tidy-repo-root-15-december-2026)).
 - The main JavaScript file shrank from 761 kB to 93 kB (see [Done](#main-bundle-size-15-december-2026)).
 
-On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), and every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)).
+On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)), and the home page got one to explore (see [Done](#home-page-globe-16-december-2026)).
 
 **Next task:** none planned. Every phase of this roadmap is done. Ask the owner what comes next; the [ideas](#ideas-not-yet-planned) below are candidates.
 
@@ -29,7 +29,7 @@ On 16 December 2026 every attraction got a photo and coordinates, My World got a
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 154 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`.
+- **Tests:** 161 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`.
 - **Lint:** no errors and no warnings; `npm run lint` fails on any warning (`--max-warnings 0`), so CI keeps it that way.
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -321,6 +321,13 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 - **Zoom:** trips within one region are shown closer up (up to 2.5×) inside the same round frame, so a Mediterranean trip fills the globe instead of a corner of it. Trips spread over more than a quarter of the world are not zoomed; their far stops are on the back until the globe is turned.
 - **How:** `src/components/TripGlobe.jsx`, reusing the shared globe code and the coarse outlines. Each stop sits on the middle of its country's largest piece of land. The globe loads separately (2.4 kB, plus d3-geo shared with the other globes) and only for trips with countries. No API changes.
 - **Checked:** `src/components/TripGlobe.test.jsx` (route drawing, zoom, numbering, keys and the button, the opening animation, load failure). Also checked in a browser with a six-country Mediterranean trip, a round-the-world trip, a one-country trip and an empty one, in English and in Arabic (right to left) on a phone in dark mode with reduced motion; no console errors.
+
+### Home page globe (16 December 2026)
+
+- **What:** a "Spin the globe" section under the home page's hero. The globe shows every country and turns slowly until touched (never for reduced motion; paused off screen). Clicking a country turns the globe to it and shows its flag, continent, capital, population and a link to its page beside the globe. Continent buttons turn the globe there and shade that continent's countries; "Surprise me" picks a random country. With the arrow keys, the country in the middle is shown (or "Open sea"), with a crosshair marking the middle.
+- **How:** `src/components/HomeGlobe.jsx`, reusing the shared globe code and the coarse outlines, and the country list the home page already loads (no API changes). It loads when the section is within 300 px of the screen, through `src/components/globe/WhenNearScreen.jsx`, now shared with the country-page globe. The home page's own code is unchanged in size apart from that wrapper; the globe is 3.2 kB plus d3-geo (shared, 11 kB) and the outlines (25 kB).
+- **Arabic fix along the way:** the API sends continent names in Arabic on Arabic pages, so continents are compared with `isContinent` (`src/utils/format.js`), which accepts either language.
+- **Checked:** `src/components/HomeGlobe.test.jsx` (picking by click, continents in both languages, surprises, the middle country with arrow keys, open sea, load failure). Also checked in a browser: spinning, clicking Egypt, a drag that doesn't pick, a surprise ringing the Solomon Islands, arrow keys landing on Mexico and its link, and the Arabic page on a phone in dark mode with reduced motion; no console errors.
 
 ## Open operations tasks
 

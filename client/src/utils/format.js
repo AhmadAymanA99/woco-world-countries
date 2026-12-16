@@ -43,6 +43,9 @@ export const localizeName = (englishName) => {
   return englishName;
 };
 
+/** Whether a continent name from the API (English, or Arabic on Arabic pages) is this English one. */
+export const isContinent = (name, englishName) => name === englishName || name === continentMap[englishName];
+
 export const localizeContinent = (englishName) => {
   if (i18n.language === 'ar') return continentMap[englishName] || englishName;
   return englishName;

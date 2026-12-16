@@ -859,5 +859,14 @@
   "countryDetail.coordinatesValue": "{{lat}}، {{lon}}",
   "tripGlobe.title": "المسار",
   "tripGlobe.label": "مسار الرحلة على الكرة الأرضية: {{stops}}. اسحبها أو استخدم مفاتيح الأسهم لتدويرها.",
-  "tripGlobe.recenter": "عرض الرحلة كاملة"
+  "tripGlobe.recenter": "عرض الرحلة كاملة",
+  "homeGlobe.eyebrow": "استكشف",
+  "homeGlobe.title": "أدِر الكرة الأرضية",
+  "homeGlobe.lead": "اسحبها أو استخدم مفاتيح الأسهم أو انقر على دولة لتعرف المزيد عنها.",
+  "homeGlobe.label": "كرة أرضية لدول العالم. اسحبها أو استخدم مفاتيح الأسهم لتدويرها؛ وتظهر بجانبها الدولة التي في المنتصف.",
+  "homeGlobe.continents": "انتقل إلى قارة",
+  "homeGlobe.surprise": "فاجئني",
+  "homeGlobe.empty": "انقر على دولة أو اختر قارة أو دعنا نفاجئك.",
+  "homeGlobe.sea": "بحر مفتوح. واصل التدوير لتجد دولة.",
+  "homeGlobe.open": "افتح صفحة {{name}}"
 }

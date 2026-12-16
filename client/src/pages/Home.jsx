@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { lazy, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { countriesAPI } from "../utils/api";
@@ -9,6 +9,10 @@ import { fmtNum, fmtAbbr, localizeName, localizeContinent } from '../utils/forma
 import { useAuth } from '../contexts/AuthContext';
 import ErrorDisplay from '../components/ErrorDisplay';
 import { countryPath } from '../utils/countryPath';
+import WhenNearScreen from '../components/globe/WhenNearScreen';
+
+// The globe, d3-geo and the outlines load only when the section nears the screen.
+const HomeGlobe = lazy(() => import('../components/HomeGlobe'));
 
 // Flags for the hero "postcard wall", picked for colour variety. Missing codes are skipped.
 const HERO_FLAGS = ['JP', 'BR', 'KE', 'IS', 'MX', 'IN', 'ZA', 'IT', 'PE'];
@@ -130,6 +134,20 @@ const Home = () => {
                 <ErrorDisplay onRetry={refetch} />
             ) : (
                 <>
+                    {/* Globe */}
+                    {countries.length > 0 && (
+                        <section aria-labelledby="home-globe-title">
+                            <div className="mb-8">
+                                <p className="eyebrow mb-2">{t('homeGlobe.eyebrow')}</p>
+                                <h2 id="home-globe-title" className="text-3xl text-gray-900 sm:text-4xl dark:text-white">{t('homeGlobe.title')}</h2>
+                                <p className="mt-3 max-w-xl text-gray-600 dark:text-gray-400">{t('homeGlobe.lead')}</p>
+                            </div>
+                            <WhenNearScreen fallback={<div className="mx-auto aspect-square w-full max-w-[30rem] lg:mx-0" />}>
+                                <HomeGlobe countries={countries} />
+                            </WhenNearScreen>
+                        </section>
+                    )}
+
                     {/* Continents */}
                     {continents.length > 0 && (
                         <section>

@@ -27,9 +27,18 @@ export default [
     files: ['src/**/*.test.{js,jsx}', 'src/test/**'],
     languageOptions: { globals: { ...globals.browser, ...globals.vitest } },
   },
+  // Browser tests (Playwright); code passed to page.evaluate runs in the page
+  {
+    files: ['e2e/**/*.mjs', 'playwright.config.mjs'],
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
+    rules: {
+      ...js.configs.recommended.rules,
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
+    },
+  },
   // Node API (Express)
   {
-    files: ['server.js', 'api/**/*.js', 'routes/**/*.js', 'models/**/*.js', 'middleware/**/*.js', 'utils/**/*.js', 'config/**/*.js', 'scripts/**/*.js', 'tests/**/*.js'],
+    files: ['server.js', 'e2e/**/*.js', 'api/**/*.js', 'routes/**/*.js', 'models/**/*.js', 'middleware/**/*.js', 'utils/**/*.js', 'config/**/*.js', 'scripts/**/*.js', 'tests/**/*.js'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'commonjs', globals: { ...globals.node, ...globals.vitest } },
     rules: {
       ...js.configs.recommended.rules,

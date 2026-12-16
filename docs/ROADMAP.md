@@ -14,7 +14,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - Phase 5 was finished: CI, no lint warnings, shared error handling, the two largest files split, and a tidy repo root (see [Done](#tidy-repo-root-15-december-2026)).
 - The main JavaScript file shrank from 761 kB to 93 kB (see [Done](#main-bundle-size-15-december-2026)).
 
-On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)), and the home page got one to explore (see [Done](#home-page-globe-16-december-2026)).
+On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)), and the home page got one to explore (see [Done](#home-page-globe-16-december-2026)). Browser tests now run in CI on every push (see [Done](#browser-tests-in-ci-16-december-2026)).
 
 **Next task:** none planned. Every phase of this roadmap is done. Ask the owner what comes next; the [ideas](#ideas-not-yet-planned) below are candidates.
 
@@ -29,7 +29,7 @@ On 16 December 2026 every attraction got a photo and coordinates, My World got a
 
 - **Live site:** working. Countries, sign-up, sign-in, profiles, social, collections and trips all run against a MongoDB Atlas database.
 - **Stack:** Vite 8, React 19, React Router 7, TanStack Query 5, Tailwind 4, Express 5, Mongoose 9. Node 22 is pinned in `engines`.
-- **Tests:** 161 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`.
+- **Tests:** 161 Vitest tests covering the API, helpers, page rendering, the Vercel entry point, slugs, the sitemap, the deploy-reload fallback, translations, seed data and the globe. Run them with `npm test`. Also 11 Playwright browser tests (`e2e/`) on the production build, run in CI; run them with `npm run build && npm run test:e2e`.
 - **Lint:** no errors and no warnings; `npm run lint` fails on any warning (`--max-warnings 0`), so CI keeps it that way.
 - **Design:** travel-editorial redesign is live on every page. Home, Countries, the country page, My Trips and the trip page were designed by hand. The other pages use the new tokens and components, but their layouts weren't reworked, so they're candidates for polish.
 
@@ -328,6 +328,14 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
 - **How:** `src/components/HomeGlobe.jsx`, reusing the shared globe code and the coarse outlines, and the country list the home page already loads (no API changes). It loads when the section is within 300 px of the screen, through `src/components/globe/WhenNearScreen.jsx`, now shared with the country-page globe. The home page's own code is unchanged in size apart from that wrapper; the globe is 3.2 kB plus d3-geo (shared, 11 kB) and the outlines (25 kB).
 - **Arabic fix along the way:** the API sends continent names in Arabic on Arabic pages, so continents are compared with `isContinent` (`src/utils/format.js`), which accepts either language.
 - **Checked:** `src/components/HomeGlobe.test.jsx` (picking by click, continents in both languages, surprises, the middle country with arrow keys, open sea, load failure). Also checked in a browser: spinning, clicking Egypt, a drag that doesn't pick, a surprise ringing the Solomon Islands, arrow keys landing on Mexico and its link, and the Arabic page on a phone in dark mode with reduced motion; no console errors.
+
+### Browser tests in CI (16 December 2026)
+
+- **What:** Playwright tests (`client/e2e/`) that use the built app the way a visitor does: the home page and its globe leading to a country, search, a country page (facts, coordinates, globe, attractions map and photos), S/W coordinates, an Arabic page laid out right to left, the not-found page, signing up and planning a trip with its route globe, and marking a visit that then shows on the My World globe and flat map (and the view choice being remembered). Tests tagged `@phone` also run on a Pixel 7-sized screen: 11 tests, about 20 seconds. Any page error or console error fails a test.
+- **How:** `playwright.config.mjs` serves the production build with `vite preview` and starts the API through `e2e/api-server.js`, which clears `MONGODB_URI` before the server reads `config.env`, so the tests always use a throwaway in-memory database, never a real one. `NODE_ENV=test` there turns off the rate limits. Neither server is ever reused, so a running dev server makes the tests stop instead of testing the wrong thing.
+- **CI:** a new "Browser tests" job builds the app and runs them, caching Chromium per Playwright version; on failure it uploads the `playwright-report` artifact (screenshots, traces) for 7 days.
+- **Fix along the way:** the "Add visit" form's labels weren't tied to their inputs and the dialog had no name, so screen readers couldn't tell the fields apart. Fixed, which also lets the tests find the fields by label.
+- **Not covered:** checks of the live site itself (they would need a test account in the live database).
 
 ## Open operations tasks
 

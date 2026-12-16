@@ -144,11 +144,17 @@ To run only the API somewhere (no build, no tests), install just its packages: `
 ```bash
 npm test        # API tests (supertest + in-memory MongoDB) and page render tests
 npm run lint
+
+# Browser tests (Playwright) against the production build
+npx playwright install chromium   # once
+npm run build && npm run test:e2e
 ```
+
+The browser tests (`client/e2e/`) start their own API on port 5000 with a throwaway in-memory database (never the one in `config.env`) and serve the build on port 3000, so stop the dev server first. They sign up, plan a trip, mark a visit, and check the home, country and Arabic pages; tests tagged `@phone` also run on a phone-sized screen. Any error in the page fails the test.
 
 On a distro mongodb-memory-server doesn't recognise, set `MONGOMS_DISTRO` (for example `ubuntu-22.04`) for the tests.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, the tests and the build on every push to `main` and on pull requests. A second job installs only the API's packages (`npm ci --omit=dev`) and checks it starts (`client/scripts/smoke-api.js`). Vercel deploys `main` on its own, without waiting for CI.
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, the tests and the build on every push to `main` and on pull requests. A second job runs the browser tests against the build; when they fail, the run keeps a report with screenshots and traces (the `playwright-report` artifact). A third job installs only the API's packages (`npm ci --omit=dev`) and checks it starts (`client/scripts/smoke-api.js`). Vercel deploys `main` on its own, without waiting for CI.
 
 ### 7. Admin Users
 Managing tourist attractions requires the `admin` role. Grant it to an existing account:

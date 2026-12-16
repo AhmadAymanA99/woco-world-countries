@@ -2991,7 +2991,11 @@ const allCountries = [
           }
         ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54556"
+        "_id": "68fd1a82346f095400f54556",
+        "coordinates": {
+          "latitude": 8.41806,
+          "longitude": -13.2075
+        }
       }
     ],
     "capital": "Freetown",
@@ -3177,7 +3181,11 @@ const allCountries = [
           }
         ],
         "rating": 4,
-        "_id": "68fd1a82346f095400f54545"
+        "_id": "68fd1a82346f095400f54545",
+        "coordinates": {
+          "latitude": 0.15,
+          "longitude": 6.56667
+        }
       }
     ],
     "capital": "São Tomé",

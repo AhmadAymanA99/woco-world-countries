@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { memo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { countriesAPI } from "../utils/api";
@@ -8,14 +8,22 @@ import { useTranslation } from 'react-i18next';
 import ErrorDisplay from '../components/ErrorDisplay';
 import { localizeName, localizeContinent } from '../utils/format';
 import useDebouncedValue from '../utils/useDebouncedValue';
+import useProgressiveList from '../utils/useProgressiveList';
 import { countryPath } from '../utils/countryPath';
 
-const formatNumber = (num, lang) => new Intl.NumberFormat(lang === 'ar' ? 'ar-SA' : 'en-US').format(num);
+// Making an Intl.NumberFormat is slow, and every card formats two numbers.
+const formatters = new Map();
+const numberFormat = (locale, options) => {
+    const key = `${locale}${JSON.stringify(options || {})}`;
+    if (!formatters.has(key)) formatters.set(key, new Intl.NumberFormat(locale, options));
+    return formatters.get(key);
+};
+const formatNumber = (num, lang) => numberFormat(lang === 'ar' ? 'ar-SA' : 'en-US').format(num);
 
 // 1.2B / 34M style, or "1.2 مليار" in Arabic.
 const formatAbbr = (num, t, lang) => {
     if (lang === 'ar') {
-        const ar = (n) => new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 1 }).format(n);
+        const ar = (n) => numberFormat('ar-SA', { maximumFractionDigits: 1 }).format(n);
         if (num >= 1000000000) return `${ar(num / 1000000000)} ${t('common.billion')}`;
         if (num >= 1000000) return `${ar(num / 1000000)} ${t('common.million')}`;
         if (num >= 1000) return `${ar(num / 1000)} ${t('common.thousand')}`;
@@ -35,11 +43,12 @@ const SortButton = ({ field, sortBy, sortOrder, onSort, children }) => (
     </button>
 );
 
-const CountryCard = ({ country }) => {
+// memo: the list grows a chunk at a time, and cards already shown needn't render again.
+const CountryCard = memo(function CountryCard({ country }) {
     const { t, i18n } = useTranslation();
     const fmtAbbr = (num) => formatAbbr(num, t, i18n.language);
     return (
-        <Link to={countryPath(country)} className="group block">
+        <Link to={countryPath(country)} className="country-card group block">
             <div className="flag-frame aspect-[3/2] shadow-soft transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lift">
                 <img src={country.flag} alt={t('countries.flagAlt', { name: localizeName(country.name) })} loading="lazy" className="h-full w-full object-cover" />
             </div>
@@ -65,13 +74,13 @@ const CountryCard = ({ country }) => {
             </div>
         </Link>
     );
-};
+});
 
-const CountryListItem = ({ country }) => {
+const CountryListItem = memo(function CountryListItem({ country }) {
     const { t, i18n } = useTranslation();
     const fmtAbbr = (num) => formatAbbr(num, t, i18n.language);
     return (
-        <Link to={countryPath(country)} className="group flex flex-col justify-between gap-3 border-b border-gray-200 px-2 py-3.5 transition-colors hover:bg-white md:flex-row md:items-center dark:border-gray-800 dark:hover:bg-gray-900">
+        <Link to={countryPath(country)} className="country-row group flex flex-col justify-between gap-3 border-b border-gray-200 px-2 py-3.5 transition-colors hover:bg-white md:flex-row md:items-center dark:border-gray-800 dark:hover:bg-gray-900">
             <div className="flex items-center gap-4 flex-1 min-w-0">
                 <img src={country.flag} alt={t('countries.flagAlt', { name: country.name })} loading="lazy" className="h-8 w-12 shrink-0 rounded-md object-cover ring-1 ring-gray-900/10 dark:ring-white/10" />
                 <div className="min-w-0 flex-1">
@@ -87,7 +96,7 @@ const CountryListItem = ({ country }) => {
             </div>
         </Link>
     );
-};
+});
 
 const Countries = () => {
     const { t, i18n } = useTranslation();
@@ -115,6 +124,7 @@ const Countries = () => {
         }
         return countriesAPI.getAll({ continent: selectedContinent, sortBy, sortOrder });
     } });
+    const { visible: shownCountries } = useProgressiveList(countriesData?.data.countries, { first: 12, step: 12 });
 
     const handleSort = (field) => {
         if (sortBy === field) {
@@ -229,7 +239,7 @@ const Countries = () => {
                     </div>
                 ) : (
                     <div className={viewMode === "grid" ? "grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" : "border-t border-gray-200 dark:border-gray-800"}>
-                        {countriesData?.data.countries.map((country) => (viewMode === "grid" ? <CountryCard key={country._id} country={country} /> : <CountryListItem key={country._id} country={country} />))}
+                        {shownCountries.map((country) => (viewMode === "grid" ? <CountryCard key={country._id} country={country} /> : <CountryListItem key={country._id} country={country} />))}
                     </div>
                 )}
             </div>

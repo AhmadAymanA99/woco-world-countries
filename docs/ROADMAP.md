@@ -14,7 +14,7 @@ Work stopped on 15 December 2026, with everything committed and pushed to `main`
 - Phase 5 was finished: CI, no lint warnings, shared error handling, the two largest files split, and a tidy repo root (see [Done](#tidy-repo-root-15-december-2026)).
 - The main JavaScript file shrank from 761 kB to 93 kB (see [Done](#main-bundle-size-15-december-2026)).
 
-On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)), and the home page got one to explore (see [Done](#home-page-globe-16-december-2026)). Browser tests now run in CI on every push (see [Done](#browser-tests-in-ci-16-december-2026)), there is a country quiz (see [Done](#country-quiz-16-december-2026)), My World shows the wishlist (see [Done](#wishlist-on-my-world-16-december-2026)), and a speed and accessibility audit fixed what Lighthouse and axe found (see [Done](#speed-and-accessibility-audit-16-december-2026)).
+On 16 December 2026 every attraction got a photo and coordinates, My World got a globe (see [Done](#globe-on-my-world-16-december-2026)), every country page got a small one (see [Done](#globe-on-the-country-pages-16-december-2026)), every trip page got one showing the route (see [Done](#trip-route-globe-16-december-2026)), and the home page got one to explore (see [Done](#home-page-globe-16-december-2026)). Browser tests now run in CI on every push (see [Done](#browser-tests-in-ci-16-december-2026)), there is a country quiz (see [Done](#country-quiz-16-december-2026)), My World shows the wishlist (see [Done](#wishlist-on-my-world-16-december-2026)), and a speed and accessibility audit fixed what Lighthouse and axe found (see [Done](#speed-and-accessibility-audit-16-december-2026)); after it the countries list renders in chunks so slow phones stay responsive (see [Done](#countries-list-in-chunks-16-december-2026)).
 
 **Next task:** none planned. Every phase of this roadmap is done. Ask the owner what comes next; the [ideas](#ideas-not-yet-planned) below are candidates.
 
@@ -377,6 +377,18 @@ Every page was already loaded on demand, so the 761 kB (247 kB gzipped) `index-*
   Best practices and SEO were already 100 everywhere. axe now reports nothing on all 20 pages in both modes.
 - **Not done:** the countries list still has long tasks on a slow phone (up to 0.7 s in the shared libraries when the list first renders).
 
+### Countries list in chunks (16 December 2026)
+
+- **Why:** the audit found the countries list kept a slow phone busy for 0.7 s or more while it rendered all 196 cards in one go: one long React task of 430–635 ms, then 280–430 ms of layout.
+- **What:**
+  - `src/utils/useProgressiveList.js` shows the first 12 countries at once and adds 12 more each time the browser is idle. A new filter, sort or search starts over.
+  - The cards are memoized, so a new chunk renders only its own cards; before this, each chunk re-rendered every card already shown, and the total cost was no lower than rendering them all at once.
+  - Cards and rows use `content-visibility: auto`, so the browser skips laying out and painting the ones off screen. Their placeholder heights match the real ones (11rem cards on phones, 13.25rem wider; 6.5rem and 4.5rem rows).
+  - The number formatters are made once rather than for every number.
+  - A list already shown in full (the same array, from React Query's cache) is shown whole at once, so Back from a country puts you where you were.
+- **Result** (phone-sized window, CPU slowed 4×, local build, three runs each): blocking time 760–1,120 ms → 240–400 ms, with no task over about 220 ms; the whole list is in place after about 2 s.
+- **Checked:** `src/utils/useProgressiveList.test.jsx` and `e2e/countries.spec.mjs` (the list fills in to 196, Back from Norway returns to the same scroll position, a continent filter starts over), on desktop and phone.
+
 ## Open operations tasks
 
 | Task | Who | Notes |
@@ -417,7 +429,7 @@ Done on 15 December 2026, apart from one owner task:
 
 Noticed along the way; none is urgent.
 
-- Render the countries list in smaller pieces (or virtualise it) to cut its long tasks on slow phones.
+- Nothing at the moment.
 
 ## Working notes
 

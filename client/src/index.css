@@ -156,6 +156,22 @@
     @apply inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300;
   }
 
+  /* The countries list has ~200 entries: skip laying out and painting the ones off screen. */
+  .country-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 11rem;
+    @variant md {
+      contain-intrinsic-size: auto 13.25rem;
+    }
+  }
+  .country-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 6.5rem;
+    @variant md {
+      contain-intrinsic-size: auto 4.5rem;
+    }
+  }
+
   .flag-frame {
     @apply overflow-hidden rounded-lg bg-gray-100 ring-1 ring-gray-900/10 dark:bg-gray-800 dark:ring-white/10;
   }
